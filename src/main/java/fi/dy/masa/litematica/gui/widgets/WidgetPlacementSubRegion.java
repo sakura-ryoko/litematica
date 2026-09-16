@@ -16,6 +16,7 @@ import fi.dy.masa.malilib.gui.button.IButtonActionListener;
 import fi.dy.masa.malilib.gui.widgets.WidgetListEntryBase;
 import fi.dy.masa.malilib.render.RenderUtils;
 import fi.dy.masa.malilib.util.StringUtils;
+import fi.dy.masa.litematica.config.Configs;
 import fi.dy.masa.litematica.gui.GuiSubRegionConfiguration;
 import fi.dy.masa.litematica.gui.Icons;
 import fi.dy.masa.litematica.schematic.LitematicaSchematic;
@@ -150,7 +151,17 @@ public class WidgetPlacementSubRegion extends WidgetListEntryBase<SubRegionPlace
             BlockPos o = this.placement.getPos();
             o = PositionUtils.getTransformedBlockPos(o, this.schematicPlacement.getMirror(), this.schematicPlacement.getRotation());
             o = o.offset(this.schematicPlacement.getOrigin());
-            String strOrigin = String.format("x: %d, y: %d, z: %d", o.getX(), o.getY(), o.getZ());
+            String strOrigin;
+
+            if (Configs.Generic.OBFUSCATE_COORDINATES.getBooleanValue())
+            {
+                strOrigin = "x: ???, y: ???, z: ???";
+            }
+            else
+            {
+                strOrigin = String.format("x: %d, y: %d, z: %d", o.getX(), o.getY(), o.getZ());
+            }
+
             text.add(StringUtils.translate("litematica.gui.label.schematic_placement.origin", strOrigin));
 
             Vec3i size = schematic.getAreaSize(this.placement.getName());

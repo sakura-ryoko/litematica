@@ -111,7 +111,6 @@ public class LitematicaSchematic
 	private final Map<String, BlockPos> subRegionPositions = new HashMap<>();
 	private final Map<String, BlockPos> subRegionSizes = new HashMap<>();
 	private final SchematicMetadata metadata = new SchematicMetadata();
-	private final SchematicConverter converter;
 	private int totalBlocksReadFromWorld;
 	@Nullable
 	private final Path schematicFile;
@@ -126,7 +125,6 @@ public class LitematicaSchematic
 		this.readFromNBT(nbt);
 		this.schematicFile = file;
 		this.schematicType = type;
-		this.converter = SchematicConverter.createForLitematica();
 	}
 
 	public LitematicaSchematic(Path file, CompoundData nbt, FileType type)
@@ -134,7 +132,6 @@ public class LitematicaSchematic
 		this.readFromData(nbt);
 		this.schematicFile = file;
 		this.schematicType = type;
-		this.converter = SchematicConverter.createForLitematica();
 	}
 
 	private LitematicaSchematic(@Nullable Path file)
@@ -146,7 +143,6 @@ public class LitematicaSchematic
 	{
 		this.schematicFile = file;
 		this.schematicType = schematicType;
-		this.converter = SchematicConverter.createForLitematica();
 	}
 
 	@Nullable
@@ -713,10 +709,12 @@ public class LitematicaSchematic
 
 				CompoundData tag = info.nbt().copy();
 
+				// Fix Broken (BlockPos) NBT values
 				if (entity instanceof BlockAttachedEntity ba)
 				{
 					ba.setPos(x, y, z);
-					tag.putCodec(NbtKeys.ATTACHED_BLOCK_POS, BlockPos.CODEC, ba.getPos());
+//					tag.putCodec(NbtKeys.ATTACHED_BLOCK_POS, BlockPos.CODEC, ba.getPos());
+					tag.putCodec(NbtKeys.ATTACHED_BLOCK_POS, BlockPos.CODEC, new BlockPos((int) x, (int) y, (int) z));
 				}
 				else
 				{
@@ -2554,9 +2552,9 @@ public class LitematicaSchematic
 		Vec3i size = DataTypeUtils.readBlockPosFromListTag(tag, "size");
 
 		if ((tag.containsList("palette", Constants.NBT.TAG_COMPOUND) ||
-				tag.containsList("palettes", Constants.NBT.TAG_COMPOUND)) &&
-				tag.containsList("blocks", Constants.NBT.TAG_COMPOUND) &&
-				isSizeValid(size))
+			tag.containsList("palettes", Constants.NBT.TAG_LIST)) &&
+			tag.containsList("blocks", Constants.NBT.TAG_COMPOUND) &&
+			isSizeValid(size))
 		{
 			int minecraftDataVersion = tag.getIntOrDefault("DataVersion", Configs.Generic.DATAFIXER_DEFAULT_SCHEMA.getIntegerValue());
 
@@ -2598,7 +2596,7 @@ public class LitematicaSchematic
 //        Vec3i size = readSizeFromTagImpl(tag);
 		Vec3i size = DataTypeUtils.readBlockPosFromListTag(tag, "size");
 
-		if ((tag.containsList("palette", Constants.NBT.TAG_COMPOUND) || tag.containsList("palettes", Constants.NBT.TAG_COMPOUND)) &&
+		if ((tag.containsList("palette", Constants.NBT.TAG_COMPOUND) || tag.containsList("palettes", Constants.NBT.TAG_LIST)) &&
 			tag.containsList("blocks", Constants.NBT.TAG_COMPOUND) &&
 			isSizeValid(size))
 		{
@@ -2608,7 +2606,7 @@ public class LitematicaSchematic
 			{
 				paletteTag = tag.getList("palette");
 			}
-			else if (tag.containsList("palettes", Constants.NBT.TAG_COMPOUND))
+			else if (tag.containsList("palettes", Constants.NBT.TAG_LIST))
 			{
 				ListData palettes = tag.getList("palettes");
 				final int pSize = palettes.size();
@@ -2850,9 +2848,10 @@ public class LitematicaSchematic
 	{
 		List<BlockState> states = getStatesFromPaletteData(palette);
 
-		if (this.converter.createPostProcessStateFilter(states))
+		SchematicConverter converter = SchematicConverter.createForLitematica(this.metadata.minecraftDataVersion);
+		Map<BlockState, SchematicConversionFixers.IStateFixer> postProcessingFilter = converter.createPostProcessStateFilter(states);
+		if (postProcessingFilter.isEmpty() == false)
 		{
-			IdentityHashMap<BlockState, SchematicConversionFixers.IStateFixer> postProcessingFilter = this.converter.getPostProcessStateFilter();
 			SchematicConverter.postProcessBlocks(container, tiles, postProcessingFilter);
 		}
 	}
@@ -2960,7 +2959,9 @@ public class LitematicaSchematic
 
 			for (BlockPos key : oldTE.keySet())
 			{
-				newTE.put(key, SchematicConversionMaps.updateBlockEntity(SchematicConversionMaps.checkForIdTag(oldTE.get(key)), minecraftDataVersion));
+				CompoundData tags = SchematicConversionMaps.updateBlockEntity(SchematicConversionMaps.checkForIdTag(oldTE.get(key), minecraftDataVersion), minecraftDataVersion);
+				if (!tags.isEmpty())
+				newTE.put(key, tags);
 			}
 
 			return newTE;
@@ -3314,15 +3315,13 @@ public class LitematicaSchematic
 			if (downgrade)
 			{
 //                NbtUtils.writeCompoundTagToCompressedFile(this.writeToNBT_v6(), fileSchematic);
-				DataFileUtils.writeCompoundDataToCompressedNbtFile(fileSchematic, this.writeToData_v6());
+				return DataFileUtils.writeCompoundDataToCompressedNbtFile(fileSchematic, this.writeToData_v6());
 			}
 			else
 			{
 //                NbtUtils.writeCompoundTagToCompressedFile(this.writeToNBT(), fileSchematic);
-				DataFileUtils.writeCompoundDataToCompressedNbtFile(fileSchematic, this.writeToData());
+				return DataFileUtils.writeCompoundDataToCompressedNbtFile(fileSchematic, this.writeToData());
 			}
-
-			return true;
 		}
 		catch (Throwable e)
 		{
@@ -3558,7 +3557,7 @@ public class LitematicaSchematic
 
 //        CompoundData nbt = readNbtFromFile(file);
 		CompoundData nbt = readDataFromFile(file);
-		//System.out.printf("readMetadataAndVersionFromFile(): file [%s] // name [%s] // type [%s] // nbt? [%s]\n", file.getPath(), fileName, FileType.getString(type), nbt == null ? "null" : "has_tags");
+//		System.out.printf("readMetadataAndVersionFromFile(): file [%s] // name [%s] // type [%s] // nbt? [%s]\n", file.toAbsolutePath().toString(), fileName, FileType.getString(type), nbt == null ? "null" : "has_tags");
 
 		if (nbt != null)
 		{

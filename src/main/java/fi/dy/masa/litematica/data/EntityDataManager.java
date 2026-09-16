@@ -33,7 +33,6 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.phys.AABB;
 
-import fi.dy.masa.malilib.MaLiLibReference;
 import fi.dy.masa.malilib.config.options.ConfigBoolean;
 import fi.dy.masa.malilib.interfaces.IClientTickHandler;
 import fi.dy.masa.malilib.interfaces.IDataSyncer;
@@ -43,6 +42,7 @@ import fi.dy.masa.malilib.mixin.entity.IMixinPiglinEntity;
 import fi.dy.masa.malilib.mixin.network.IMixinDebugQueryHandler;
 import fi.dy.masa.malilib.network.ClientPlayHandler;
 import fi.dy.masa.malilib.network.IPluginClientPlayHandler;
+import fi.dy.masa.malilib.network.status.NetworkState;
 import fi.dy.masa.malilib.registry.Registry;
 import fi.dy.masa.malilib.util.InventoryUtils;
 import fi.dy.masa.malilib.util.MathUtils;
@@ -81,9 +81,7 @@ public class EntityDataManager implements IClientTickHandler, IDataSyncer
     private final Minecraft mc;
     private ClientLevel clientWorld;
     private boolean servuxServer = false;
-    private boolean hasInValidServux = false;
     private String servuxVersion;
-    // Wait 5 seconds for loaded Client Chunks to receive Entity Data
     private boolean checkOpStatus = true;
     private boolean hasOpStatus = false;
     private long lastOpCheck;
@@ -95,6 +93,7 @@ public class EntityDataManager implements IClientTickHandler, IDataSyncer
     private final EntityDataRequestTracker requestTracker;
     private final Map<Integer, Either<BlockPos, Integer>> transactionToBlockPosOrEntityId = new HashMap<>();
     private long lastTickTime;
+    private long lastMetaRequestTime;
 
     // Needs a long cache timeout for saving schematics
     private final Set<ChunkPos> pendingChunks = new LinkedHashSet<>();
@@ -131,6 +130,7 @@ public class EntityDataManager implements IClientTickHandler, IDataSyncer
         this.cache = new EntityDataCache(Reference.MOD_ID, this.getCacheTimeoutLong());
         this.requestTracker = new EntityDataRequestTracker();
         this.lastTickTime = System.currentTimeMillis();
+        this.lastMetaRequestTime = 0L;
         this.lastOpCheck = 0L;
         Registry.ENTITY_DATA_REGISTRY.registerEntityDataCache(this.cache);
     }
@@ -153,12 +153,20 @@ public class EntityDataManager implements IClientTickHandler, IDataSyncer
                     return;
                 }
 
-                if (!DataManager.getInstance().hasIntegratedServer() && this.hasServuxServer())
+                if (!DataManager.getInstance().hasIntegratedServer())
                 {
-                    this.servuxServer = false;
-                    HANDLER.encodeClientData(ServuxLitematicaPacket.UnregisterReply(new CompoundData()));
-                    HANDLER.unregisterPlayReceiver();
-                    HANDLER.reset(this.getNetworkChannel());
+                    if (this.hasServuxServer())
+                    {
+                        this.servuxServer = false;
+                        HANDLER.encodeClientData(ServuxLitematicaPacket.UnregisterReply(new CompoundData()));
+                        HANDLER.unregisterPlayReceiver();
+                        HANDLER.tracker().displayGenericDisconnectedMessage();
+                    }
+
+                    if (!HANDLER.tracker().isLocked())
+                    {
+                        HANDLER.tracker().lock();
+                    }
                 }
 
                 if (!Configs.Generic.ENTITY_DATA_SYNC_BACKUP.getBooleanValue())
@@ -171,12 +179,22 @@ public class EntityDataManager implements IClientTickHandler, IDataSyncer
             else if (Configs.Generic.ENTITY_DATA_SYNC.getBooleanValue() &&
 		            !DataManager.getInstance().hasIntegratedServer() &&
 		            !this.hasServuxServer() &&
-		            !this.hasInValidServux &&
+                    !HANDLER.tracker().isLocked() &&
                      this.getBestWorld() != null)
             {
-                // Make sure we're Play Registered, and request Metadata
-                HANDLER.registerPlayReceiver(ServuxLitematicaPacket.Payload.ID, HANDLER::receivePlayPayload);
-                this.requestMetadata();
+                if (this.lastMetaRequestTime > 0L && (now - this.lastMetaRequestTime) > 4000L)
+                {
+                    // Give up after 4 seconds, and don't continuously request metadata.
+                    HANDLER.tracker().tickState(NetworkState.GENERAL_ERROR);
+                    HANDLER.tracker().lock();
+                    HANDLER.tracker().displayTopStatusMessage();
+                }
+                else
+                {
+                    // Make sure we're Play Registered, and request Metadata
+                    HANDLER.registerPlayReceiver(ServuxLitematicaPacket.Payload.ID, HANDLER::receivePlayPayload);
+                    this.requestMetadata();
+                }
             }
 
             // Expire cached NBT
@@ -250,14 +268,13 @@ public class EntityDataManager implements IClientTickHandler, IDataSyncer
         {
             Litematica.debugLog("EntityDataManager#reset() - log-out");
             HANDLER.reset(this.getNetworkChannel());
-            HANDLER.resetFailures(this.getNetworkChannel());
             this.servuxServer = false;
-            this.hasInValidServux = false;
             this.sentBackupPackets = false;
             this.receivedBackupPackets = false;
             this.checkOpStatus = false;
             this.hasOpStatus = false;
             this.lastOpCheck = 0L;
+            this.lastMetaRequestTime = 0L;
         }
         else
         {
@@ -269,6 +286,9 @@ public class EntityDataManager implements IClientTickHandler, IDataSyncer
             this.clientWorld = mc.level;
             this.checkOpStatus = true;
             this.lastOpCheck = now;
+
+            // Re-Register connection [OPTIONAL]
+//            this.reRegisterServux();
         }
 
         // Clear data
@@ -429,7 +449,7 @@ public class EntityDataManager implements IClientTickHandler, IDataSyncer
     public void setIsServuxServer()
     {
         this.servuxServer = true;
-        this.hasInValidServux = false;
+        HANDLER.tracker().reset();
     }
 
     public boolean hasServuxServer()
@@ -526,6 +546,11 @@ public class EntityDataManager implements IClientTickHandler, IDataSyncer
             CompoundData nbt = new CompoundData();
             nbt.putInt("version", ServuxLitematicaPacket.PROTOCOL_VERSION);
             HANDLER.encodeClientData(ServuxLitematicaPacket.MetadataRequest(nbt));
+
+            if (this.lastMetaRequestTime < 50L)
+            {
+                this.lastMetaRequestTime = System.currentTimeMillis();
+            }
         }
     }
 
@@ -540,24 +565,29 @@ public class EntityDataManager implements IClientTickHandler, IDataSyncer
                 final int version = data.getIntOrDefault("version", -1);
                 final String servux = data.getStringOrDefault("servux", "?");
 
-                if (version != ServuxLitematicaPacket.PROTOCOL_VERSION || !servux.startsWith("servux-"+Reference.MOD_TYPE+"-"+MaLiLibReference.MC_VERSION))
+                if (version != ServuxLitematicaPacket.PROTOCOL_VERSION || !servux.startsWith("servux-"+Reference.MOD_TYPE+"-"))
                 {
                     Litematica.LOGGER.warn("LitematicDataChannel: Mis-matched protocol version! (Expected: {} but got {} running on: {})", ServuxLitematicaPacket.PROTOCOL_VERSION, version, servux);
 
-                    if (version > 2)
+                    if (version >= ServuxLitematicaPacket.PROTOCOL_VERSION)
                     {
                         HANDLER.encodeClientData(ServuxLitematicaPacket.UnregisterReply(new CompoundData()));
                     }
 
+                    HANDLER.tracker().tickState(NetworkState.VERSION_MISMATCH);
+                    HANDLER.tracker().lock();
                     HANDLER.unregisterPlayReceiver();
-                    HANDLER.reset(this.getNetworkChannel());
-                    Configs.Generic.ENTITY_DATA_SYNC.setBooleanValue(false);
+//                    HANDLER.reset(this.getNetworkChannel());
+//                    Configs.Generic.ENTITY_DATA_SYNC.setBooleanValue(false);
+                    this.onPacketFailure();
+
                     return false;
                 }
 
                 Litematica.debugLog("LitematicDataChannel: Connected to: {}", servux);
                 this.setServuxVersion(servux);
                 this.setIsServuxServer();
+                HANDLER.tracker().displayGenericConnectedMessage();
 
                 return true;
             }
@@ -566,20 +596,39 @@ public class EntityDataManager implements IClientTickHandler, IDataSyncer
         return false;
     }
 
+    // [OPTIONAL]
+    private void reRegisterServux()
+    {
+        if (Configs.Generic.ENTITY_DATA_SYNC.getBooleanValue() &&
+                !DataManager.getInstance().hasIntegratedServer() &&
+                this.hasServuxServer())
+        {
+            HANDLER.encodeClientData(ServuxLitematicaPacket.UnregisterReply(new CompoundData()));
+            HANDLER.tracker().displayGenericDisconnectedMessage();
+            this.servuxServer = false;
+            this.lastMetaRequestTime = 0L;
+
+            // Request
+            this.requestMetadata();
+        }
+    }
+
     public void onPacketFailure()
     {
+//        Configs.Generic.ENTITY_DATA_SYNC.setBooleanValue(false);
         this.servuxServer = false;
-        this.hasInValidServux = true;
+        HANDLER.tracker().displayStatusAllMessages();
     }
 
     public void onEntityDataSyncToggled(ConfigBoolean config)
     {
-        if (this.hasInValidServux)
+        if (config.getBooleanValue() && !config.getLastBooleanValue())
         {
-            this.reset(true);
+            this.reset(false);
+            HANDLER.reset(this.getNetworkChannel());
+            this.servuxServer = false;
+            this.lastMetaRequestTime = 0L;
         }
-
-        // Do something?
     }
 
     @ApiStatus.Experimental

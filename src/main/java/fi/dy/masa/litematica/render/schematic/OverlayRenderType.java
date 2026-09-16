@@ -8,10 +8,14 @@ import fi.dy.masa.malilib.render.MaLiLibPipelines;
 
 public enum OverlayRenderType
 {
-    OUTLINE     (MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_OFFSET_2,
-                 MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_NO_DEPTH_NO_CULL,
-                 PrimitiveTopology.DEBUG_LINES, 0, false
-    ),
+//    OUTLINE     (MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_OFFSET_2,
+//                 MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_NO_DEPTH_NO_CULL,
+//                 PrimitiveTopology.DEBUG_LINES, 0, false
+//    ),
+    FAKE_OUTLINE(MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_LEQUAL_DEPTH_OFFSET_2,
+                 MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_NO_DEPTH,
+                 PrimitiveTopology.LINES, 0, false
+    ),      // Allows us to set the lineWidth
     QUAD        (MaLiLibPipelines.POSITION_COLOR_TRANSLUCENT_LEQUAL_DEPTH_OFFSET_2,
                  MaLiLibPipelines.POSITION_COLOR_TRANSLUCENT_NO_DEPTH_NO_CULL,
                  PrimitiveTopology.QUADS, 0, true

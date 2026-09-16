@@ -21,7 +21,6 @@ import fi.dy.masa.malilib.util.GuiUtils;
 import fi.dy.masa.malilib.util.StringUtils;
 import fi.dy.masa.malilib.util.data.Color4f;
 import fi.dy.masa.litematica.config.Configs;
-import fi.dy.masa.litematica.mixin.screen.IMixinAbstractContainerScreen;
 import fi.dy.masa.litematica.render.infohud.IInfoHudRenderer;
 import fi.dy.masa.litematica.render.infohud.RenderPhase;
 import fi.dy.masa.litematica.util.InventoryUtils;
@@ -126,8 +125,7 @@ public class MaterialListHudRenderer implements IInfoHudRenderer
             MaterialListEntry entry = list.get(i);
             maxTextLength = Math.max(maxTextLength, font.width(entry.getStack().getHoverName().getString()));
             int multiplier = this.materialList.getMultiplier();
-            int count = multiplier == 1 ? entry.getCountMissing() - entry.getCountAvailable() : entry.getCountTotal();
-            count *= multiplier;
+            int count = multiplier == 1 ? entry.getCountMissing() - entry.getCountAvailable() : entry.getCountTotal() * multiplier - entry.getCountAvailable();
             String strCount = GuiBase.TXT_RED + this.getFormattedCountString(count, entry.getStack().getMaxStackSize()) + GuiBase.TXT_RST;
             maxCountLength = Math.max(maxCountLength, font.width(strCount));
         }
@@ -137,9 +135,12 @@ public class MaterialListHudRenderer implements IInfoHudRenderer
         switch (alignment)
         {
             case TOP_RIGHT:
+            case CENTER_RIGHT:
             case BOTTOM_RIGHT:
                 posX = (int) ((GuiUtils.getScaledWindowWidth() / scale) - maxLineLength - xOffset - bgMargin);
                 break;
+            case TOP_CENTER:
+            case BOTTOM_CENTER:
             case CENTER:
                 posX = (int) ((GuiUtils.getScaledWindowWidth() / scale / 2) - (maxLineLength / 2) - xOffset);
                 break;
@@ -192,8 +193,7 @@ public class MaterialListHudRenderer implements IInfoHudRenderer
             MaterialListEntry entry = list.get(i);
             String text = entry.getStack().getHoverName().getString();
             int multiplier = this.materialList.getMultiplier();
-            int count = multiplier == 1 ? entry.getCountMissing() - entry.getCountAvailable() : entry.getCountTotal();
-            count *= multiplier;
+            int count = multiplier == 1 ? entry.getCountMissing() - entry.getCountAvailable() : entry.getCountTotal() * multiplier - entry.getCountAvailable();
             String strCount = this.getFormattedCountString(count, entry.getStack().getMaxStackSize());
             int cntLen = font.width(strCount);
             int cntPosX = posX + maxLineLength - cntLen - 2;
@@ -257,7 +257,7 @@ public class MaterialListHudRenderer implements IInfoHudRenderer
                     lastLookedAtBlocksItem = MaterialCache.getInstance().getRequiredBuildItemForState(state, world, pos);
                 }
 
-                Color4f color = Configs.Colors.HIGHTLIGHT_BLOCK_IN_INV_COLOR.getColor();
+                Color4f color = Configs.Colors.HIGHLIGHT_BLOCK_IN_INV_COLOR.getColor();
                 highlightSlotsWithItem(ctx, lastLookedAtBlocksItem, gui, color, mc);
             }
         }

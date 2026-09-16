@@ -30,6 +30,7 @@ import fi.dy.masa.litematica.Litematica;
 public class MaterialListCustom extends MaterialListBase
 {
     public static final String JSON_FILE_EXTENSION = ".json";
+    @Deprecated
     public static final String TEXT_FILE_EXTENSION = ".txt";
     private final String name;
     private final Path sourceFile;
@@ -171,6 +172,7 @@ public class MaterialListCustom extends MaterialListBase
      * @return MaterialListCustom instance or null if loading failed
      */
     @Nullable
+    @Deprecated
     public static MaterialListCustom fromTextFile(Path file)
     {
         try (BufferedReader reader = Files.newBufferedReader(file))

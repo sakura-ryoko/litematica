@@ -1,6 +1,8 @@
 package fi.dy.masa.litematica.render.schematic;
 
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicBoolean;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -100,16 +102,16 @@ public class ChunkMeshDataSchematic implements AutoCloseable
 	};
 
 	private final ChunkMeshCache chunkMeshCache;
-	private final HashMap<ChunkSectionLayer, DrawState> blockDrawStates;
-	private final HashMap<OverlayRenderType, DrawState> overlayDrawStates;
+	private final ConcurrentHashMap<ChunkSectionLayer, DrawState> blockDrawStates;
+	private final ConcurrentHashMap<OverlayRenderType, DrawState> overlayDrawStates;
 	private final Map<ChunkSectionLayer, AtomicBoolean> blockVboUploaded;
 	private final Map<ChunkSectionLayer, AtomicBoolean> blockIboUploaded;
 	private final Map<OverlayRenderType, AtomicBoolean> overlayVboUploaded;
 	private final Map<OverlayRenderType, AtomicBoolean> overlayIboUploaded;
-	private final Map<ChunkSectionLayer, MeshData.SortState> blockSortingData;
-	private final Map<OverlayRenderType, MeshData.SortState> overlaySortingData;
-	private final List<BlockEntity> blockEntities;
-	private final List<BlockEntity> noCullBlockEntities;
+	private final ConcurrentHashMap<ChunkSectionLayer, MeshData.SortState> blockSortingData;
+	private final ConcurrentHashMap<OverlayRenderType, MeshData.SortState> overlaySortingData;
+	private final CopyOnWriteArrayList<BlockEntity> blockEntities;
+	private final CopyOnWriteArrayList<BlockEntity> noCullBlockEntities;
 	private VisibilitySet visibility;
 //    private TranslucencyPointOfView translucentPov;
 	private long timeBuilt;
@@ -118,18 +120,18 @@ public class ChunkMeshDataSchematic implements AutoCloseable
 	{
 		this.timeBuilt = 0L;
 		this.chunkMeshCache = new ChunkMeshCache();
-		this.blockEntities = new ArrayList<>();
-		this.noCullBlockEntities = new ArrayList<>();
+		this.blockEntities = new CopyOnWriteArrayList<>();
+		this.noCullBlockEntities = new CopyOnWriteArrayList<>();
 		this.visibility = new VisibilitySet();
 //        this.translucentPov = new TranslucencyPointOfView();
 
-		this.blockSortingData = new HashMap<>();
-		this.blockDrawStates = new HashMap<>();
+		this.blockSortingData = new ConcurrentHashMap<>();
+		this.blockDrawStates = new ConcurrentHashMap<>();
 		this.blockVboUploaded = Util.makeEnumMap(ChunkSectionLayer.class, layer -> new AtomicBoolean());
 		this.blockIboUploaded = Util.makeEnumMap(ChunkSectionLayer.class, layer -> new AtomicBoolean());
 
-		this.overlaySortingData = new HashMap<>();
-		this.overlayDrawStates = new HashMap<>();
+		this.overlaySortingData = new ConcurrentHashMap<>();
+		this.overlayDrawStates = new ConcurrentHashMap<>();
 		this.overlayVboUploaded = Util.makeEnumMap(OverlayRenderType.class, type -> new AtomicBoolean());
 		this.overlayIboUploaded = Util.makeEnumMap(OverlayRenderType.class, type -> new AtomicBoolean());
 	}
@@ -190,12 +192,12 @@ public class ChunkMeshDataSchematic implements AutoCloseable
 				this.timeBuilt < 1L;
 	}
 
-	public List<BlockEntity> getBlockEntities()
+	public CopyOnWriteArrayList<BlockEntity> getBlockEntities()
 	{
 		return this.blockEntities;
 	}
 
-	public List<BlockEntity> getNoCullBlockEntities()
+	public CopyOnWriteArrayList<BlockEntity> getNoCullBlockEntities()
 	{
 		return this.noCullBlockEntities;
 	}

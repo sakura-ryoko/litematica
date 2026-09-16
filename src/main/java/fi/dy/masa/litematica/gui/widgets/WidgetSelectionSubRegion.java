@@ -5,6 +5,7 @@ import java.util.List;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.core.BlockPos;
 import fi.dy.masa.malilib.render.GuiContext;
+import fi.dy.masa.litematica.config.Configs;
 import fi.dy.masa.litematica.gui.GuiAreaSelectionEditorSubRegion;
 import fi.dy.masa.litematica.selection.AreaSelection;
 import fi.dy.masa.litematica.selection.Box;
@@ -102,13 +103,29 @@ public class WidgetSelectionSubRegion extends WidgetListEntryBase<String>
             if (pos1 != null)
             {
                 String str = StringUtils.translate("litematica.gui.label.area_editor.pos1");
-                text.add(String.format("%s: x: %d, y: %d, z: %d", str, pos1.getX(), pos1.getY(), pos1.getZ()));
+
+				if (Configs.Generic.OBFUSCATE_COORDINATES.getBooleanValue())
+				{
+					text.add(String.format("%s: x: ???, y: ???, z: ???", str));
+				}
+				else
+				{
+					text.add(String.format("%s: x: %d, y: %d, z: %d", str, pos1.getX(), pos1.getY(), pos1.getZ()));
+				}
             }
 
             if (pos2 != null)
             {
                 String str = StringUtils.translate("litematica.gui.label.area_editor.pos2");
-                text.add(String.format("%s: x: %d, y: %d, z: %d", str, pos2.getX(), pos2.getY(), pos2.getZ()));
+
+	            if (Configs.Generic.OBFUSCATE_COORDINATES.getBooleanValue())
+	            {
+		            text.add(String.format("%s: x: ???, y: ???, z: ???", str));
+	            }
+	            else
+	            {
+		            text.add(String.format("%s: x: %d, y: %d, z: %d", str, pos2.getX(), pos2.getY(), pos2.getZ()));
+	            }
             }
 
             if (pos1 != null && pos2 != null)

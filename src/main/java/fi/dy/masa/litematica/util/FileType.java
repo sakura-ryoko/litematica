@@ -14,6 +14,7 @@ public enum FileType implements StringRepresentable
 	INVALID,
 	UNKNOWN,
 	JSON,
+	@Deprecated
 	TEXT,
 	LITEMATICA_SCHEMATIC,
 	SCHEMATICA_SCHEMATIC,

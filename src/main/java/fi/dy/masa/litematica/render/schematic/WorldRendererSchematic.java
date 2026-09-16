@@ -2,6 +2,8 @@ package fi.dy.masa.litematica.render.schematic;
 
 import java.lang.Math;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import javax.annotation.Nullable;
 import com.google.common.collect.ImmutableList;
 import org.apache.logging.log4j.Logger;
@@ -123,7 +125,7 @@ public class WorldRendererSchematic implements IWorldSchematicRenderer
     private ChunkRenderDispatcherLitematica renderDispatcher;
     private final IChunkRendererFactory renderChunkFactory;
 
-    private final HashMap<Vec3, UUID> renderedEntities;
+    private final ConcurrentHashMap<Vec3, UUID> renderedEntities;
     private int renderDistanceChunks;
     private int renderEntitiesStartupCounter;
     private int countEntitiesTotal;
@@ -142,7 +144,7 @@ public class WorldRendererSchematic implements IWorldSchematicRenderer
         this.renderChunkFactory = ChunkRendererSchematicVbo::new;
 //	    this.blockEntities = new HashSet<>();
 	    this.renderInfos = new ArrayList<>(1024);
-        this.renderedEntities = new HashMap<>();
+        this.renderedEntities = new ConcurrentHashMap<>();
 		this.schematicRenderState = this.getSchematicRenderState();
 	    this.chunksToUpdate = new LinkedHashSet<>();
         this.profiler = null;
@@ -389,7 +391,7 @@ public class WorldRendererSchematic implements IWorldSchematicRenderer
             }
 
             this.needsUpdate = true;
-            this.renderDistanceChunks = this.mc.options.renderDistance().get() + 2;
+	        this.renderDistanceChunks = Configs.Generic.LOAD_ENTIRE_SCHEMATICS.getBooleanValue() ? 256 : this.mc.options.renderDistance().get() + 2;
 
             if (this.chunkRendererDispatcher != null)
             {
@@ -441,9 +443,11 @@ public class WorldRendererSchematic implements IWorldSchematicRenderer
 //        LOGGER.warn("[WorldRenderer] setupTerrain()");
         this.profiler = profiler;
         profiler.push("setup_terrain");
+        final boolean loadAll = Configs.Generic.LOAD_ENTIRE_SCHEMATICS.getBooleanValue();
+        final int maxRange = loadAll ? 256 : this.mc.options.renderDistance().get() + 2;
 
         if (this.chunkRendererDispatcher == null ||
-            this.mc.options.renderDistance().get() + 2 != this.renderDistanceChunks)
+            maxRange != this.renderDistanceChunks)
         {
             this.loadRenderers(profiler);
         }
@@ -486,7 +490,7 @@ public class WorldRendererSchematic implements IWorldSchematicRenderer
         BlockPos viewPos = BlockPos.containing(cameraX, cameraY + (double) entity.getEyeHeight(), cameraZ);
         final int centerChunkX = (viewPos.getX() >> 4);
         final int centerChunkZ = (viewPos.getZ() >> 4);
-        final int renderDistance = this.mc.options.renderDistance().get() + 2;
+        final int renderDistance = loadAll ? maxRange : this.mc.options.renderDistance().get() + 2;
         ChunkPos viewChunk = ChunkPos.containing(viewPos);
 
         this.needsUpdate = this.needsUpdate || !this.chunksToUpdate.isEmpty() ||
@@ -1022,11 +1026,12 @@ public class WorldRendererSchematic implements IWorldSchematicRenderer
     {
 //        LOGGER.warn("[WorldRenderer] renderBlockOverlays()");
         this.profiler = profiler;
-        this.renderBlockOverlay(OverlayRenderType.OUTLINE, camera, lineWidth, profiler);
-        this.renderBlockOverlay(OverlayRenderType.QUAD, camera, lineWidth, profiler);
+        this.renderBlockOverlay(OverlayRenderType.QUAD, camera, profiler);
+        this.renderBlockOverlay(OverlayRenderType.FAKE_OUTLINE, camera, profiler);
+//        this.renderBlockOverlay(OverlayRenderType.OUTLINE, camera, profiler);
     }
 
-    protected void renderBlockOverlay(OverlayRenderType type, Camera camera, float lineWidth, ProfilerFiller profiler)
+    protected void renderBlockOverlay(OverlayRenderType type, Camera camera, ProfilerFiller profiler)
     {
 //        LOGGER.warn("[WorldRenderer] renderBlockOverlay() [{}]", type.name());
         profiler.push("overlay_" + type.name());
@@ -1490,8 +1495,8 @@ public class WorldRendererSchematic implements IWorldSchematicRenderer
             if (chunk.getState().atLeast(ChunkSchematicState.LOADED) && data.getTimeBuilt() >= chunk.getTimeCreated())
             {
                 final ChunkMeshDataSchematic chunkMeshData = data.getMeshDataCache();
-                List<BlockEntity> tiles = chunkMeshData.getBlockEntities();
-                List<BlockEntity> noCullTiles = chunkMeshData.getNoCullBlockEntities();
+                CopyOnWriteArrayList<BlockEntity> tiles = chunkMeshData.getBlockEntities();
+                CopyOnWriteArrayList<BlockEntity> noCullTiles = chunkMeshData.getNoCullBlockEntities();
 
 //                LOGGER.warn("[WorldRenderer] prepareBlockEntities(): Chunk: {} // tiles: [{}], noCullTiles: [{}]", chunkPos.toString(), tiles.size(), noCullTiles.size());
 

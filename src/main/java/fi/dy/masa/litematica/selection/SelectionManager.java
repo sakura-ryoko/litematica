@@ -24,6 +24,7 @@ import fi.dy.masa.malilib.gui.interfaces.IMessageConsumer;
 import fi.dy.masa.malilib.util.FileNameUtils;
 import fi.dy.masa.malilib.util.FileUtils;
 import fi.dy.masa.malilib.util.InfoUtils;
+import fi.dy.masa.malilib.util.StringUtils;
 import fi.dy.masa.malilib.util.data.json.JsonUtils;
 import fi.dy.masa.litematica.Litematica;
 import fi.dy.masa.litematica.config.Configs;
@@ -376,7 +377,17 @@ public class SelectionManager
             {
                 if (printMessage)
                 {
-                    String posStr = String.format("x: %d, y: %d, z: %d", pos.getX(), pos.getY(), pos.getZ());
+                    String posStr;
+
+                    if (Configs.Generic.OBFUSCATE_COORDINATES.getBooleanValue())
+                    {
+                        posStr = "x: ???, y: ???, z: ???";
+                    }
+                    else
+                    {
+                        posStr = String.format("x: %d, y: %d, z: %d", pos.getX(), pos.getY(), pos.getZ());
+                    }
+
                     InfoUtils.showGuiOrActionBarMessage(MessageType.SUCCESS, "litematica.message.added_selection_box", posStr);
                 }
 
@@ -404,7 +415,17 @@ public class SelectionManager
 
             if (selection.createNewSubRegionBox(pos, name) != null)
             {
-                String posStr = String.format("x: %d, y: %d, z: %d", pos.getX(), pos.getY(), pos.getZ());
+                String posStr;
+
+                if (Configs.Generic.OBFUSCATE_COORDINATES.getBooleanValue())
+                {
+                    posStr = "x: ???, y: ???, z: ???";
+                }
+                else
+                {
+                    posStr = String.format("x: %d, y: %d, z: %d", pos.getX(), pos.getY(), pos.getZ());
+                }
+
                 feedback.addMessage(MessageType.SUCCESS, "litematica.message.added_selection_box", posStr);
 
                 return true;
@@ -587,8 +608,18 @@ public class SelectionManager
                         area.getSelectedSubRegionBox().setSelectedCorner(corner);
                     }
 
-                    String posStr = String.format("x: %d, y: %d, z: %d", pos.getX(), pos.getY(), pos.getZ());
-                    InfoUtils.printActionbarMessage("litematica.message.set_selection_box_point", cornerIndex, posStr);
+                    String posStr;
+
+                    if (Configs.Generic.OBFUSCATE_COORDINATES.getBooleanValue())
+                    {
+                        posStr = "x: ???, y: ???, z: ???";
+                    }
+                    else
+                    {
+                        posStr = String.format("x: %d, y: %d, z: %d", pos.getX(), pos.getY(), pos.getZ());
+                    }
+
+                    InfoUtils.sendVanillaMessage(StringUtils.translateAsText("litematica.message.set_selection_box_point", cornerIndex, posStr).copy());
                 }
             }
         }
@@ -605,8 +636,20 @@ public class SelectionManager
             BlockPos old = area.getEffectiveOrigin();
             area.setExplicitOrigin(newOrigin);
 
-            String posStrOld = String.format("x: %d, y: %d, z: %d", old.getX(), old.getY(), old.getZ());
-            String posStrNew = String.format("x: %d, y: %d, z: %d", newOrigin.getX(), newOrigin.getY(), newOrigin.getZ());
+            String posStrOld;
+            String posStrNew;
+
+            if (Configs.Generic.OBFUSCATE_COORDINATES.getBooleanValue())
+            {
+                posStrOld = "x: ???, y: ???, z: ???";
+                posStrNew = "x: ???, y: ???, z: ???";
+            }
+            else
+            {
+                posStrOld = String.format("x: %d, y: %d, z: %d", old.getX(), old.getY(), old.getZ());
+                posStrNew = String.format("x: %d, y: %d, z: %d", newOrigin.getX(), newOrigin.getY(), newOrigin.getZ());
+            }
+
             InfoUtils.showGuiOrActionBarMessage(MessageType.SUCCESS, "litematica.message.moved_area_origin", posStrOld, posStrNew);
         }
     }

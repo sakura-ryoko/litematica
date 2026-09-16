@@ -51,9 +51,7 @@ public class RenderUtils
         return length;
     }
 
-    /**
-     * Assumes a BufferBuilder in the GL_LINES mode has been initialized
-     */
+    @Deprecated
     public static void drawDebugBlockModelOutlinesBatched(List<BlockStateModelPart> modelParts, BlockState state, BlockPos pos, Color4f color, double expand, float lineWidth, BufferBuilder buffer)
     {
         for (final BlockStateModelPart part : modelParts)
@@ -62,6 +60,7 @@ public class RenderUtils
         }
     }
 
+    @Deprecated
     public static void drawDebugBlockModelOutlinesBatched(BlockStateModelPart modelPart, BlockState state, BlockPos pos, Color4f color, double expand, float lineWidth, BufferBuilder buffer)
     {
         for (final Direction side : fi.dy.masa.malilib.util.position.PositionUtils.ALL_DIRECTIONS)
@@ -72,6 +71,7 @@ public class RenderUtils
         renderDebugModelQuadOutlines(modelPart, state, pos, null, color, expand, lineWidth, buffer);
     }
 
+    @Deprecated
     public static void renderDebugModelQuadOutlines(BlockStateModelPart modelPart, BlockState state, BlockPos pos, Direction side, Color4f color, double expand, float lineWidth, BufferBuilder buffer)
     {
         try
@@ -81,6 +81,7 @@ public class RenderUtils
         catch (Exception ignore) {}
     }
 
+    @Deprecated
     public static void renderDebugModelQuadOutlines(BlockPos pos, BufferBuilder buffer,
                                                     Color4f color, float lineWidth,
                                                     List<BakedQuad> quads)
@@ -91,6 +92,7 @@ public class RenderUtils
 	    }
     }
 
+    @Deprecated
     public static void renderDebugQuadOutlinesBatched(BlockPos pos, BufferBuilder buffer,
                                                       Color4f color, float lineWidth,
                                                       BakedQuad quad)
@@ -124,6 +126,91 @@ public class RenderUtils
         buffer.addVertex(fx[0], fy[0], fz[0]).setColor(color.r, color.g, color.b, color.a).setLineWidth(lineWidth);
     }
 
+    /**
+     * Assumes a BufferBuilder in the GL_LINES mode has been initialized
+     */
+    public static void drawDebugBlockModelFakeOutlinesBatched(List<BlockStateModelPart> modelParts, BlockState state, BlockPos pos, Color4f color, double expand, float lineWidth, BufferBuilder buffer)
+    {
+        for (final BlockStateModelPart part : modelParts)
+        {
+            drawDebugBlockModelFakeOutlinesBatched(part, state, pos, color, expand, lineWidth, buffer);
+        }
+    }
+
+    public static void drawDebugBlockModelFakeOutlinesBatched(BlockStateModelPart modelPart, BlockState state, BlockPos pos, Color4f color, double expand, float lineWidth, BufferBuilder buffer)
+    {
+        for (final Direction side : fi.dy.masa.malilib.util.position.PositionUtils.ALL_DIRECTIONS)
+        {
+            renderDebugModelQuadFakeOutlines(modelPart, state, pos, side, color, expand, lineWidth, buffer);
+        }
+
+        renderDebugModelQuadFakeOutlines(modelPart, state, pos, null, color, expand, lineWidth, buffer);
+    }
+
+    public static void renderDebugModelQuadFakeOutlines(BlockStateModelPart modelPart, BlockState state, BlockPos pos, Direction side, Color4f color, double expand, float lineWidth, BufferBuilder buffer)
+    {
+        try
+        {
+            renderDebugModelQuadFakeOutlines(pos, buffer, color, lineWidth, modelPart.getQuads(side));
+        }
+        catch (Exception ignore) {}
+    }
+
+    public static void renderDebugModelQuadFakeOutlines(BlockPos pos, BufferBuilder buffer,
+                                                        Color4f color, float lineWidth,
+                                                        List<BakedQuad> quads)
+    {
+        for (BakedQuad quad : quads)
+        {
+            renderDebugQuadFakeOutlinesBatched(pos, buffer, color, lineWidth, quad);
+        }
+    }
+
+    public static void renderDebugQuadFakeOutlinesBatched(BlockPos pos, BufferBuilder buffer,
+                                                          Color4f color, float lineWidth,
+                                                          BakedQuad quad)
+    {
+        final float x = pos.getX();
+        final float y = pos.getY();
+        final float z = pos.getZ();
+
+        final Vector3fc v0 = quad.position(0);
+        final Vector3fc v1 = quad.position(1);
+        final Vector3fc v2 = quad.position(2);
+        final Vector3fc v3 = quad.position(3);
+
+        renderDebugQuadFakeOutlineEdge(x, y, z, v0, v1, color, lineWidth, buffer);
+        renderDebugQuadFakeOutlineEdge(x, y, z, v1, v2, color, lineWidth, buffer);
+        renderDebugQuadFakeOutlineEdge(x, y, z, v2, v3, color, lineWidth, buffer);
+        renderDebugQuadFakeOutlineEdge(x, y, z, v3, v0, color, lineWidth, buffer);
+    }
+
+    private static void renderDebugQuadFakeOutlineEdge(float offsetX, float offsetY, float offsetZ,
+                                                   Vector3fc start, Vector3fc end,
+                                                   Color4f color, float lineWidth,
+                                                   BufferBuilder buffer)
+    {
+        // Compute direction in local [0..1] model space before adding block offsets
+        final float dx = end.x() - start.x();
+        final float dy = end.y() - start.y();
+        final float dz = end.z() - start.z();
+        final float lenSq = dx * dx + dy * dy + dz * dz;
+
+        if (lenSq < 1.0E-8F)
+        {
+            return;
+        }
+
+        final float invLen = org.joml.Math.invsqrt(lenSq);
+        final float nx = dx * invLen;
+        final float ny = dy * invLen;
+        final float nz = dz * invLen;
+
+        buffer.addVertex(offsetX + start.x(), offsetY + start.y(), offsetZ + start.z()).setColor(color.r, color.g, color.b, color.a).setNormal(nx, ny, nz).setLineWidth(lineWidth);
+        buffer.addVertex(offsetX + end.x(), offsetY + end.y(), offsetZ + end.z()).setColor(color.r, color.g, color.b, color.a).setNormal(nx, ny, nz).setLineWidth(lineWidth);
+    }
+
+    @Deprecated(forRemoval = true)
     public static void drawBlockModelOutlinesBatched(List<BlockStateModelPart> modelParts, BlockState state, BlockPos pos,
                                                      Color4f color, double expand, float lineWidth,
                                                      BufferBuilder buffer, PoseStack matrices)
@@ -134,6 +221,7 @@ public class RenderUtils
         }
     }
 
+    @Deprecated(forRemoval = true)
     public static void drawBlockModelOutlinesBatched(BlockStateModelPart modelPart, BlockState state, BlockPos pos,
                                                      Color4f color, double expand, float lineWidth,
                                                      BufferBuilder buffer, PoseStack matrices)
@@ -146,6 +234,7 @@ public class RenderUtils
         renderModelQuadOutlines(modelPart, state, pos, null, color, expand, lineWidth, buffer, matrices);
     }
 
+    @Deprecated(forRemoval = true)
     public static void renderModelQuadOutlines(BlockStateModelPart modelPart, BlockState state,
                                                BlockPos pos, Direction side,
                                                Color4f color, double expand, float lineWidth,
@@ -159,6 +248,7 @@ public class RenderUtils
         catch (Exception ignore) {}
     }
 
+    @Deprecated(forRemoval = true)
     public static void renderModelQuadOutlines(BlockPos pos, BufferBuilder buffer,
                                                Color4f color, float lineWidth,
                                                List<BakedQuad> quads,
@@ -170,6 +260,7 @@ public class RenderUtils
 	    }
     }
 
+    @Deprecated(forRemoval = true)
     public static void renderQuadOutlinesBatched(BlockPos pos, BufferBuilder buffer,
                                                  Color4f color, float lineWidth,
                                                  BakedQuad quad,
@@ -184,7 +275,7 @@ public class RenderUtils
 
         for (int index = 0; index < 4; index++)
         {
-			Vector3fc v3fc = quad.position(index);
+            Vector3fc v3fc = quad.position(index);
 
             fx[index] = x + v3fc.x();
             fy[index] = y + v3fc.y();
@@ -369,21 +460,27 @@ public class RenderUtils
         }
     }
 
-    public static void drawBlockBoxEdgeBatchedLines(BlockPos pos, Direction.Axis axis, int cornerIndex, Color4f color, float lineWidth, BufferBuilder buffer)
+    public static void drawBlockBoxEdgeBatchedFakeLines(BlockPos pos, Direction.Axis axis, int cornerIndex, Color4f color, float lineWidth, BufferBuilder buffer)
     {
-        Vec3i offset = PositionUtils.getEdgeNeighborOffsets(axis, cornerIndex)[cornerIndex];
+        Vec3i[] offsets = PositionUtils.getEdgeNeighborOffsets(axis, cornerIndex);
 
-        double minX = pos.getX() + offset.getX();
-        double minY = pos.getY() + offset.getY();
-        double minZ = pos.getZ() + offset.getZ();
-        double maxX = pos.getX() + offset.getX() + (axis == Direction.Axis.X ? 1 : 0);
-        double maxY = pos.getY() + offset.getY() + (axis == Direction.Axis.Y ? 1 : 0);
-        double maxZ = pos.getZ() + offset.getZ() + (axis == Direction.Axis.Z ? 1 : 0);
+        if (offsets == null || cornerIndex < 0 || cornerIndex >= offsets.length)
+        {
+            return;
+        }
 
-        buffer.addVertex((float) minX, (float) minY, (float) minZ).setColor(color.r, color.g, color.b, color.a).setLineWidth(lineWidth);
-        buffer.addVertex((float) maxX, (float) maxY, (float) maxZ).setColor(color.r, color.g, color.b, color.a).setLineWidth(lineWidth);
+        Vec3i offset = offsets[cornerIndex];
 
-        //System.out.printf("pos: %s, axis: %s, ind: %d\n", pos, axis, cornerIndex);
+        float nx = axis == Direction.Axis.X ? 1.0F : 0.0F;
+        float ny = axis == Direction.Axis.Y ? 1.0F : 0.0F;
+        float nz = axis == Direction.Axis.Z ? 1.0F : 0.0F;
+
+        float minX = pos.getX() + offset.getX();
+        float minY = pos.getY() + offset.getY();
+        float minZ = pos.getZ() + offset.getZ();
+
+        buffer.addVertex(minX, minY, minZ).setColor(color.r, color.g, color.b, color.a).setNormal(nx, ny, nz).setLineWidth(lineWidth);
+        buffer.addVertex(minX + nx, minY + ny, minZ + nz).setColor(color.r, color.g, color.b, color.a).setNormal(nx, ny, nz).setLineWidth(lineWidth);
     }
 
     public static void drawBlockBoxEdgeBatchedDebugLines(BlockPos pos, Direction.Axis axis, int cornerIndex, Color4f color, float lineWidth, BufferBuilder buffer)
@@ -486,11 +583,19 @@ public class RenderUtils
         fi.dy.masa.malilib.render.RenderUtils.drawTexturedRect(ctx, GuiBase.BG_TEXTURE, startX, startY, 0, 0, width, height);
     }
 
+    /**
+     * @deprecated Use MaLiLib's RenderUtils
+     */
+    @Deprecated(forRemoval = true)
     public static void drawBlockBoundingBoxOutlinesBatchedDebugLines(BlockPos pos, Color4f color, double expand, float lineWidth, BufferBuilder buffer)
     {
         drawBoxAllEdgesBatchedDebugLines(pos, Vec3.ZERO, color, expand, lineWidth, buffer);
     }
 
+    /**
+     * @deprecated Use MaLiLib's RenderUtils
+     */
+    @Deprecated(forRemoval = true)
     public static void drawBoxAllEdgesBatchedDebugLines(BlockPos pos, Vec3 cameraPos, Color4f color, double expand, float lineWidth, BufferBuilder buffer)
     {
         float minX = (float) (pos.getX() - expand - cameraPos.x);
@@ -503,6 +608,10 @@ public class RenderUtils
         drawBoxAllEdgesBatchedDebugLines(minX, minY, minZ, maxX, maxY, maxZ, color, lineWidth, buffer);
     }
 
+    /**
+     * @deprecated Use MaLiLib's RenderUtils
+     */
+    @Deprecated(forRemoval = true)
     public static void drawBoxAllEdgesBatchedDebugLines(float minX, float minY, float minZ, float maxX, float maxY, float maxZ, Color4f color, float lineWidth, BufferBuilder buffer)
     {
         // West side

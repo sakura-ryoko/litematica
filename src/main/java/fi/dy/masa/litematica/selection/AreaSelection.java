@@ -395,8 +395,20 @@ public class AreaSelection
 
         if (printMessage)
         {
-            String oldStr = String.format("x: %d, y: %d, z: %d", old.getX(), old.getY(), old.getZ());
-            String newStr = String.format("x: %d, y: %d, z: %d", newOrigin.getX(), newOrigin.getY(), newOrigin.getZ());
+            String oldStr;
+            String newStr;
+
+            if (Configs.Generic.OBFUSCATE_COORDINATES.getBooleanValue())
+            {
+                oldStr = "x: ???, y: ???, z: ???";
+                newStr = "x: ???, y: ???, z: ???";
+            }
+            else
+            {
+                oldStr = String.format("x: %d, y: %d, z: %d", old.getX(), old.getY(), old.getZ());
+                newStr = String.format("x: %d, y: %d, z: %d", newOrigin.getX(), newOrigin.getY(), newOrigin.getZ());
+            }
+
             InfoUtils.showGuiOrActionBarMessage(MessageType.SUCCESS, "litematica.message.moved_selection", oldStr, newStr);
         }
     }
