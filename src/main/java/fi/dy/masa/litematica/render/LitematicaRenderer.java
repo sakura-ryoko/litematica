@@ -22,7 +22,6 @@ import net.minecraft.world.phys.Vec3;
 
 import fi.dy.masa.litematica.Litematica;
 import fi.dy.masa.litematica.Reference;
-import fi.dy.masa.litematica.compat.iris.IrisCompat;
 import fi.dy.masa.litematica.config.Configs;
 import fi.dy.masa.litematica.config.Hotkeys;
 import fi.dy.masa.litematica.render.schematic.WorldRendererSchematic;
@@ -154,16 +153,17 @@ public class LitematicaRenderer
 
         if (Configs.Visuals.ENABLE_SCHEMATIC_OVERLAY.getBooleanValue() != invert)
         {
+            // This technically does nothing (lineWidth) here
             boolean renderThrough = Configs.Visuals.SCHEMATIC_OVERLAY_RENDER_THROUGH.getBooleanValue() || Hotkeys.RENDER_OVERLAY_THROUGH_BLOCKS.getKeybind().isKeybindHeld();
             float lineWidth = (float) (renderThrough ? Configs.Visuals.SCHEMATIC_OVERLAY_OUTLINE_WIDTH_THROUGH.getDoubleValue() : Configs.Visuals.SCHEMATIC_OVERLAY_OUTLINE_WIDTH.getDoubleValue());
 
             profiler.push("schematic_overlay");
 
-            if (!IrisCompat.isShadowPassActive())
-            {
+//            if (!IrisCompat.isShadowPassActive())
+//            {
                 // this.getCamera()
                 this.getWorldRenderer().renderBlockOverlays(camera, lineWidth, profiler);
-            }
+//            }
 
             profiler.pop();
         }
