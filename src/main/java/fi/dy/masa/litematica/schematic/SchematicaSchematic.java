@@ -827,7 +827,12 @@ public class SchematicaSchematic
             {
                 if (effective != null)
                 {
-                    this.tiles.put(pos, SchematicConversionMaps.updateBlockEntity(SchematicConversionMaps.checkForIdTag(tag, minecraftDataVersion), minecraftDataVersion));
+                    CompoundData tags = SchematicConversionMaps.updateBlockEntity(SchematicConversionMaps.checkForIdTag(tag, minecraftDataVersion), minecraftDataVersion);
+
+                    if (!tags.isEmpty())
+                    {
+                        this.tiles.put(pos, tags);
+                    }
                 }
                 else
                 {

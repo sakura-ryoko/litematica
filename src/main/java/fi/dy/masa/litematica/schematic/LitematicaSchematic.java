@@ -2635,7 +2635,9 @@ public class LitematicaSchematic
 
 			for (BlockPos key : oldTE.keySet())
 			{
-				newTE.put(key, SchematicConversionMaps.updateBlockEntity(SchematicConversionMaps.checkForIdTag(oldTE.get(key), minecraftDataVersion), minecraftDataVersion));
+				CompoundData tags = SchematicConversionMaps.updateBlockEntity(SchematicConversionMaps.checkForIdTag(oldTE.get(key), minecraftDataVersion), minecraftDataVersion);
+				if (!tags.isEmpty())
+				newTE.put(key, tags);
 			}
 
 			return newTE;

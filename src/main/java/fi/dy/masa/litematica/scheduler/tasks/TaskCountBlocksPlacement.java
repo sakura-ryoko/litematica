@@ -9,6 +9,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Leashable;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -102,6 +103,7 @@ public class TaskCountBlocksPlacement extends TaskCountBlocksBase
 
         for (Entity entry : schematicEntities)
         {
+            if (entry instanceof Leashable l) { l.setLeashData(null); }     // Can cause crashes.
             if (enclosingBox.contains(entry.position()))
             {
                 ItemStack pickStack = entry.getPickResult();
