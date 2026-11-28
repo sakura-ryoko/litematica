@@ -698,10 +698,12 @@ public class LitematicaSchematic
 
 				CompoundData tag = info.nbt().copy();
 
+				// Fix Broken (BlockPos) NBT values
 				if (entity instanceof BlockAttachedEntity ba)
 				{
 					ba.setPos(x, y, z);
-					tag.putCodec(NbtKeys.ATTACHED_BLOCK_POS, BlockPos.CODEC, ba.getPos());
+//					tag.putCodec(NbtKeys.ATTACHED_BLOCK_POS, BlockPos.CODEC, ba.getPos());
+					tag.putCodec(NbtKeys.ATTACHED_BLOCK_POS, BlockPos.CODEC, new BlockPos((int) x, (int) y, (int) z));
 				}
 				else
 				{
@@ -2928,15 +2930,13 @@ public class LitematicaSchematic
 			if (downgrade)
 			{
 //                NbtUtils.writeCompoundTagToCompressedFile(this.writeToNBT_v6(), fileSchematic);
-				DataFileUtils.writeCompoundDataToCompressedNbtFile(fileSchematic, this.writeToData_v6());
+				return DataFileUtils.writeCompoundDataToCompressedNbtFile(fileSchematic, this.writeToData_v6());
 			}
 			else
 			{
 //                NbtUtils.writeCompoundTagToCompressedFile(this.writeToNBT(), fileSchematic);
-				DataFileUtils.writeCompoundDataToCompressedNbtFile(fileSchematic, this.writeToData());
+				return DataFileUtils.writeCompoundDataToCompressedNbtFile(fileSchematic, this.writeToData());
 			}
-
-			return true;
 		}
 		catch (Throwable e)
 		{
