@@ -254,26 +254,33 @@ public class MaterialListUtils
             {
                 EntityType<?> type = DataEntityUtils.getEntityType(entry.data());
 
-                addEntityTypeOverrides(type, itemTypesOut, pickStack, count);
+                boolean skipPickedItem = addEntityTypeOverrides(type, itemTypesOut, pickStack, count);
 
-                itemTypesOut.addTo(new ItemType(pickStack, true, false), count * pickStack.getCount());
+                if (!skipPickedItem)
+                {
+                    itemTypesOut.addTo(new ItemType(pickStack, true, false), count * pickStack.getCount());
+                }
             }
         }
     }
 
-    private static void addEntityTypeOverrides(EntityType<?> type, Object2IntOpenHashMap<ItemType> itemTypesOut, ItemStack pickStack, int count)
+    private static boolean addEntityTypeOverrides(EntityType<?> type, Object2IntOpenHashMap<ItemType> itemTypesOut, ItemStack pickStack, int count)
     {
         if (type != null)
         {
             if (type.equals(EntityTypes.ITEM_FRAME) && pickStack != null && !pickStack.is(Items.ITEM_FRAME))
             {
                 itemTypesOut.addTo(new ItemType(new ItemStack(Items.ITEM_FRAME), true, false), count);
+                return Configs.Generic.MATERIAL_LIST_IGNORE_ITEM_FRAME_ITEMS.getBooleanValue();
             }
             else if (type.equals(EntityTypes.GLOW_ITEM_FRAME) && pickStack != null && !pickStack.is(Items.GLOW_ITEM_FRAME))
             {
                 itemTypesOut.addTo(new ItemType(new ItemStack(Items.GLOW_ITEM_FRAME), true, false), count);
+                return Configs.Generic.MATERIAL_LIST_IGNORE_ITEM_FRAME_ITEMS.getBooleanValue();
             }
         }
+
+        return false;
     }
 
     private static void convertStatesToStacks(
