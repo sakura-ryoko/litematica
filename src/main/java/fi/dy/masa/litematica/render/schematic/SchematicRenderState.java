@@ -1,7 +1,6 @@
 package fi.dy.masa.litematica.render.schematic;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
@@ -12,16 +11,16 @@ import fi.dy.masa.litematica.render.uniform.LegacyTerrainFixUniform;
 public class SchematicRenderState
 {
 	protected CameraRenderState cameraState;
-	protected final List<BlockEntityRenderState> blockEntityStates;
-	protected final List<EntityRenderState> entityStates;
+	protected final CopyOnWriteArrayList<BlockEntityRenderState> blockEntityStates;
+	protected final CopyOnWriteArrayList<EntityRenderState> entityStates;
 	protected ChunkRenderBatchDraw batchDraw;
 	protected LegacyTerrainFixUniform legacyTerrainFix;
 
 	protected SchematicRenderState()
 	{
 		this.cameraState = new CameraRenderState();
-		this.blockEntityStates = new ArrayList<>();
-		this.entityStates = new ArrayList<>();
+		this.blockEntityStates = new CopyOnWriteArrayList<>();
+		this.entityStates = new CopyOnWriteArrayList<>();
 		this.batchDraw = null;
 		this.legacyTerrainFix = new LegacyTerrainFixUniform();
 	}

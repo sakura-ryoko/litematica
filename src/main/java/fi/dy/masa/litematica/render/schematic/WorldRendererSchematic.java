@@ -2,6 +2,8 @@ package fi.dy.masa.litematica.render.schematic;
 
 import java.lang.Math;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import javax.annotation.Nullable;
 import com.google.common.collect.ImmutableList;
 import it.unimi.dsi.fastutil.objects.ReferenceArrayList;
@@ -123,7 +125,7 @@ public class WorldRendererSchematic implements IWorldSchematicRenderer
     private ChunkRenderDispatcherLitematica renderDispatcher;
     private final IChunkRendererFactory renderChunkFactory;
 
-    private final HashMap<Vec3, UUID> renderedEntities;
+    private final ConcurrentHashMap<Vec3, UUID> renderedEntities;
     private int renderDistanceChunks;
     private int renderEntitiesStartupCounter;
     private int countEntitiesTotal;
@@ -141,7 +143,7 @@ public class WorldRendererSchematic implements IWorldSchematicRenderer
         this.mc = mc;
         this.renderChunkFactory = ChunkRendererSchematicVbo::new;
 	    this.renderInfos = new ArrayList<>(1024);
-        this.renderedEntities = new HashMap<>();
+        this.renderedEntities = new ConcurrentHashMap<>();
 		this.schematicRenderState = this.getSchematicRenderState();
 	    this.chunksToUpdate = new LinkedHashSet<>();
         this.profiler = null;
@@ -1448,8 +1450,8 @@ public class WorldRendererSchematic implements IWorldSchematicRenderer
             if (chunk.getState().atLeast(ChunkSchematicState.LOADED) && data.getTimeBuilt() >= chunk.getTimeCreated())
             {
                 final ChunkMeshDataSchematic chunkMeshData = data.getMeshDataCache();
-                List<BlockEntity> tiles = chunkMeshData.getBlockEntities();
-                List<BlockEntity> noCullTiles = chunkMeshData.getNoCullBlockEntities();
+                CopyOnWriteArrayList<BlockEntity> tiles = chunkMeshData.getBlockEntities();
+                CopyOnWriteArrayList<BlockEntity> noCullTiles = chunkMeshData.getNoCullBlockEntities();
 
 //                LOGGER.warn("[WorldRenderer] prepareBlockEntities(): Chunk: {} // tiles: [{}], noCullTiles: [{}]", chunkPos.toString(), tiles.size(), noCullTiles.size());
 
