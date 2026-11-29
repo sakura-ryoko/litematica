@@ -934,7 +934,15 @@ public class SchematicVerifier extends TaskBase implements IInfoHudRenderer
                 MismatchRenderPos entry = positionList.get(i);
                 BlockPos pos = entry.pos;
                 String pre = entry.type.getColorCode();
-                this.infoHudLines.add(String.format("%sx: %5d, y: %3d, z: %5d%s", pre, pos.getX(), pos.getY(), pos.getZ(), rst));
+
+                if (Configs.Generic.OBFUSCATE_COORDINATES.getBooleanValue())
+                {
+                    this.infoHudLines.add(String.format("%sx: ???, y: ???, z: ???%s", pre, rst));
+                }
+                else
+                {
+                    this.infoHudLines.add(String.format("%sx: %5d, y: %3d, z: %5d%s", pre, pos.getX(), pos.getY(), pos.getZ(), rst));
+                }
             }
         }
     }

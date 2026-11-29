@@ -20,8 +20,10 @@ import fi.dy.masa.malilib.gui.widgets.WidgetCheckBox;
 import fi.dy.masa.malilib.gui.wrappers.TextFieldType;
 import fi.dy.masa.malilib.util.GuiUtils;
 import fi.dy.masa.malilib.util.StringUtils;
+import fi.dy.masa.malilib.util.gui.GuiObfuscatedUtils;
 import fi.dy.masa.malilib.util.input.ScanCodes;
 import fi.dy.masa.malilib.util.position.PositionUtils.CoordinateType;
+import fi.dy.masa.litematica.config.Configs;
 import fi.dy.masa.litematica.data.DataManager;
 import fi.dy.masa.litematica.gui.GuiMainMenu.ButtonListenerChangeMenu;
 import fi.dy.masa.litematica.gui.widgets.WidgetListPlacementSubRegions;
@@ -175,10 +177,19 @@ public class GuiPlacementConfiguration  extends GuiListBase<SubRegionPlacement, 
 	        case Z -> String.valueOf(pos.getZ());
         };
 
-	    GuiTextFieldInteger textField = new GuiTextFieldInteger(x + offset, y + 2, width, 14, this.font);
-        textField.setValueWrapper(text);
-        TextFieldListener listener = new TextFieldListener(type, this.placement, this);
-        this.addTextField(textField, listener, TextFieldType.STRING);
+        if (Configs.Generic.OBFUSCATE_COORDINATES.getBooleanValue())
+        {
+            GuiTextFieldGeneric textField = new GuiTextFieldGeneric(x + offset, y + 2, width, 14, this.font);
+            textField.setValueWrapper(GuiObfuscatedUtils.OBFUSCATED_VALUE);
+            this.addTextField(textField, new GuiObfuscatedUtils.ObfuscatedTextListener(), TextFieldType.STRING);
+        }
+        else
+        {
+            GuiTextFieldInteger textField = new GuiTextFieldInteger(x + offset, y + 2, width, 14, this.font);
+            textField.setValueWrapper(text);
+            TextFieldListener listener = new TextFieldListener(type, this.placement, this);
+            this.addTextField(textField, listener, TextFieldType.STRING);
+        }
 
         String hover = StringUtils.translate("litematica.hud.schematic_placement.hover_info.lock_coordinate");
         x = x + offset + width + 20;

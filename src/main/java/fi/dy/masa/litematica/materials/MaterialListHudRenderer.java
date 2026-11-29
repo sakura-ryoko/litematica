@@ -135,9 +135,12 @@ public class MaterialListHudRenderer implements IInfoHudRenderer
         switch (alignment)
         {
             case TOP_RIGHT:
+            case CENTER_RIGHT:
             case BOTTOM_RIGHT:
                 posX = (int) ((GuiUtils.getScaledWindowWidth() / scale) - maxLineLength - xOffset - bgMargin);
                 break;
+            case TOP_CENTER:
+            case BOTTOM_CENTER:
             case CENTER:
                 posX = (int) ((GuiUtils.getScaledWindowWidth() / scale / 2) - (maxLineLength / 2) - xOffset);
                 break;

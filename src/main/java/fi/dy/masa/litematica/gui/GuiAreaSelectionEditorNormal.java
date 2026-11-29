@@ -17,6 +17,7 @@ import fi.dy.masa.malilib.gui.widgets.WidgetCheckBox;
 import fi.dy.masa.malilib.gui.wrappers.TextFieldType;
 import fi.dy.masa.malilib.interfaces.IStringConsumerFeedback;
 import fi.dy.masa.malilib.util.StringUtils;
+import fi.dy.masa.malilib.util.gui.GuiObfuscatedUtils;
 import fi.dy.masa.malilib.util.input.ScanCodes;
 import fi.dy.masa.malilib.util.position.PositionUtils.CoordinateType;
 import fi.dy.masa.litematica.config.Configs;
@@ -273,10 +274,19 @@ public class GuiAreaSelectionEditorNormal extends GuiListBase<String, WidgetSele
                 break;
         }
 
-        GuiTextFieldInteger textField = new GuiTextFieldInteger(x + offset, y, width, 16, this.font);
-        TextFieldListener listener = new TextFieldListener(coordType, corner, this);
-        textField.setValueWrapper(text);
-        this.addTextField(textField, listener);
+        if (Configs.Generic.OBFUSCATE_COORDINATES.getBooleanValue())
+        {
+            GuiTextFieldGeneric textField = new GuiTextFieldGeneric(x + offset, y, width, 16, this.font);
+            textField.setValueWrapper(GuiObfuscatedUtils.OBFUSCATED_VALUE);
+            this.addTextField(textField, new GuiObfuscatedUtils.ObfuscatedTextListener(), TextFieldType.STRING);
+        }
+        else
+        {
+            GuiTextFieldInteger textField = new GuiTextFieldInteger(x + offset, y, width, 16, this.font);
+            TextFieldListener listener = new TextFieldListener(coordType, corner, this);
+            textField.setValueWrapper(text);
+            this.addTextField(textField, listener);
+        }
 
         this.createCoordinateButton(x + offset + width + 4, y, corner, coordType, type);
     }

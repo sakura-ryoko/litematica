@@ -107,6 +107,7 @@ public class Configs implements IConfigHandler
         public static final ConfigBoolean       MATERIAL_LIST_IGNORE_ITEM_FRAME_ITEMS= new ConfigBoolean("materialListIgnoreItemFrameItems", false).apply(GENERIC_KEY);
         public static final ConfigBoolean       MATERIAL_LIST_IGNORE_STATE  = new ConfigBoolean("materialListIgnoreState", false).apply(GENERIC_KEY);
         public static final ConfigBoolean       MATERIAL_LIST_RECIPE_DETAILS= new ConfigBoolean("materialListRecipeDetails", true).apply(GENERIC_KEY);
+        public static final ConfigBooleanHotkeyed OBFUSCATE_COORDINATES     = new ConfigBooleanHotkeyed("obfuscateCoordinates", false, "").apply(GENERIC_KEY);
         public static final ConfigBoolean       PASTE_ALWAYS_USE_FILL       = new ConfigBoolean("pasteAlwaysUseFill", false).apply(GENERIC_KEY);
         public static final ConfigBoolean       PASTE_ALWAYS_USE_PERSISTENT = new ConfigBoolean("pasteAlwaysUsePersistent", false).apply(GENERIC_KEY);
         public static final ConfigBoolean       PASTE_IGNORE_BE_ENTIRELY    = new ConfigBoolean("pasteIgnoreBlockEntitiesEntirely", false).apply(GENERIC_KEY);
@@ -188,6 +189,7 @@ public class Configs implements IConfigHandler
                 MATERIAL_LIST_IGNORE_ITEM_FRAME_ITEMS,
                 MATERIAL_LIST_IGNORE_STATE,
                 MATERIAL_LIST_RECIPE_DETAILS,
+                OBFUSCATE_COORDINATES,
                 PASTE_ALWAYS_USE_FILL,
                 PASTE_ALWAYS_USE_PERSISTENT,
                 PASTE_IGNORE_BE_ENTIRELY,
@@ -238,7 +240,8 @@ public class Configs implements IConfigHandler
         );
 
         public static final List<IHotkey> HOTKEY_LIST = ImmutableList.of(
-                ENTITY_DATA_SYNC
+                ENTITY_DATA_SYNC,
+                OBFUSCATE_COORDINATES
         );
     }
 
