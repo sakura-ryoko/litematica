@@ -622,9 +622,12 @@ public class EntityDataManager implements IClientTickHandler, IDataSyncer
 
     public void onEntityDataSyncToggled(ConfigBoolean config)
     {
-        if (config.getBooleanValue())
+        if (config.getBooleanValue() && !config.getLastBooleanValue())
         {
-            this.reset(true);
+            this.reset(false);
+            HANDLER.reset(this.getNetworkChannel());
+            this.servuxServer = false;
+            this.lastMetaRequestTime = 0L;
         }
     }
 
