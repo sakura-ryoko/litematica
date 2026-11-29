@@ -21,7 +21,6 @@ import fi.dy.masa.malilib.util.GuiUtils;
 import fi.dy.masa.malilib.util.StringUtils;
 import fi.dy.masa.malilib.util.data.Color4f;
 import fi.dy.masa.litematica.config.Configs;
-import fi.dy.masa.litematica.mixin.screen.IMixinAbstractContainerScreen;
 import fi.dy.masa.litematica.render.infohud.IInfoHudRenderer;
 import fi.dy.masa.litematica.render.infohud.RenderPhase;
 import fi.dy.masa.litematica.util.InventoryUtils;
@@ -255,7 +254,7 @@ public class MaterialListHudRenderer implements IInfoHudRenderer
                     lastLookedAtBlocksItem = MaterialCache.getInstance().getRequiredBuildItemForState(state, world, pos);
                 }
 
-                Color4f color = Configs.Colors.HIGHTLIGHT_BLOCK_IN_INV_COLOR.getColor();
+                Color4f color = Configs.Colors.HIGHLIGHT_BLOCK_IN_INV_COLOR.getColor();
                 highlightSlotsWithItem(ctx, lastLookedAtBlocksItem, gui, color, mc);
             }
         }

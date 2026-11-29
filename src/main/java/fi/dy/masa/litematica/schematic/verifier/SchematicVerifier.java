@@ -793,7 +793,7 @@ public class SchematicVerifier extends TaskBase implements IInfoHudRenderer
     {
         if (this.mc.player != null)
         {
-            int maxEntries = Configs.InfoOverlays.VERIFIER_ERROR_HILIGHT_MAX_POSITIONS.getIntegerValue();
+            int maxEntries = Configs.InfoOverlays.VERIFIER_ERROR_HIGHLIGHT_MAX_POSITIONS.getIntegerValue();
 
             // This needs to happen first
             BlockPos centerPos = BlockPos.containing(this.mc.player.position());

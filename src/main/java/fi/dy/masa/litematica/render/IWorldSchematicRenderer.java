@@ -76,6 +76,10 @@ public interface IWorldSchematicRenderer
 
 	void setWorldAndLoadRenderers(@Nullable WorldSchematic world);
 
+	boolean useFakeOutlines();
+
+	void toggleUseFakeOutlines(final boolean toggle);
+
 	void loadRenderers(@Nullable ProfilerFiller profiler);
 
 	void reloadBlockRenderManager();
@@ -114,7 +118,7 @@ public interface IWorldSchematicRenderer
 
 	void renderBlockEntities(Camera camera, Frustum frustum, PoseStack matrices, LevelRenderState renderStates, SubmitNodeCollector queue, ProfilerFiller profiler);
 
-	void renderBlockOverlays(Camera camera, float lineWidth, ProfilerFiller profiler);
+	void renderBlockOverlays(Camera camera, ProfilerFiller profiler);
 
 	void scheduleChunkRenders(int chunkX, int chunkZ, boolean immediate);
 

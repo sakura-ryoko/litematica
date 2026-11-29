@@ -282,8 +282,8 @@ public class Configs implements IConfigHandler
         public static final ConfigBooleanHotkeyed SCHEMATIC_OVERLAY_ENABLE_SIDES      = new ConfigBooleanHotkeyed("schematicOverlayEnableSides",     true, "").apply(VISUALS_KEY);
         public static final ConfigBooleanHotkeyed SCHEMATIC_OVERLAY_MODEL_OUTLINE     = new ConfigBooleanHotkeyed("schematicOverlayModelOutline",    true, "").apply(VISUALS_KEY);
         public static final ConfigBooleanHotkeyed SCHEMATIC_OVERLAY_MODEL_SIDES       = new ConfigBooleanHotkeyed("schematicOverlayModelSides",      true, "").apply(VISUALS_KEY);
-        public static final ConfigDouble        SCHEMATIC_OVERLAY_OUTLINE_WIDTH     = new ConfigDouble( "schematicOverlayOutlineWidth",  1.0, 0, 64).apply(VISUALS_KEY);
-        public static final ConfigDouble        SCHEMATIC_OVERLAY_OUTLINE_WIDTH_THROUGH = new ConfigDouble("schematicOverlayOutlineWidthThrough",  3.0, 0, 64).apply(VISUALS_KEY);
+        public static final ConfigFloat           SCHEMATIC_OVERLAY_OUTLINE_WIDTH     = new ConfigFloat( "schematicOverlayOutlineWidth",            1.0f, 0.5f, 10.0f).apply(VISUALS_KEY);
+        public static final ConfigFloat           SCHEMATIC_OVERLAY_OUTLINE_WIDTH_THROUGH= new ConfigFloat("schematicOverlayOutlineWidthThrough",   3.0f, 0.5f, 10.0f).apply(VISUALS_KEY);
         public static final ConfigBooleanHotkeyed SCHEMATIC_OVERLAY_RENDER_THROUGH    = new ConfigBooleanHotkeyed("schematicOverlayRenderThroughBlocks", false, "").apply(VISUALS_KEY);
         public static final ConfigBooleanHotkeyed SCHEMATIC_OVERLAY_TYPE_DIFF_BLOCK   = new ConfigBooleanHotkeyed("schematicOverlayTypeDiffBlock",   true, "").apply(VISUALS_KEY);
         public static final ConfigBooleanHotkeyed SCHEMATIC_OVERLAY_TYPE_EXTRA        = new ConfigBooleanHotkeyed("schematicOverlayTypeExtra",       true, "").apply(VISUALS_KEY);
@@ -399,8 +399,9 @@ public class Configs implements IConfigHandler
         public static final ConfigInteger       TOOL_HUD_OFFSET_X                   = new ConfigInteger("toolHudOffsetX", 1, 0, 32000).apply(INFO_OVERLAYS_KEY);
         public static final ConfigInteger       TOOL_HUD_OFFSET_Y                   = new ConfigInteger("toolHudOffsetY", 1, 0, 32000).apply(INFO_OVERLAYS_KEY);
         public static final ConfigDouble        TOOL_HUD_SCALE                      = new ConfigDouble( "toolHudScale", 1, 0.1, 4).apply(INFO_OVERLAYS_KEY);
-        public static final ConfigDouble        VERIFIER_ERROR_HILIGHT_ALPHA        = new ConfigDouble( "verifierErrorHilightAlpha", 0.2, 0, 1).apply(INFO_OVERLAYS_KEY);
-        public static final ConfigInteger       VERIFIER_ERROR_HILIGHT_MAX_POSITIONS= new ConfigInteger("verifierErrorHilightMaxPositions", 1000, 1, 1000000).apply(INFO_OVERLAYS_KEY);
+        // FIXME 26.4 (Spell correctly)
+        public static final ConfigDouble        VERIFIER_ERROR_HIGHLIGHT_ALPHA      = new ConfigDouble("verifierErrorHilightAlpha", 0.2, 0, 1).apply(INFO_OVERLAYS_KEY);
+        public static final ConfigInteger       VERIFIER_ERROR_HIGHLIGHT_MAX_POSITIONS = new ConfigInteger("verifierErrorHilightMaxPositions", 1000, 1, 1000000).apply(INFO_OVERLAYS_KEY);
         public static final ConfigBoolean       VERIFIER_OVERLAY_ENABLED            = new ConfigBoolean("verifierOverlayEnabled", true).apply(INFO_OVERLAYS_KEY);
         public static final ConfigBoolean       WARN_DISABLED_RENDERING             = new ConfigBoolean("warnDisabledRendering", true).apply(INFO_OVERLAYS_KEY);
 
@@ -433,8 +434,8 @@ public class Configs implements IConfigHandler
                 TOOL_HUD_OFFSET_X,
                 TOOL_HUD_OFFSET_Y,
                 TOOL_HUD_SCALE,
-                VERIFIER_ERROR_HILIGHT_ALPHA,
-                VERIFIER_ERROR_HILIGHT_MAX_POSITIONS
+                VERIFIER_ERROR_HIGHLIGHT_ALPHA,
+                VERIFIER_ERROR_HIGHLIGHT_MAX_POSITIONS
         );
     }
 
@@ -442,7 +443,8 @@ public class Configs implements IConfigHandler
     public static class Colors
     {
         public static final ConfigColor AREA_SELECTION_BOX_SIDE_COLOR       = new ConfigColor("areaSelectionBoxSideColor",          "#30FFFFFF").apply(COLORS_KEY);
-        public static final ConfigColor HIGHTLIGHT_BLOCK_IN_INV_COLOR       = new ConfigColor("hightlightBlockInInventoryColor",    "#30FF30FF").apply(COLORS_KEY);
+        // FIXME 26.4 (Spell Correctly)
+        public static final ConfigColor HIGHLIGHT_BLOCK_IN_INV_COLOR        = new ConfigColor("hightlightBlockInInventoryColor", "#30FF30FF").apply(COLORS_KEY);
         public static final ConfigColor MATERIAL_LIST_HUD_ITEM_COUNTS       = new ConfigColor("materialListHudItemCountsColor",     "#FFFFAA00").apply(COLORS_KEY);
         public static final ConfigColor REBUILD_BREAK_OVERLAY_COLOR         = new ConfigColor("schematicRebuildBreakPlaceOverlayColor", "#4C33CC33").apply(COLORS_KEY);
         public static final ConfigColor REBUILD_BREAK_EXCEPT_OVERLAY_COLOR  = new ConfigColor("schematicRebuildBreakExceptPlaceOverlayColor", "#4CF03030").apply(COLORS_KEY);
@@ -455,7 +457,7 @@ public class Configs implements IConfigHandler
 
         public static final ImmutableList<IConfigBase> OPTIONS = ImmutableList.of(
                 AREA_SELECTION_BOX_SIDE_COLOR,
-                HIGHTLIGHT_BLOCK_IN_INV_COLOR,
+                HIGHLIGHT_BLOCK_IN_INV_COLOR,
                 MATERIAL_LIST_HUD_ITEM_COUNTS,
                 REBUILD_BREAK_OVERLAY_COLOR,
                 REBUILD_BREAK_EXCEPT_OVERLAY_COLOR,

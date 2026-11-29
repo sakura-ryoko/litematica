@@ -59,6 +59,8 @@ public class LitematicaRenderer
         {
             this.mc = Minecraft.getInstance();
             this.worldRenderer = new WorldRendererSchematic(this.mc);
+            // TODO -- For Debugging only
+            this.worldRenderer.toggleUseFakeOutlines(Configs.Visuals.SCHEMATIC_OVERLAY_OUTLINE_WIDTH.getFloatValue() > 1.0f);
         }
 
         return this.worldRenderer;
@@ -81,11 +83,11 @@ public class LitematicaRenderer
         this.getWorldRenderer().loadRenderers(profiler);
     }
 
-    public void onSchematicWorldChanged(@Nullable WorldSchematic worldClient)
+    public void onSchematicWorldChanged(@Nullable WorldSchematic world)
     {
-        this.getWorldRenderer().setWorldAndLoadRenderers(worldClient);
+        this.getWorldRenderer().setWorldAndLoadRenderers(world);
 
-        if (worldClient != null)
+        if (world != null)
         {
             this.onResourcePackReload();
         }
@@ -153,16 +155,12 @@ public class LitematicaRenderer
 
         if (Configs.Visuals.ENABLE_SCHEMATIC_OVERLAY.getBooleanValue() != invert)
         {
-            // This technically does nothing (lineWidth) here
-            boolean renderThrough = Configs.Visuals.SCHEMATIC_OVERLAY_RENDER_THROUGH.getBooleanValue() || Hotkeys.RENDER_OVERLAY_THROUGH_BLOCKS.getKeybind().isKeybindHeld();
-            float lineWidth = (float) (renderThrough ? Configs.Visuals.SCHEMATIC_OVERLAY_OUTLINE_WIDTH_THROUGH.getDoubleValue() : Configs.Visuals.SCHEMATIC_OVERLAY_OUTLINE_WIDTH.getDoubleValue());
-
             profiler.push("schematic_overlay");
 
 //            if (!IrisCompat.isShadowPassActive())
 //            {
                 // this.getCamera()
-                this.getWorldRenderer().renderBlockOverlays(camera, lineWidth, profiler);
+                this.getWorldRenderer().renderBlockOverlays(camera, profiler);
 //            }
 
             profiler.pop();
@@ -221,6 +219,8 @@ public class LitematicaRenderer
 
             if (this.renderPiecewiseSchematic)
             {
+                worldRenderer.toggleUseFakeOutlines(Configs.Visuals.SCHEMATIC_OVERLAY_OUTLINE_WIDTH.getFloatValue() > 1.0f);
+
                 profiler.push(Reference.MOD_ID+"_culling");
                 this.calculateFinishTime();
                 this.frustum = frustum;

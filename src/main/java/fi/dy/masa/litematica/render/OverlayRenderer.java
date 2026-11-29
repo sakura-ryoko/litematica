@@ -134,8 +134,8 @@ public class OverlayRenderer
         boolean renderPlacements = this.placements.isEmpty() == false && Configs.Visuals.ENABLE_PLACEMENT_BOXES_RENDERING.getBooleanValue();
         boolean isProjectMode = DataManager.getSchematicProjectsManager().hasProjectOpen();
         float expand = 0.001f;
-        float lineWidthBlockBox = 2f;
-        float lineWidthArea = isProjectMode ? 3f : 1.5f;
+        float lineWidthBlockBox = 2.0f;       // TODO (Configurable lineWidth's)
+        float lineWidthArea = isProjectMode ? 3.0f : 1.5f;      // TODO (Configurable lineWidth's)
 
         if (renderAreas || renderPlacements || isProjectMode)
         {
@@ -160,11 +160,13 @@ public class OverlayRenderer
                     {
                         Color4f colorTmp = Color4f.fromColor(this.colorAreaOrigin, 0.4f);
                         fi.dy.masa.malilib.render.RenderUtils.renderAreaSides(origin, origin, colorTmp);
+                        // TODO (schedule)
                     }
 
                     profiler.popPush("block_outlines");
                     Color4f color = currentSelection.isOriginSelected() ? this.colorSelectedCorner : this.colorAreaOrigin;
                     fi.dy.masa.malilib.render.RenderUtils.renderBlockOutline(origin, expand, lineWidthBlockBox, color, false);
+//                    fi.dy.masa.malilib.render.RenderUtils.scheduleBlockOutline(origin, expand, lineWidthBlockBox, color, false);
                 }
 
                 profiler.pop();
@@ -190,26 +192,31 @@ public class OverlayRenderer
                         boolean boxSelected = schematicPlacement == currentPlacement && (origin || boxName.equals(schematicPlacement.getSelectedSubRegionName()));
                         BoxType type = boxSelected ? BoxType.PLACEMENT_SELECTED : BoxType.PLACEMENT_UNSELECTED;
                         this.renderSelectionBox(entryBox.getValue(), type, expand, 1f, 1f, schematicPlacement);
+                        // TODO (Configurable lineWidth's)
                     }
                     profiler.popPush("block_outlines");
 
                     Color4f color = schematicPlacement == currentPlacement && origin ? this.colorSelectedCorner : schematicPlacement.getBoxesBBColor();
                     fi.dy.masa.malilib.render.RenderUtils.renderBlockOutline(schematicPlacement.getOrigin(), expand, lineWidthBlockBox, color, false);
+//                    fi.dy.masa.malilib.render.RenderUtils.scheduleBlockOutline(schematicPlacement.getOrigin(), expand, lineWidthBlockBox, color, false);
 
                     profiler.popPush("area_sides");
                     if (Configs.Visuals.RENDER_PLACEMENT_ENCLOSING_BOX.getBooleanValue())
                     {
                         Box box = schematicPlacement.getEclosingBox();
 
-                        if (schematicPlacement.shouldRenderEnclosingBox() && box != null)
+                        if (schematicPlacement.shouldRenderEnclosingBox() &&
+                            box != null && box.getPos1() != null && box.getPos2() != null)
                         {
                             fi.dy.masa.malilib.render.RenderUtils.renderAreaOutline(box.getPos1(), box.getPos2(), 1f, color, color, color);
+                            // TODO (schedule) // TODO (Configurable lineWidth's)
 
                             if (Configs.Visuals.RENDER_PLACEMENT_ENCLOSING_BOX_SIDES.getBooleanValue())
                             {
                                 float alpha = (float) Configs.Visuals.PLACEMENT_BOX_SIDE_ALPHA.getDoubleValue();
                                 color = new Color4f(color.r, color.g, color.b, alpha);
                                 fi.dy.masa.malilib.render.RenderUtils.renderAreaSides(box.getPos1(), box.getPos2(), color);
+                                // TODO (schedule)
                             }
                         }
                     }
@@ -227,6 +234,8 @@ public class OverlayRenderer
                 if (project != null)
                 {
                     fi.dy.masa.malilib.render.RenderUtils.renderBlockOutline(project.getOrigin(), expand, 4f, this.colorOverlapping, false);
+//                    fi.dy.masa.malilib.render.RenderUtils.scheduleBlockOutline(project.getOrigin(), expand, 4f, this.colorOverlapping, false);
+                    // TODO (Configurable lineWidth's)
                 }
             }
         }
@@ -269,7 +278,7 @@ public class OverlayRenderer
                 colorZ = this.colorBoxPlacementSelected;
                 break;
             case PLACEMENT_UNSELECTED:
-                Color4f color = placement.getBoxesBBColor();
+                Color4f color = placement != null ? placement.getBoxesBBColor() : Color4f.WHITE;
                 colorX = color;
                 colorY = color;
                 colorZ = color;
@@ -289,7 +298,7 @@ public class OverlayRenderer
         }
         else if (boxType == BoxType.PLACEMENT_UNSELECTED)
         {
-            color1 = placement.getBoxesBBColor();
+            color1 = placement != null ? placement.getBoxesBBColor() : Color4f.WHITE;
             color2 = color1;
             float alpha = (float) Configs.Visuals.PLACEMENT_BOX_SIDE_ALPHA.getDoubleValue();
             sideColor = new Color4f(color1.r, color1.g, color1.b, alpha);
@@ -306,6 +315,7 @@ public class OverlayRenderer
             if (pos1.equals(pos2) == false)
             {
                 fi.dy.masa.malilib.render.RenderUtils.renderAreaOutlineNoCorners(pos1, pos2, lineWidthArea, colorX, colorY, colorZ);
+                // TODO (schedule)
 
                 if (((boxType == BoxType.AREA_SELECTED || boxType == BoxType.AREA_UNSELECTED) &&
                       Configs.Visuals.RENDER_AREA_SELECTION_BOX_SIDES.getBooleanValue())
@@ -314,25 +324,31 @@ public class OverlayRenderer
                        Configs.Visuals.RENDER_PLACEMENT_BOX_SIDES.getBooleanValue()))
                 {
                     fi.dy.masa.malilib.render.RenderUtils.renderAreaSides(pos1, pos2, sideColor);
+                    // TODO (schedule)
                 }
 
                 if (box.getSelectedCorner() == Corner.CORNER_1)
                 {
                     Color4f color = Color4f.fromColor(this.colorPos1, 0.4f);
                     fi.dy.masa.malilib.render.RenderUtils.renderAreaSides(pos1, pos1, color);
+                    // TODO (schedule)
                 }
                 else if (box.getSelectedCorner() == Corner.CORNER_2)
                 {
                     Color4f color = Color4f.fromColor(this.colorPos2, 0.4f);
                     fi.dy.masa.malilib.render.RenderUtils.renderAreaSides(pos2, pos2, color);
+                    // TODO (schedule)
                 }
 
                 fi.dy.masa.malilib.render.RenderUtils.renderBlockOutline(pos1, expand, lineWidthBlockBox, color1, false);
                 fi.dy.masa.malilib.render.RenderUtils.renderBlockOutline(pos2, expand, lineWidthBlockBox, color2, false);
+//                fi.dy.masa.malilib.render.RenderUtils.scheduleBlockOutline(pos1, expand, lineWidthBlockBox, color1, false);
+//                fi.dy.masa.malilib.render.RenderUtils.scheduleBlockOutline(pos2, expand, lineWidthBlockBox, color2, false);
             }
             else
             {
                 fi.dy.masa.malilib.render.RenderUtils.renderBlockOutlineOverlapping(pos1, expand, lineWidthBlockBox, color1, color2, this.colorOverlapping, false);
+//                fi.dy.masa.malilib.render.RenderUtils.scheduleBlockOutlineOverlapping(pos1, expand, lineWidthBlockBox, color1, color2, this.colorOverlapping, false);
             }
         }
         else
@@ -340,11 +356,13 @@ public class OverlayRenderer
             if (pos1 != null)
             {
                 fi.dy.masa.malilib.render.RenderUtils.renderBlockOutline(pos1, expand, lineWidthBlockBox, color1, false);
+//                fi.dy.masa.malilib.render.RenderUtils.scheduleBlockOutline(pos1, expand, lineWidthBlockBox, color1, false);
             }
 
             if (pos2 != null)
             {
                 fi.dy.masa.malilib.render.RenderUtils.renderBlockOutline(pos2, expand, lineWidthBlockBox, color2, false);
+//                fi.dy.masa.malilib.render.RenderUtils.scheduleBlockOutline(pos2, expand, lineWidthBlockBox, color2, false);
             }
         }
     }
@@ -376,10 +394,11 @@ public class OverlayRenderer
 
     private void renderSchematicMismatches(List<MismatchRenderPos> posList, @Nullable BlockPos lookPos, ProfilerFiller profiler)
     {
+        // DEBUG_LINES_MASA_SIMPLE_NO_DEPTH_NO_CULL
         profiler.push("batched_lines");
-        RenderContext ctx = new RenderContext(() -> "litematica:schematic_mistaches/batched_lines", MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_NO_DEPTH_NO_CULL, 0);
+        RenderContext ctx = new RenderContext(() -> "litematica:schematic_mistaches/batched_lines", MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_NO_DEPTH, 0);
         BufferBuilder buffer = ctx.getBuilder();
-		float lineWidth = 2.0f;
+		float lineWidth = 2.0f;         // TODO (Configurable lineWidth's)
 
         MismatchRenderPos lookedEntry = null;
         MismatchRenderPos prevEntry = null;
@@ -391,7 +410,8 @@ public class OverlayRenderer
 
             if (entry.pos().equals(lookPos) == false)
             {
-                fi.dy.masa.malilib.render.RenderUtils.drawBlockBoundingBoxOutlinesBatchedLinesSimple(entry.pos(), color, 0.002, lineWidth, buffer);
+//                fi.dy.masa.malilib.render.RenderUtils.drawBlockBoundingBoxOutlinesBatchedLinesSimple(entry.pos(), color, 0.002, lineWidth, buffer);
+                fi.dy.masa.malilib.render.RenderUtils.drawBlockBoundingBoxOutlinesBatchedFakeLinesSimple(entry.pos(), color, 0.002, lineWidth, buffer);
             }
             else
             {
@@ -400,7 +420,8 @@ public class OverlayRenderer
 
             if (connections && prevEntry != null)
             {
-                fi.dy.masa.malilib.render.RenderUtils.drawConnectingLineBatchedLines(prevEntry.pos(), entry.pos(), false, color, lineWidth, buffer);
+//                fi.dy.masa.malilib.render.RenderUtils.drawConnectingLineBatchedLines(prevEntry.pos(), entry.pos(), false, color, lineWidth, buffer);
+                fi.dy.masa.malilib.render.RenderUtils.drawConnectingLineBatchedFakeLines(prevEntry.pos(), entry.pos(), false, color, lineWidth, buffer);
             }
 
             prevEntry = entry;
@@ -410,7 +431,8 @@ public class OverlayRenderer
         {
             if (connections && prevEntry != null)
             {
-                fi.dy.masa.malilib.render.RenderUtils.drawConnectingLineBatchedLines(prevEntry.pos(), lookedEntry.pos(), false, lookedEntry.type().getColor(), lineWidth, buffer);
+//                fi.dy.masa.malilib.render.RenderUtils.drawConnectingLineBatchedLines(prevEntry.pos(), lookedEntry.pos(), false, lookedEntry.type().getColor(), lineWidth, buffer);
+                fi.dy.masa.malilib.render.RenderUtils.drawConnectingLineBatchedFakeLines(prevEntry.pos(), lookedEntry.pos(), false, lookedEntry.type().getColor(), lineWidth, buffer);
             }
 
             try
@@ -427,11 +449,13 @@ public class OverlayRenderer
             }
             catch (Exception ignored) { }
 
+            // DEBUG_LINES_MASA_SIMPLE_NO_DEPTH_NO_CULL
             profiler.popPush("outlines");
-	        lineWidth = 6f;
-            buffer = ctx.start(() -> "litematica:schematic_mistaches/outlines", MaLiLibPipelines.DEBUG_LINES_MASA_SIMPLE_NO_DEPTH_NO_CULL, 0);
+	        lineWidth = 6f;         // TODO (Configurable lineWidth's)
+            buffer = ctx.start(() -> "litematica:schematic_mistaches/outlines", MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_NO_DEPTH, 0);
 
-            fi.dy.masa.malilib.render.RenderUtils.drawBlockBoundingBoxOutlinesBatchedLinesSimple(lookPos, lookedEntry.type().getColor(), 0.002, lineWidth, buffer);
+//            fi.dy.masa.malilib.render.RenderUtils.drawBlockBoundingBoxOutlinesBatchedLinesSimple(lookPos, lookedEntry.type().getColor(), 0.002, lineWidth, buffer);
+            fi.dy.masa.malilib.render.RenderUtils.drawBlockBoundingBoxOutlinesBatchedFakeLinesSimple(lookPos, lookedEntry.type().getColor(), 0.002, lineWidth, buffer);
         }
 
         try
@@ -453,13 +477,14 @@ public class OverlayRenderer
         {
             buffer = ctx.start(() -> "litematica:schematic_mistaches/side_quads", MaLiLibPipelines.POSITION_COLOR_TRANSLUCENT_NO_DEPTH_NO_CULL, 0);
 
-            float alpha = (float) Configs.InfoOverlays.VERIFIER_ERROR_HILIGHT_ALPHA.getDoubleValue();
+            float alpha = (float) Configs.InfoOverlays.VERIFIER_ERROR_HIGHLIGHT_ALPHA.getDoubleValue();
 
             for (MismatchRenderPos entry : posList)
             {
                 Color4f color = entry.type().getColor();
                 color = new Color4f(color.r, color.g, color.b, alpha);
                 fi.dy.masa.malilib.render.RenderUtils.renderAreaSidesBatched(entry.pos(), entry.pos(), color, 0.002, buffer);
+                // TODO (schedule)
             }
 
             try
@@ -482,46 +507,44 @@ public class OverlayRenderer
 
     public void renderHoverInfo(GuiContext ctx, ProfilerFiller profiler)
     {
+        if (this.mc.level == null || this.mc.player == null) { return; }
         profiler.push("render_hover_info");
 
-        if (mc.level != null && mc.player != null)
+        boolean infoOverlayKeyActive = Hotkeys.RENDER_INFO_OVERLAY.getKeybind().isKeybindHeld();
+        boolean verifierOverlayRendered = false;
+
+        profiler.popPush("render_verifier_overlay");
+        if (infoOverlayKeyActive && Configs.InfoOverlays.VERIFIER_OVERLAY_ENABLED.getBooleanValue())
         {
-            boolean infoOverlayKeyActive = Hotkeys.RENDER_INFO_OVERLAY.getKeybind().isKeybindHeld();
-            boolean verifierOverlayRendered = false;
+            verifierOverlayRendered = this.renderVerifierOverlay(ctx);
+        }
 
-            profiler.popPush("render_verifier_overlay");
-            if (infoOverlayKeyActive && Configs.InfoOverlays.VERIFIER_OVERLAY_ENABLED.getBooleanValue())
+        boolean renderBlockInfoLines = Configs.InfoOverlays.BLOCK_INFO_LINES_ENABLED.getBooleanValue();
+        boolean renderBlockInfoOverlay = verifierOverlayRendered == false && infoOverlayKeyActive && Configs.InfoOverlays.BLOCK_INFO_OVERLAY_ENABLED.getBooleanValue();
+        RayTraceWrapper traceWrapper = null;
+
+        profiler.popPush("generic_trace");
+        if (renderBlockInfoLines || renderBlockInfoOverlay)
+        {
+            Entity entity = fi.dy.masa.malilib.util.EntityUtils.getCameraEntity();
+            boolean targetFluids = Configs.InfoOverlays.INFO_OVERLAYS_TARGET_FLUIDS.getBooleanValue();
+            traceWrapper = RayTraceUtils.getGenericTrace(this.mc.level, entity, 10, true, targetFluids, false);
+        }
+
+        if (traceWrapper != null &&
+            (traceWrapper.getHitType() == RayTraceWrapper.HitType.VANILLA_BLOCK ||
+             traceWrapper.getHitType() == RayTraceWrapper.HitType.SCHEMATIC_BLOCK))
+        {
+            profiler.popPush("render_block_lines");
+            if (renderBlockInfoLines)
             {
-                verifierOverlayRendered = this.renderVerifierOverlay(ctx);
+                this.renderBlockInfoLines(ctx, traceWrapper);
             }
 
-            boolean renderBlockInfoLines = Configs.InfoOverlays.BLOCK_INFO_LINES_ENABLED.getBooleanValue();
-            boolean renderBlockInfoOverlay = verifierOverlayRendered == false && infoOverlayKeyActive && Configs.InfoOverlays.BLOCK_INFO_OVERLAY_ENABLED.getBooleanValue();
-            RayTraceWrapper traceWrapper = null;
-
-            profiler.popPush("generic_trace");
-            if (renderBlockInfoLines || renderBlockInfoOverlay)
+            profiler.popPush("render_block_overlay");
+            if (renderBlockInfoOverlay)
             {
-                Entity entity = fi.dy.masa.malilib.util.EntityUtils.getCameraEntity();
-                boolean targetFluids = Configs.InfoOverlays.INFO_OVERLAYS_TARGET_FLUIDS.getBooleanValue();
-                traceWrapper = RayTraceUtils.getGenericTrace(mc.level, entity, 10, true, targetFluids, false);
-            }
-
-            if (traceWrapper != null &&
-                (traceWrapper.getHitType() == RayTraceWrapper.HitType.VANILLA_BLOCK ||
-                 traceWrapper.getHitType() == RayTraceWrapper.HitType.SCHEMATIC_BLOCK))
-            {
-                profiler.popPush("render_block_lines");
-                if (renderBlockInfoLines)
-                {
-                    this.renderBlockInfoLines(ctx, traceWrapper);
-                }
-
-                profiler.popPush("render_block_overlay");
-                if (renderBlockInfoOverlay)
-                {
-                    this.renderBlockInfoOverlay(ctx, traceWrapper);
-                }
+                this.renderBlockInfoOverlay(ctx, traceWrapper);
             }
         }
 
@@ -598,10 +621,7 @@ public class OverlayRenderer
         Level worldClient = WorldUtils.getBestWorld(ctx.mc());
         BlockPos pos = traceWrapper.getBlockHitResult().getBlockPos();
 
-        if (ctx.mc().level == null || worldClient == null || worldSchematic == null)
-        {
-            return;
-        }
+        if (ctx.mc().level == null || worldClient == null || worldSchematic == null) { return; }
         BlockState stateClient = ctx.mc().level.getBlockState(pos);
         BlockState stateSchematic = worldSchematic.getBlockState(pos);
         boolean hasInvClient = InventoryUtils.getTargetInventory(worldClient, pos) != null;
@@ -650,26 +670,6 @@ public class OverlayRenderer
         }
     }
 
-//    public void requestBlockEntityAt(Level world, BlockPos pos)
-//    {
-//        if (!(world instanceof ServerLevel))
-//        {
-//            EntityDataManager.getInstance().requestBlockEntityWrapped(world, fi.dy.masa.malilib.util.position.BlockPos.of(pos));
-//
-//            BlockState state = world.getBlockState(pos);
-//            if (state.getBlock() instanceof ChestBlock)
-//            {
-//                ChestType type = state.getValue(ChestBlock.TYPE);
-//
-//                if (type != ChestType.SINGLE)
-//                {
-//                    BlockPos posAdj = pos.relative(ChestBlock.getConnectedDirection(state));
-//                    EntityDataManager.getInstance().requestBlockEntityWrapped(world, fi.dy.masa.malilib.util.position.BlockPos.of(posAdj));
-//                }
-//            }
-//        }
-//    }
-
     public static int calculateCompatYShift()
     {
         // Shift Overlay Window down by getJadeShift() if Jade is active.
@@ -701,11 +701,13 @@ public class OverlayRenderer
     {
         this.blockInfoLines.clear();
 
+        if (this.mc.level == null) { return; }
         BlockPos pos = traceWrapper.getBlockHitResult().getBlockPos();
-        BlockState stateClient = mc.level.getBlockState(pos);
+        BlockState stateClient = this.mc.level.getBlockState(pos);
         BlockState voidAir = Blocks.VOID_AIR.defaultBlockState();
 
         Level worldSchematic = SchematicWorldHandler.getSchematicWorld();
+        if (worldSchematic == null) { return; }
         BlockState stateSchematic = worldSchematic.getBlockState(pos);
         String ul = GuiBase.TXT_UNDERLINE;
 
@@ -776,17 +778,24 @@ public class OverlayRenderer
         if (traceWrapper != null && traceWrapper.getHitType() == RayTraceWrapper.HitType.SCHEMATIC_BLOCK)
         {
             BlockHitResult trace = traceWrapper.getBlockHitResult();
+            if (trace == null || entity == null)
+            {
+                profiler.pop();
+                return;
+            }
             BlockPos pos = trace.getBlockPos();
 
             if (direction)
             {
                 fi.dy.masa.malilib.render.RenderUtils.renderBlockTargetingOverlay(
                         entity, pos, trace.getDirection(), trace.getLocation(), color);
+                // TODO schedule
             }
             else
             {
                 fi.dy.masa.malilib.render.RenderUtils.renderBlockTargetingOverlaySimple(
                         entity, pos, trace.getDirection(), color);
+                // TODO schedule
             }
         }
 
