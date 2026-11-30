@@ -981,6 +981,7 @@
     "litematica.gui.label.schematic_verifier_display_type.missing": "Blocs manquants",
     "litematica.gui.label.schematic_verifier_display_type.wrong_blocks": "Blocs incorrects",
     "litematica.gui.label.schematic_verifier_display_type.wrong_state": "Mauvais états",
+    "litematica.gui.label.task.remaining_chunks_entry": "cx: %5d, cz: %5d (x: %d, z: %d)",
     "litematica.gui.label.task.title.remaining_chunks": "%s, morceaux restants (%s)",
     "litematica.gui.label.task_name.area_analyzer": "Analyseur de zone",
     "litematica.gui.label.task_name.delete": "Supprimer la tâche",
