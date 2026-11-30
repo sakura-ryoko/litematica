@@ -81,9 +81,9 @@ public class LitematicaRenderer
         this.getWorldRenderer().loadRenderers(profiler);
     }
 
-    public void onSchematicWorldChanged(@Nullable WorldSchematic worldClient)
+    public void onSchematicWorldChanged(@Nullable WorldSchematic world)
     {
-        this.getWorldRenderer().setWorldAndLoadRenderers(worldClient);
+        this.getWorldRenderer().setWorldAndLoadRenderers(world);
     }
 
 	public void onBlockModelRendererReload(BlockRenderDispatcher manager)
@@ -125,15 +125,12 @@ public class LitematicaRenderer
 
         if (Configs.Visuals.ENABLE_SCHEMATIC_OVERLAY.getBooleanValue() != invert)
         {
-            boolean renderThrough = Configs.Visuals.SCHEMATIC_OVERLAY_RENDER_THROUGH.getBooleanValue() || Hotkeys.RENDER_OVERLAY_THROUGH_BLOCKS.getKeybind().isKeybindHeld();
-            float lineWidth = (float) (renderThrough ? Configs.Visuals.SCHEMATIC_OVERLAY_OUTLINE_WIDTH_THROUGH.getDoubleValue() : Configs.Visuals.SCHEMATIC_OVERLAY_OUTLINE_WIDTH.getDoubleValue());
-
             profiler.push("schematic_overlay");
 
             if (!IrisCompat.isShadowPassActive())
             {
                 // this.getCamera()
-                this.getWorldRenderer().renderBlockOverlays(camera, lineWidth, profiler);
+                this.getWorldRenderer().renderBlockOverlays(camera, 1.0f, profiler);
             }
 
             profiler.pop();

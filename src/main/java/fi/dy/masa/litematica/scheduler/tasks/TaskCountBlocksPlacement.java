@@ -41,7 +41,6 @@ public class TaskCountBlocksPlacement extends TaskCountBlocksBase
         {
             this.addPerChunkBoxes(boxes);
         }
-
     }
 
     @Override

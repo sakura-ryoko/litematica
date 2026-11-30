@@ -106,14 +106,18 @@ public class InfoHud
                 {
                     List<String> lines = renderer.getText(phase);
 
-                    for (int i = 0; i < lines.size() && this.lineList.size() < maxLines; ++i)
+                    // Empty results should be ignored
+                    if (!lines.isEmpty())
                     {
-                        this.lineList.add(lines.get(i));
-                    }
+                        for (int i = 0; i < lines.size() && this.lineList.size() < maxLines; ++i)
+                        {
+                            this.lineList.add(lines.get(i));
+                        }
 
-                    if (this.lineList.size() >= maxLines)
-                    {
-                        break;
+                        if (this.lineList.size() >= maxLines)
+                        {
+                            break;
+                        }
                     }
                 }
             }

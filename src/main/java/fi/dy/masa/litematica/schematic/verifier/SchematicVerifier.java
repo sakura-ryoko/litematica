@@ -793,7 +793,7 @@ public class SchematicVerifier extends TaskBase implements IInfoHudRenderer
     {
         if (this.mc.player != null)
         {
-            int maxEntries = Configs.InfoOverlays.VERIFIER_ERROR_HILIGHT_MAX_POSITIONS.getIntegerValue();
+            int maxEntries = Configs.InfoOverlays.VERIFIER_ERROR_HIGHLIGHT_MAX_POSITIONS.getIntegerValue();
 
             // This needs to happen first
             BlockPos centerPos = BlockPos.containing(this.mc.player.position());
@@ -934,7 +934,15 @@ public class SchematicVerifier extends TaskBase implements IInfoHudRenderer
                 MismatchRenderPos entry = positionList.get(i);
                 BlockPos pos = entry.pos;
                 String pre = entry.type.getColorCode();
-                this.infoHudLines.add(String.format("%sx: %5d, y: %3d, z: %5d%s", pre, pos.getX(), pos.getY(), pos.getZ(), rst));
+
+                if (Configs.Generic.OBFUSCATE_COORDINATES.getBooleanValue())
+                {
+                    this.infoHudLines.add(String.format("%sx: ???, y: ???, z: ???%s", pre, rst));
+                }
+                else
+                {
+                    this.infoHudLines.add(String.format("%sx: %5d, y: %3d, z: %5d%s", pre, pos.getX(), pos.getY(), pos.getZ(), rst));
+                }
             }
         }
     }

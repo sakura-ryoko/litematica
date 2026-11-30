@@ -16,6 +16,7 @@ import fi.dy.masa.malilib.hotkeys.*;
 import fi.dy.masa.malilib.interfaces.IValueChangeCallback;
 import fi.dy.masa.malilib.util.InfoUtils;
 import fi.dy.masa.malilib.util.LayerMode;
+import fi.dy.masa.malilib.util.StringUtils;
 import fi.dy.masa.litematica.config.Configs;
 import fi.dy.masa.litematica.config.Hotkeys;
 import fi.dy.masa.litematica.data.DataManager;
@@ -740,7 +741,17 @@ public class KeyCallbacks
                     {
                         BlockPos pos = BlockPos.containing(this.mc.player.position());
                         area.setExplicitOrigin(pos);
-                        String posStr = String.format("x: %d, y: %d, z: %d", pos.getX(), pos.getY(), pos.getZ());
+                        String posStr;
+
+                        if (Configs.Generic.OBFUSCATE_COORDINATES.getBooleanValue())
+                        {
+                            posStr = "x: ???, y: ???, z: ???";
+                        }
+                        else
+                        {
+                            posStr = String.format("x: %d, y: %d, z: %d", pos.getX(), pos.getY(), pos.getZ());
+                        }
+
                         InfoUtils.printActionbarMessage("litematica.message.set_area_origin", posStr);
                         return true;
                     }
@@ -760,8 +771,18 @@ public class KeyCallbacks
                         Corner corner = key == Hotkeys.SET_SELECTION_BOX_POSITION_1.getKeybind() ? Corner.CORNER_1 : Corner.CORNER_2;
                         area.setSelectedSubRegionCornerPos(pos, corner);
 
-                        String posStr = String.format("x: %d, y: %d, z: %d", pos.getX(), pos.getY(), pos.getZ());
-                        InfoUtils.printActionbarMessage("litematica.message.set_selection_box_point", corner.ordinal(), posStr);
+                        String posStr;
+
+                        if (Configs.Generic.OBFUSCATE_COORDINATES.getBooleanValue())
+                        {
+                            posStr = "x: ???, y: ???, z: ???";
+                        }
+                        else
+                        {
+                            posStr = String.format("x: %d, y: %d, z: %d", pos.getX(), pos.getY(), pos.getZ());
+                        }
+
+                        InfoUtils.sendVanillaMessage(StringUtils.translateAsText("litematica.message.set_selection_box_point", corner.ordinal(), posStr).copy());
                         return true;
                     }
                 }
@@ -775,7 +796,17 @@ public class KeyCallbacks
                 {
                     BlockPos pos = selection.getEffectiveOrigin();
 
-                    String posStr = String.format("x: %d, y: %d, z: %d", pos.getX(), pos.getY(), pos.getZ());
+                    String posStr;
+
+                    if (Configs.Generic.OBFUSCATE_COORDINATES.getBooleanValue())
+                    {
+                        posStr = "x: ???, y: ???, z: ???";
+                    }
+                    else
+                    {
+                        posStr = String.format("x: %d, y: %d, z: %d", pos.getX(), pos.getY(), pos.getZ());
+                    }
+
                     InfoUtils.showInGameMessage(MessageType.SUCCESS,
                                                 "litematica.message.schematic_edit_replace_selection", posStr
                     );

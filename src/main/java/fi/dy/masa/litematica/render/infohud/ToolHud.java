@@ -106,7 +106,16 @@ public class ToolHud extends InfoHud
                 DATE.setTime(version.getTimeStamp());
                 lines.add(StringUtils.translate("litematica.hud.schematic_projects.current_version_date", green + SIMPLE_DATE_FORMAT.format(DATE) + rst));
                 BlockPos o = project.getOrigin();
-                str = String.format("%d, %d, %d", o.getX(), o.getY(), o.getZ());
+
+                if (Configs.Generic.OBFUSCATE_COORDINATES.getBooleanValue())
+                {
+                    str = "???, ???, ???";
+                }
+                else
+                {
+                    str = String.format("%d, %d, %d", o.getX(), o.getY(), o.getZ());
+                }
+
                 lines.add(StringUtils.translate("litematica.hud.schematic_projects.origin", green + str + rst));
             }
             else
@@ -186,7 +195,15 @@ public class ToolHud extends InfoHud
                 }
                 int count = selection.getAllSubRegionBoxes().size();
 
-                str = String.format("%d, %d, %d %s[%s%s%s]", o.getX(), o.getY(), o.getZ(), rst, orange, strOr, rst);
+                if (Configs.Generic.OBFUSCATE_COORDINATES.getBooleanValue())
+                {
+                    str = String.format("???, ???, ??? %s[%s%s%s]", rst, orange, strOr, rst);
+                }
+                else
+                {
+                    str = String.format("%d, %d, %d %s[%s%s%s]", o.getX(), o.getY(), o.getZ(), rst, orange, strOr, rst);
+                }
+
                 String strOrigin = StringUtils.translate("litematica.hud.area_selection.origin", green + str + rst);
                 String strBoxes = StringUtils.translate("litematica.hud.area_selection.box_count", green + count + rst);
 
@@ -205,8 +222,20 @@ public class ToolHud extends InfoHud
                     {
                         BlockPos size = PositionUtils.getAreaSizeFromRelativeEndPositionAbs(p2.subtract(p1));
                         String strDim = green + String.format("%dx%dx%d", size.getX(), size.getY(), size.getZ()) + rst;
-                        String strp1 = green + String.format("%d, %d, %d", p1.getX(), p1.getY(), p1.getZ()) + rst;
-                        String strp2 = green + String.format("%d, %d, %d", p2.getX(), p2.getY(), p2.getZ()) + rst;
+                        String strp1;
+                        String strp2;
+
+                        if (Configs.Generic.OBFUSCATE_COORDINATES.getBooleanValue())
+                        {
+                            strp1 = green + "???, ???, ???" + rst;
+                            strp2 = green + "???, ???, ???" + rst;
+                        }
+                        else
+                        {
+                            strp1 = green + String.format("%d, %d, %d", p1.getX(), p1.getY(), p1.getZ()) + rst;
+                            strp2 = green + String.format("%d, %d, %d", p2.getX(), p2.getY(), p2.getZ()) + rst;
+                        }
+
                         lines.add(StringUtils.translate("litematica.hud.area_selection.dimensions_position", strDim, strp1, strp2));
                     }
                 }
@@ -253,7 +282,15 @@ public class ToolHud extends InfoHud
                 lines.add(strCount + String.format(" - %s: %s", str, strTmp));
 
                 BlockPos or = schematicPlacement.getOrigin();
-                str = String.format("%d, %d, %d", or.getX(), or.getY(), or.getZ());
+
+                if (Configs.Generic.OBFUSCATE_COORDINATES.getBooleanValue())
+                {
+                    str = "???, ???, ???";
+                }
+                else
+                {
+                    str = String.format("%d, %d, %d", or.getX(), or.getY(), or.getZ());
+                }
 
                 lines.add(StringUtils.translate("litematica.hud.area_selection.origin", green + str + rst));
 
@@ -277,9 +314,18 @@ public class ToolHud extends InfoHud
                     lines.add(String.format("%s: %s%s%s - %s: %s", str, green, areaName, rst, str2, strTmp));
 
                     or = placement.getPos();
-                    or = PositionUtils.getTransformedBlockPos(or, schematicPlacement.getMirror(), schematicPlacement.getRotation());
-                    or = or.offset(schematicPlacement.getOrigin());
-                    str = String.format("%d, %d, %d", or.getX(), or.getY(), or.getZ());
+
+                    if (Configs.Generic.OBFUSCATE_COORDINATES.getBooleanValue())
+                    {
+                        str = "???, ???, ???";
+                    }
+                    else
+                    {
+                        or = PositionUtils.getTransformedBlockPos(or, schematicPlacement.getMirror(), schematicPlacement.getRotation());
+                        or = or.offset(schematicPlacement.getOrigin());
+                        str = String.format("%d, %d, %d", or.getX(), or.getY(), or.getZ());
+                    }
+
                     lines.add(StringUtils.translate("litematica.hud.schematic_placement.sub_region_origin", green + str + rst));
                 }
 

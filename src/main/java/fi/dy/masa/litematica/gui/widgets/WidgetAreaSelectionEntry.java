@@ -5,6 +5,7 @@ import java.util.List;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.core.BlockPos;
 import fi.dy.masa.malilib.render.GuiContext;
+import fi.dy.masa.litematica.config.Configs;
 import fi.dy.masa.litematica.gui.GuiAreaSelectionEditorNormal;
 import fi.dy.masa.litematica.selection.AreaSelection;
 import fi.dy.masa.litematica.selection.SelectionManager;
@@ -119,7 +120,17 @@ public class WidgetAreaSelectionEntry extends WidgetDirectoryEntry
                 str = StringUtils.translate("litematica.gui.label.origin.manual");
             }
 
-            String strOrigin = String.format("x: %d, y: %d, z: %d (%s)", o.getX(), o.getY(), o.getZ(), str);
+            String strOrigin;
+
+			if (Configs.Generic.OBFUSCATE_COORDINATES.getBooleanValue())
+			{
+				strOrigin = String.format("x: ???, y: ???, z: ??? (%s)", str);
+			}
+			else
+			{
+				strOrigin = String.format("x: %d, y: %d, z: %d (%s)", o.getX(), o.getY(), o.getZ(), str);
+			}
+
             text.add(StringUtils.translate("litematica.gui.label.area_selection_origin", strOrigin));
 
             int count = selection.getAllSubRegionBoxes().size();
