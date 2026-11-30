@@ -802,10 +802,10 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 
 		if (Configs.Visuals.SCHEMATIC_OVERLAY_ENABLE_OUTLINES.getBooleanValue())
 		{
-			final boolean useFakeOutlines = this.worldRenderer.useFakeOutlines();
 			this.getProfiler().push("overlay_outlines");
 			useDefault = false;
-			overlayType = useFakeOutlines ? OverlayRenderType.FAKE_OUTLINE : OverlayRenderType.OUTLINE;
+//			overlayType = useFakeOutlines ? OverlayRenderType.FAKE_OUTLINE : OverlayRenderType.OUTLINE;
+			overlayType = OverlayRenderType.FAKE_OUTLINE;
 			BufferBuilder bufferOverlayOutlines = this.preRenderOverlay(pack, overlayType);
 
 			if (!data.isOverlayTypeStarted(overlayType))
@@ -814,7 +814,6 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 			}
 
 			Color4f overlayColor = new Color4f(this.overlayColor.r, this.overlayColor.g, this.overlayColor.b, 1f);
-//			float lineWidth = 1.0f;
 			final boolean renderThrough = Configs.Visuals.SCHEMATIC_OVERLAY_RENDER_THROUGH.getBooleanValue() || Hotkeys.RENDER_OVERLAY_THROUGH_BLOCKS.getKeybind().isKeybindHeld();
 			final float lineWidth = (renderThrough ? Configs.Visuals.SCHEMATIC_OVERLAY_OUTLINE_WIDTH_THROUGH.getFloatValue() : Configs.Visuals.SCHEMATIC_OVERLAY_OUTLINE_WIDTH.getFloatValue());
 
@@ -879,15 +878,7 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 						if (RenderUtils.hasQuads(modelParts))
 						{
 							//RenderUtils.renderModelQuadOutlines(bakedModel, stateSchematic, relPos, side, overlayColor, 0, bufferOverlayOutlines);
-
-							if (useFakeOutlines)
-							{
-								RenderUtils.drawDebugBlockModelFakeOutlinesBatched(modelParts, stateSchematic, relPos, overlayColor, 0, lineWidth, bufferOverlayOutlines);
-							}
-							else
-							{
-								RenderUtils.drawDebugBlockModelOutlinesBatched(modelParts, stateSchematic, relPos, overlayColor, 0, lineWidth, bufferOverlayOutlines);
-							}
+							RenderUtils.drawDebugBlockModelFakeOutlinesBatched(modelParts, stateSchematic, relPos, overlayColor, 0, lineWidth, bufferOverlayOutlines);
 						}
 						else
 						{
@@ -913,14 +904,7 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 
 					if (RenderUtils.hasQuads(modelParts))
 					{
-						if (useFakeOutlines)
-						{
-							RenderUtils.drawDebugBlockModelFakeOutlinesBatched(modelParts, stateSchematic, relPos, overlayColor, 0, lineWidth, bufferOverlayOutlines);
-						}
-						else
-						{
-							RenderUtils.drawDebugBlockModelOutlinesBatched(modelParts, stateSchematic, relPos, overlayColor, 0, lineWidth, bufferOverlayOutlines);
-						}
+						RenderUtils.drawDebugBlockModelFakeOutlinesBatched(modelParts, stateSchematic, relPos, overlayColor, 0, lineWidth, bufferOverlayOutlines);
 					}
 					else
 					{
@@ -940,15 +924,7 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 					this.getProfiler().popPush("render_batched_box");
 //                    LOGGER.warn("renderOverlay: Batched Default Box Outlines -->");
 //                    fi.dy.masa.malilib.render.RenderUtils.drawBlockBoundingBoxOutlinesBatchedLines(relPos, overlayColor, 0, bufferOverlayOutlines, matrices.peek());
-
-					if (useFakeOutlines)
-					{
-						fi.dy.masa.malilib.render.RenderUtils.drawBlockBoundingBoxOutlinesBatchedFakeLines(relPos, overlayColor, 0, lineWidth, bufferOverlayOutlines);
-					}
-					else
-					{
-						fi.dy.masa.malilib.render.RenderUtils.drawBlockBoundingBoxOutlinesBatchedLines(relPos, overlayColor, 0, lineWidth, bufferOverlayOutlines);
-					}
+					fi.dy.masa.malilib.render.RenderUtils.drawBlockBoundingBoxOutlinesBatchedFakeLines(relPos, overlayColor, 0, lineWidth, bufferOverlayOutlines);
 				}
 
 				catch (Exception ignored)
@@ -1045,15 +1021,7 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 						try
 						{
 							this.getProfiler().popPush("render_batched");
-
-							if (this.worldRenderer.useFakeOutlines())
-							{
-								RenderUtils.drawBlockBoxEdgeBatchedFakeLines(this.getChunkRelativePosition(pos), axis, corner, this.overlayColor, lineWidth, bufferOverlayOutlines);
-							}
-							else
-							{
-								RenderUtils.drawBlockBoxEdgeBatchedDebugLines(this.getChunkRelativePosition(pos), axis, corner, this.overlayColor, lineWidth, bufferOverlayOutlines);
-							}
+							RenderUtils.drawBlockBoxEdgeBatchedFakeLines(this.getChunkRelativePosition(pos), axis, corner, this.overlayColor, lineWidth, bufferOverlayOutlines);
 						}
 						catch (IllegalStateException ignored)
 						{

@@ -99,7 +99,6 @@ import fi.dy.masa.litematica.util.invoker.IEntityInvoker;
 import fi.dy.masa.litematica.util.invoker.IEntityRendererInvoker;
 import fi.dy.masa.litematica.world.ChunkSchematic;
 import fi.dy.masa.litematica.world.ChunkSchematicState;
-import fi.dy.masa.litematica.world.SchematicWorldHandler;
 import fi.dy.masa.litematica.world.WorldSchematic;
 
 public class WorldRendererSchematic implements IWorldSchematicRenderer
@@ -138,7 +137,6 @@ public class WorldRendererSchematic implements IWorldSchematicRenderer
     private double lastTranslucentSortZ;
     private boolean needsUpdate;
     private boolean shouldDraw;
-    private boolean useFakeOutlines;
 
     public WorldRendererSchematic(Minecraft mc)
     {
@@ -152,7 +150,6 @@ public class WorldRendererSchematic implements IWorldSchematicRenderer
         this.vanillaFogBuffer = null;
         this.gpuSampler = null;
         this.shouldDraw = false;
-        this.useFakeOutlines = false;
 	    this.lastCameraChunkUpdateX = Double.MIN_VALUE;
 	    this.lastCameraChunkUpdateY = Double.MIN_VALUE;
 	    this.lastCameraChunkUpdateZ = Double.MIN_VALUE;
@@ -358,48 +355,6 @@ public class WorldRendererSchematic implements IWorldSchematicRenderer
             }
 
             this.closeGpuSampler();
-        }
-    }
-
-    @Override
-    public boolean useFakeOutlines()
-    {
-        return this.useFakeOutlines;
-    }
-
-    @Override
-    public void toggleUseFakeOutlines(boolean toggle)
-    {
-        if (this.useFakeOutlines == toggle)
-        {
-            return;
-        }
-
-        final boolean hasWorld = this.hasWorld();
-
-        // Hard Reset Rendering
-        if (hasWorld)
-        {
-            this.setWorldAndLoadRenderers(null);
-        }
-
-        this.useFakeOutlines = toggle;
-
-        if (hasWorld)
-        {
-            this.setWorldAndLoadRenderers(SchematicWorldHandler.INSTANCE.getWorld());
-        }
-    }
-
-    private void checkFakeOutlines()
-    {
-        if (this.useFakeOutlines() && Configs.Visuals.SCHEMATIC_OVERLAY_OUTLINE_WIDTH.getFloatValue() <= 1.0f)
-        {
-            this.toggleUseFakeOutlines(false);
-        }
-        else if (!this.useFakeOutlines() && Configs.Visuals.SCHEMATIC_OVERLAY_OUTLINE_WIDTH.getFloatValue() > 1.0f)
-        {
-            this.toggleUseFakeOutlines(true);
         }
     }
 
@@ -689,7 +644,6 @@ public class WorldRendererSchematic implements IWorldSchematicRenderer
 //        LOGGER.warn("[WorldRenderer] capturePreMainValues()");
         this.vanillaFogBuffer = fogBuffer;
         this.profiler = profiler;
-        this.checkFakeOutlines();
     }
 
 //    @Override
@@ -1029,15 +983,8 @@ public class WorldRendererSchematic implements IWorldSchematicRenderer
 //        LOGGER.warn("[WorldRenderer] renderBlockOverlays()");
         this.profiler = profiler;
         this.renderBlockOverlay(OverlayRenderType.QUAD, camera, profiler);
-
-        if (this.useFakeOutlines())
-        {
-            this.renderBlockOverlay(OverlayRenderType.FAKE_OUTLINE, camera, profiler);
-        }
-        else
-        {
-            this.renderBlockOverlay(OverlayRenderType.OUTLINE, camera, profiler);
-        }
+        this.renderBlockOverlay(OverlayRenderType.FAKE_OUTLINE, camera, profiler);
+//        this.renderBlockOverlay(OverlayRenderType.OUTLINE, camera, profiler);
     }
 
     protected void renderBlockOverlay(OverlayRenderType type, Camera camera, ProfilerFiller profiler)

@@ -76,10 +76,6 @@ public interface IWorldSchematicRenderer
 
 	void setWorldAndLoadRenderers(@Nullable WorldSchematic world);
 
-	boolean useFakeOutlines();
-
-	void toggleUseFakeOutlines(final boolean toggle);
-
 	void loadRenderers(@Nullable ProfilerFiller profiler);
 
 	void reloadBlockRenderManager();

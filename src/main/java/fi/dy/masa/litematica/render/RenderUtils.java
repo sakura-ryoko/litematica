@@ -51,9 +51,7 @@ public class RenderUtils
         return length;
     }
 
-    /**
-     * Assumes a BufferBuilder in the GL_LINES mode has been initialized
-     */
+    @Deprecated
     public static void drawDebugBlockModelOutlinesBatched(List<BlockStateModelPart> modelParts, BlockState state, BlockPos pos, Color4f color, double expand, float lineWidth, BufferBuilder buffer)
     {
         for (final BlockStateModelPart part : modelParts)
@@ -62,6 +60,7 @@ public class RenderUtils
         }
     }
 
+    @Deprecated
     public static void drawDebugBlockModelOutlinesBatched(BlockStateModelPart modelPart, BlockState state, BlockPos pos, Color4f color, double expand, float lineWidth, BufferBuilder buffer)
     {
         for (final Direction side : fi.dy.masa.malilib.util.position.PositionUtils.ALL_DIRECTIONS)
@@ -72,6 +71,7 @@ public class RenderUtils
         renderDebugModelQuadOutlines(modelPart, state, pos, null, color, expand, lineWidth, buffer);
     }
 
+    @Deprecated
     public static void renderDebugModelQuadOutlines(BlockStateModelPart modelPart, BlockState state, BlockPos pos, Direction side, Color4f color, double expand, float lineWidth, BufferBuilder buffer)
     {
         try
@@ -81,6 +81,7 @@ public class RenderUtils
         catch (Exception ignore) {}
     }
 
+    @Deprecated
     public static void renderDebugModelQuadOutlines(BlockPos pos, BufferBuilder buffer,
                                                     Color4f color, float lineWidth,
                                                     List<BakedQuad> quads)
@@ -91,6 +92,7 @@ public class RenderUtils
 	    }
     }
 
+    @Deprecated
     public static void renderDebugQuadOutlinesBatched(BlockPos pos, BufferBuilder buffer,
                                                       Color4f color, float lineWidth,
                                                       BakedQuad quad)

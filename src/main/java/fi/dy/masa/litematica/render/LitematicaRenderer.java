@@ -31,7 +31,7 @@ import fi.dy.masa.litematica.world.WorldSchematic;
 public class LitematicaRenderer
 {
     private static final LitematicaRenderer INSTANCE = new LitematicaRenderer();
-    private static final Logger LOGGER = Litematica.LOGGER;
+//    private static final Logger LOGGER = Litematica.LOGGER;
 
     private Minecraft mc;
     private IWorldSchematicRenderer worldRenderer;
@@ -59,8 +59,6 @@ public class LitematicaRenderer
         {
             this.mc = Minecraft.getInstance();
             this.worldRenderer = new WorldRendererSchematic(this.mc);
-            // TODO -- For Debugging only
-            this.worldRenderer.toggleUseFakeOutlines(Configs.Visuals.SCHEMATIC_OVERLAY_OUTLINE_WIDTH.getFloatValue() > 1.0f);
         }
 
         return this.worldRenderer;
@@ -219,8 +217,6 @@ public class LitematicaRenderer
 
             if (this.renderPiecewiseSchematic)
             {
-                worldRenderer.toggleUseFakeOutlines(Configs.Visuals.SCHEMATIC_OVERLAY_OUTLINE_WIDTH.getFloatValue() > 1.0f);
-
                 profiler.push(Reference.MOD_ID+"_culling");
                 this.calculateFinishTime();
                 this.frustum = frustum;

@@ -248,52 +248,61 @@ public class Configs implements IConfigHandler
     private static final String VISUALS_KEY = Reference.MOD_ID+".config.visuals";
     public static class Visuals
     {
-        public static final ConfigBooleanHotkeyed ENABLE_AREA_SELECTION_RENDERING   = new ConfigBooleanHotkeyed("enableAreaSelectionBoxesRendering", true, "").apply(VISUALS_KEY);
-        public static final ConfigBooleanHotkeyed ENABLE_PLACEMENT_BOXES_RENDERING  = new ConfigBooleanHotkeyed("enablePlacementBoxesRendering", true, "").apply(VISUALS_KEY);
-        public static final ConfigBooleanHotkeyed ENABLE_RENDERING                  = new ConfigBooleanHotkeyed("enableRendering", true, "").apply(VISUALS_KEY);
-        public static final ConfigBooleanHotkeyed ENABLE_SCHEMATIC_BLOCKS           = new ConfigBooleanHotkeyed("enableSchematicBlocksRendering",  true, "").apply(VISUALS_KEY);
-        public static final ConfigBooleanHotkeyed ENABLE_SCHEMATIC_FLUIDS           = new ConfigBooleanHotkeyed("enableSchematicFluidRendering", true, "").apply(VISUALS_KEY);
-        public static final ConfigBooleanHotkeyed ENABLE_SCHEMATIC_OVERLAY          = new ConfigBooleanHotkeyed("enableSchematicOverlay",  true, "").apply(VISUALS_KEY);
-        public static final ConfigBooleanHotkeyed ENABLE_SCHEMATIC_OVERLAY_CULLING  = new ConfigBooleanHotkeyed("enableSchematicOverlayCulling", true, "").apply(VISUALS_KEY);
-        public static final ConfigBooleanHotkeyed ENABLE_SCHEMATIC_RENDERING        = new ConfigBooleanHotkeyed("enableSchematicRendering", true, "").apply(VISUALS_KEY);
-        public static final ConfigBooleanHotkeyed ENABLE_SCHEMATIC_ENTITY_HITBOXES  = new ConfigBooleanHotkeyed("enableSchematicEntityHitboxes", true, "").apply(VISUALS_KEY);
-        public static final ConfigBooleanHotkeyed ENABLE_SCHEMATIC_FAKE_LIGHTING    = new ConfigBooleanHotkeyed("enableSchematicFakeLighting", true, "").apply(VISUALS_KEY);
-        //public static final ConfigInteger       RENDER_SCHEMATIC_MAX_THREADS        = new ConfigInteger("renderSchematicMaxThreads", 4, 1, 16).apply(VISUALS_KEY);
-        public static final ConfigDouble        GHOST_BLOCK_ALPHA                   = new ConfigDouble( "ghostBlockAlpha", 0.5, 0, 1).apply(VISUALS_KEY);
-        public static final ConfigBoolean       IGNORE_EXISTING_FLUIDS              = new ConfigBoolean("ignoreExistingFluids", false).apply(VISUALS_KEY);
-        public static final ConfigBoolean       IGNORE_EXISTING_BLOCKS              = new ConfigBoolean("ignoreExistingBlocks", false).apply(VISUALS_KEY);
-        public static final ConfigStringList    IGNORABLE_EXISTING_BLOCKS           = new ConfigStringList("ignorableExistingBlocks", ImmutableList.of()).apply(VISUALS_KEY);
-        public static final ConfigBoolean       IGNORE_CROP_AGE                     = new ConfigBoolean("ignoreCropAge", false).apply(VISUALS_KEY);
-        public static final ConfigBooleanHotkeyed OVERLAY_REDUCED_INNER_SIDES       = new ConfigBooleanHotkeyed("overlayReducedInnerSides", false, "").apply(VISUALS_KEY);
-        public static final ConfigDouble        PLACEMENT_BOX_SIDE_ALPHA            = new ConfigDouble( "placementBoxSideAlpha", 0.2, 0, 1).apply(VISUALS_KEY);
-        public static final ConfigBooleanHotkeyed RENDER_AO_MODERN_ENABLE           = new ConfigBooleanHotkeyed("renderAOModernEnable", false, "").apply(VISUALS_KEY);
-        public static final ConfigBoolean       RENDER_AREA_SELECTION_BOX_SIDES     = new ConfigBoolean("renderAreaSelectionBoxSides", true).apply(VISUALS_KEY);
-        public static final ConfigBooleanHotkeyed RENDER_BLOCKS_AS_TRANSLUCENT      = new ConfigBooleanHotkeyed("renderBlocksAsTranslucent", false, "").apply(VISUALS_KEY);
-        public static final ConfigBoolean       RENDER_ENABLE_TRANSLUCENT_RESORTING = new ConfigBoolean("renderEnableTranslucentResorting",  true).apply(VISUALS_KEY);
-        public static final ConfigBooleanHotkeyed RENDER_COLLIDING_SCHEMATIC_BLOCKS = new ConfigBooleanHotkeyed("renderCollidingSchematicBlocks", false, "").apply(VISUALS_KEY);
-        public static final ConfigBoolean       RENDER_ERROR_MARKER_CONNECTIONS     = new ConfigBoolean("renderErrorMarkerConnections", false).apply(VISUALS_KEY);
-        public static final ConfigBoolean       RENDER_ERROR_MARKER_SIDES           = new ConfigBoolean("renderErrorMarkerSides", true).apply(VISUALS_KEY);
-        public static final ConfigInteger       RENDER_FAKE_LIGHTING_LEVEL          = new ConfigInteger("renderFakeLightingLevel", 15, 0, 15).apply(VISUALS_KEY);
-        public static final ConfigBoolean       RENDER_PLACEMENT_BOX_SIDES          = new ConfigBoolean("renderPlacementBoxSides", false).apply(VISUALS_KEY);
-        public static final ConfigBoolean       RENDER_PLACEMENT_ENCLOSING_BOX      = new ConfigBoolean("renderPlacementEnclosingBox", true).apply(VISUALS_KEY);
-        public static final ConfigBoolean       RENDER_PLACEMENT_ENCLOSING_BOX_SIDES= new ConfigBoolean("renderPlacementEnclosingBoxSides", false).apply(VISUALS_KEY);
-        public static final ConfigBooleanHotkeyed RENDER_SCHEMATIC_ENTITIES         = new ConfigBooleanHotkeyed("renderSchematicEntities", true, "").apply(VISUALS_KEY);
-        public static final ConfigBooleanHotkeyed RENDER_SCHEMATIC_TILE_ENTITIES    = new ConfigBooleanHotkeyed("renderSchematicTileEntities", true, "").apply(VISUALS_KEY);
-        public static final ConfigBooleanHotkeyed RENDER_TRANSLUCENT_INNER_SIDES      = new ConfigBooleanHotkeyed("renderTranslucentBlockInnerSides", false, "").apply(VISUALS_KEY);
-        public static final ConfigBooleanHotkeyed SCHEMATIC_OVERLAY_ENABLE_OUTLINES   = new ConfigBooleanHotkeyed("schematicOverlayEnableOutlines",  true, "").apply(VISUALS_KEY);
-//        public static final ConfigBoolean       SCHEMATIC_OVERLAY_ENABLE_RESORTING  = new ConfigBoolean("schematicOverlayEnableResorting",  false).apply(VISUALS_KEY);
-        public static final ConfigBooleanHotkeyed SCHEMATIC_OVERLAY_ENABLE_SIDES      = new ConfigBooleanHotkeyed("schematicOverlayEnableSides",     true, "").apply(VISUALS_KEY);
-        public static final ConfigBooleanHotkeyed SCHEMATIC_OVERLAY_MODEL_OUTLINE     = new ConfigBooleanHotkeyed("schematicOverlayModelOutline",    true, "").apply(VISUALS_KEY);
-        public static final ConfigBooleanHotkeyed SCHEMATIC_OVERLAY_MODEL_SIDES       = new ConfigBooleanHotkeyed("schematicOverlayModelSides",      true, "").apply(VISUALS_KEY);
-        public static final ConfigFloat           SCHEMATIC_OVERLAY_OUTLINE_WIDTH     = new ConfigFloat( "schematicOverlayOutlineWidth",            1.0f, 0.5f, 10.0f).apply(VISUALS_KEY);
+        public static final ConfigBooleanHotkeyed ENABLE_AREA_SELECTION_RENDERING       = new ConfigBooleanHotkeyed("enableAreaSelectionBoxesRendering", true, "").apply(VISUALS_KEY);
+        public static final ConfigBooleanHotkeyed ENABLE_PLACEMENT_BOXES_RENDERING      = new ConfigBooleanHotkeyed("enablePlacementBoxesRendering", true, "").apply(VISUALS_KEY);
+        public static final ConfigBooleanHotkeyed ENABLE_RENDERING                      = new ConfigBooleanHotkeyed("enableRendering", true, "").apply(VISUALS_KEY);
+        public static final ConfigBooleanHotkeyed ENABLE_SCHEMATIC_BLOCKS               = new ConfigBooleanHotkeyed("enableSchematicBlocksRendering",  true, "").apply(VISUALS_KEY);
+        public static final ConfigBooleanHotkeyed ENABLE_SCHEMATIC_FLUIDS               = new ConfigBooleanHotkeyed("enableSchematicFluidRendering", true, "").apply(VISUALS_KEY);
+        public static final ConfigBooleanHotkeyed ENABLE_SCHEMATIC_OVERLAY              = new ConfigBooleanHotkeyed("enableSchematicOverlay",  true, "").apply(VISUALS_KEY);
+        public static final ConfigBooleanHotkeyed ENABLE_SCHEMATIC_OVERLAY_CULLING      = new ConfigBooleanHotkeyed("enableSchematicOverlayCulling", true, "").apply(VISUALS_KEY);
+        public static final ConfigBooleanHotkeyed ENABLE_SCHEMATIC_RENDERING            = new ConfigBooleanHotkeyed("enableSchematicRendering", true, "").apply(VISUALS_KEY);
+        public static final ConfigBooleanHotkeyed ENABLE_SCHEMATIC_ENTITY_HITBOXES      = new ConfigBooleanHotkeyed("enableSchematicEntityHitboxes", true, "").apply(VISUALS_KEY);
+        public static final ConfigBooleanHotkeyed ENABLE_SCHEMATIC_FAKE_LIGHTING        = new ConfigBooleanHotkeyed("enableSchematicFakeLighting", true, "").apply(VISUALS_KEY);
+        //public static final ConfigInteger         RENDER_SCHEMATIC_MAX_THREADS            = new ConfigInteger("renderSchematicMaxThreads", 4, 1, 16).apply(VISUALS_KEY);
+        public static final ConfigDouble          GHOST_BLOCK_ALPHA                       = new ConfigDouble( "ghostBlockAlpha", 0.5, 0, 1).apply(VISUALS_KEY);
+        public static final ConfigBoolean         IGNORE_EXISTING_FLUIDS                  = new ConfigBoolean("ignoreExistingFluids", false).apply(VISUALS_KEY);
+        public static final ConfigBoolean         IGNORE_EXISTING_BLOCKS                  = new ConfigBoolean("ignoreExistingBlocks", false).apply(VISUALS_KEY);
+        public static final ConfigStringList      IGNORABLE_EXISTING_BLOCKS               = new ConfigStringList("ignorableExistingBlocks", ImmutableList.of()).apply(VISUALS_KEY);
+        public static final ConfigBoolean         IGNORE_CROP_AGE                         = new ConfigBoolean("ignoreCropAge", false).apply(VISUALS_KEY);
+        public static final ConfigBooleanHotkeyed OVERLAY_REDUCED_INNER_SIDES           = new ConfigBooleanHotkeyed("overlayReducedInnerSides", false, "").apply(VISUALS_KEY);
+        public static final ConfigFloat           PLACEMENT_BOX_AREA_LINE_WIDTH           = new ConfigFloat("placementBoxAreaLineWidth", 1.0f, 0.5f, 10.0f).apply(VISUALS_KEY);
+        public static final ConfigFloat           PLACEMENT_BOX_BLOCK_LINE_WIDTH          = new ConfigFloat("placementBoxBlockLineWidth", 1.0f, 0.5f, 10.0f).apply(VISUALS_KEY);
+        public static final ConfigFloat           PLACEMENT_BOX_OUTLINE_WIDTH             = new ConfigFloat("placementBoxOutlineWidth", 4.0f, 0.5f, 10.0f).apply(VISUALS_KEY);
+        public static final ConfigDouble          PLACEMENT_BOX_SIDE_ALPHA                = new ConfigDouble( "placementBoxSideAlpha", 0.2, 0, 1).apply(VISUALS_KEY);
+        public static final ConfigBooleanHotkeyed RENDER_AO_MODERN_ENABLE               = new ConfigBooleanHotkeyed("renderAOModernEnable", false, "").apply(VISUALS_KEY);
+        public static final ConfigBoolean         RENDER_AREA_SELECTION_BOX_SIDES         = new ConfigBoolean("renderAreaSelectionBoxSides", true).apply(VISUALS_KEY);
+        public static final ConfigBooleanHotkeyed RENDER_BLOCKS_AS_TRANSLUCENT          = new ConfigBooleanHotkeyed("renderBlocksAsTranslucent", false, "").apply(VISUALS_KEY);
+        public static final ConfigBoolean         RENDER_ENABLE_TRANSLUCENT_RESORTING     = new ConfigBoolean("renderEnableTranslucentResorting",  true).apply(VISUALS_KEY);
+        public static final ConfigBooleanHotkeyed RENDER_COLLIDING_SCHEMATIC_BLOCKS     = new ConfigBooleanHotkeyed("renderCollidingSchematicBlocks", false, "").apply(VISUALS_KEY);
+        public static final ConfigBoolean         RENDER_ERROR_MARKER_CONNECTIONS         = new ConfigBoolean("renderErrorMarkerConnections", false).apply(VISUALS_KEY);
+        public static final ConfigBoolean         RENDER_ERROR_MARKER_SIDES               = new ConfigBoolean("renderErrorMarkerSides", true).apply(VISUALS_KEY);
+        public static final ConfigInteger         RENDER_FAKE_LIGHTING_LEVEL              = new ConfigInteger("renderFakeLightingLevel", 15, 0, 15).apply(VISUALS_KEY);
+        public static final ConfigBoolean         RENDER_PLACEMENT_BOX_SIDES              = new ConfigBoolean("renderPlacementBoxSides", false).apply(VISUALS_KEY);
+        public static final ConfigBoolean         RENDER_PLACEMENT_ENCLOSING_BOX          = new ConfigBoolean("renderPlacementEnclosingBox", true).apply(VISUALS_KEY);
+        public static final ConfigBoolean         RENDER_PLACEMENT_ENCLOSING_BOX_SIDES    = new ConfigBoolean("renderPlacementEnclosingBoxSides", false).apply(VISUALS_KEY);
+        public static final ConfigBooleanHotkeyed RENDER_SCHEMATIC_ENTITIES             = new ConfigBooleanHotkeyed("renderSchematicEntities", true, "").apply(VISUALS_KEY);
+        public static final ConfigBooleanHotkeyed RENDER_SCHEMATIC_TILE_ENTITIES        = new ConfigBooleanHotkeyed("renderSchematicTileEntities", true, "").apply(VISUALS_KEY);
+        public static final ConfigBooleanHotkeyed RENDER_TRANSLUCENT_INNER_SIDES        = new ConfigBooleanHotkeyed("renderTranslucentBlockInnerSides", false, "").apply(VISUALS_KEY);
+        public static final ConfigBooleanHotkeyed SCHEMATIC_OVERLAY_ENABLE_OUTLINES     = new ConfigBooleanHotkeyed("schematicOverlayEnableOutlines",  true, "").apply(VISUALS_KEY);
+//        public static final ConfigBoolean       SCHEMATIC_OVERLAY_ENABLE_RESORTING      = new ConfigBoolean("schematicOverlayEnableResorting",  false).apply(VISUALS_KEY);
+        public static final ConfigBooleanHotkeyed SCHEMATIC_OVERLAY_ENABLE_SIDES        = new ConfigBooleanHotkeyed("schematicOverlayEnableSides",     true, "").apply(VISUALS_KEY);
+        public static final ConfigBooleanHotkeyed SCHEMATIC_OVERLAY_MODEL_OUTLINE       = new ConfigBooleanHotkeyed("schematicOverlayModelOutline",    true, "").apply(VISUALS_KEY);
+        public static final ConfigBooleanHotkeyed SCHEMATIC_OVERLAY_MODEL_SIDES         = new ConfigBooleanHotkeyed("schematicOverlayModelSides",      true, "").apply(VISUALS_KEY);
+        public static final ConfigFloat           SCHEMATIC_OVERLAY_OUTLINE_WIDTH       = new ConfigFloat( "schematicOverlayOutlineWidth",            1.0f, 0.5f, 10.0f).apply(VISUALS_KEY);
         public static final ConfigFloat           SCHEMATIC_OVERLAY_OUTLINE_WIDTH_THROUGH= new ConfigFloat("schematicOverlayOutlineWidthThrough",   3.0f, 0.5f, 10.0f).apply(VISUALS_KEY);
-        public static final ConfigBooleanHotkeyed SCHEMATIC_OVERLAY_RENDER_THROUGH    = new ConfigBooleanHotkeyed("schematicOverlayRenderThroughBlocks", false, "").apply(VISUALS_KEY);
-        public static final ConfigBooleanHotkeyed SCHEMATIC_OVERLAY_TYPE_DIFF_BLOCK   = new ConfigBooleanHotkeyed("schematicOverlayTypeDiffBlock",   true, "").apply(VISUALS_KEY);
-        public static final ConfigBooleanHotkeyed SCHEMATIC_OVERLAY_TYPE_EXTRA        = new ConfigBooleanHotkeyed("schematicOverlayTypeExtra",       true, "").apply(VISUALS_KEY);
-        public static final ConfigBooleanHotkeyed SCHEMATIC_OVERLAY_TYPE_MISSING      = new ConfigBooleanHotkeyed("schematicOverlayTypeMissing",     true, "").apply(VISUALS_KEY);
-        public static final ConfigBooleanHotkeyed SCHEMATIC_OVERLAY_TYPE_WRONG_BLOCK  = new ConfigBooleanHotkeyed("schematicOverlayTypeWrongBlock",  true, "").apply(VISUALS_KEY);
-        public static final ConfigBooleanHotkeyed SCHEMATIC_OVERLAY_TYPE_WRONG_STATE  = new ConfigBooleanHotkeyed("schematicOverlayTypeWrongState",  true, "").apply(VISUALS_KEY);
-//        public static final ConfigBoolean       SCHEMATIC_VERIFIER_BLOCK_MODELS     = new ConfigBoolean("schematicVerifierUseBlockModels", false).apply(VISUALS_KEY);
+        public static final ConfigBooleanHotkeyed SCHEMATIC_OVERLAY_RENDER_THROUGH      = new ConfigBooleanHotkeyed("schematicOverlayRenderThroughBlocks", false, "").apply(VISUALS_KEY);
+        public static final ConfigBooleanHotkeyed SCHEMATIC_OVERLAY_TYPE_DIFF_BLOCK     = new ConfigBooleanHotkeyed("schematicOverlayTypeDiffBlock",   true, "").apply(VISUALS_KEY);
+        public static final ConfigBooleanHotkeyed SCHEMATIC_OVERLAY_TYPE_EXTRA          = new ConfigBooleanHotkeyed("schematicOverlayTypeExtra",       true, "").apply(VISUALS_KEY);
+        public static final ConfigBooleanHotkeyed SCHEMATIC_OVERLAY_TYPE_MISSING        = new ConfigBooleanHotkeyed("schematicOverlayTypeMissing",     true, "").apply(VISUALS_KEY);
+        public static final ConfigBooleanHotkeyed SCHEMATIC_OVERLAY_TYPE_WRONG_BLOCK    = new ConfigBooleanHotkeyed("schematicOverlayTypeWrongBlock",  true, "").apply(VISUALS_KEY);
+        public static final ConfigBooleanHotkeyed SCHEMATIC_OVERLAY_TYPE_WRONG_STATE    = new ConfigBooleanHotkeyed("schematicOverlayTypeWrongState",  true, "").apply(VISUALS_KEY);
+//        public static final ConfigBoolean       SCHEMATIC_VERIFIER_BLOCK_MODELS         = new ConfigBoolean("schematicVerifierUseBlockModels", false).apply(VISUALS_KEY);
+        public static final ConfigFloat           SELECTION_BOX_BLOCK_LINE_WIDTH        = new ConfigFloat("selectionBoxBlockLineWidth", 2.0f, 0.5f, 10.0f).apply(VISUALS_KEY);
+        public static final ConfigFloat           SELECTION_BOX_AREA_LINE_WIDTH         = new ConfigFloat("selectionBoxAreaLineWidth", 1.5f, 0.5f, 10.0f).apply(VISUALS_KEY);
+        public static final ConfigFloat           SELECTION_BOX_PROJECT_AREA_LINE_WIDTH = new ConfigFloat("selectionBoxProjectAreaLineWidth", 3.0f, 0.5f, 10.0f).apply(VISUALS_KEY);
+        public static final ConfigFloat           SELECTION_BOX_PROJECT_OUTLINE_WIDTH   = new ConfigFloat("selectionBoxProjectOutlineWidth", 3.0f, 0.5f, 10.0f).apply(VISUALS_KEY);
+        public static final ConfigFloat           VERIFIER_MISMATCH_HIGHLIGHT_OUTLINE_WIDTH = new ConfigFloat("verifierMismatchHighlightOutLineWidth", 6.0f, 0.5f, 10.0f).apply(VISUALS_KEY);
+        public static final ConfigFloat           VERIFIER_MISMATCH_LINE_WIDTH          = new ConfigFloat("verifierMismatchLineWidth", 2.0f, 0.5f, 10.0f).apply(VISUALS_KEY);
 
         public static final ImmutableList<IConfigBase> OPTIONS = ImmutableList.of(
                 ENABLE_RENDERING,
@@ -339,9 +348,21 @@ public class Configs implements IConfigHandler
 //                SCHEMATIC_VERIFIER_BLOCK_MODELS,
 
                 GHOST_BLOCK_ALPHA,
+
+                PLACEMENT_BOX_AREA_LINE_WIDTH,
+                PLACEMENT_BOX_BLOCK_LINE_WIDTH,
                 PLACEMENT_BOX_SIDE_ALPHA,
+
+                PLACEMENT_BOX_OUTLINE_WIDTH,
+                VERIFIER_MISMATCH_LINE_WIDTH,
+                VERIFIER_MISMATCH_HIGHLIGHT_OUTLINE_WIDTH,
                 SCHEMATIC_OVERLAY_OUTLINE_WIDTH,
-                SCHEMATIC_OVERLAY_OUTLINE_WIDTH_THROUGH
+                SCHEMATIC_OVERLAY_OUTLINE_WIDTH_THROUGH,
+
+                SELECTION_BOX_BLOCK_LINE_WIDTH,
+                SELECTION_BOX_AREA_LINE_WIDTH,
+                SELECTION_BOX_PROJECT_AREA_LINE_WIDTH,
+                SELECTION_BOX_PROJECT_OUTLINE_WIDTH
         );
 
         public static final List<IHotkey> HOTKEY_LIST = ImmutableList.of(

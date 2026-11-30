@@ -134,8 +134,10 @@ public class OverlayRenderer
         boolean renderPlacements = this.placements.isEmpty() == false && Configs.Visuals.ENABLE_PLACEMENT_BOXES_RENDERING.getBooleanValue();
         boolean isProjectMode = DataManager.getSchematicProjectsManager().hasProjectOpen();
         float expand = 0.001f;
-        float lineWidthBlockBox = 2.0f;       // TODO (Configurable lineWidth's)
-        float lineWidthArea = isProjectMode ? 3.0f : 1.5f;      // TODO (Configurable lineWidth's)
+//        float lineWidthBlockBox = 2.0f;
+        float lineWidthBlockBox = Configs.Visuals.SELECTION_BOX_BLOCK_LINE_WIDTH.getFloatValue();
+//        float lineWidthArea = isProjectMode ? 3.0f : 1.5f;
+        float lineWidthArea = isProjectMode ? Configs.Visuals.SELECTION_BOX_PROJECT_AREA_LINE_WIDTH.getFloatValue() : Configs.Visuals.SELECTION_BOX_AREA_LINE_WIDTH.getFloatValue();
 
         if (renderAreas || renderPlacements || isProjectMode)
         {
@@ -188,10 +190,12 @@ public class OverlayRenderer
                     profiler.popPush("selection_boxes");
                     for (Map.Entry<String, Box> entryBox : boxMap.entrySet())
                     {
+                        float selectionBoxLineWith = Configs.Visuals.PLACEMENT_BOX_BLOCK_LINE_WIDTH.getFloatValue();
+                        float selectionAreaLineWith = Configs.Visuals.PLACEMENT_BOX_AREA_LINE_WIDTH.getFloatValue();
                         String boxName = entryBox.getKey();
                         boolean boxSelected = schematicPlacement == currentPlacement && (origin || boxName.equals(schematicPlacement.getSelectedSubRegionName()));
                         BoxType type = boxSelected ? BoxType.PLACEMENT_SELECTED : BoxType.PLACEMENT_UNSELECTED;
-                        this.renderSelectionBox(entryBox.getValue(), type, expand, 1f, 1f, schematicPlacement);
+                        this.renderSelectionBox(entryBox.getValue(), type, expand, selectionBoxLineWith, selectionAreaLineWith, schematicPlacement);
                         // TODO (Configurable lineWidth's)
                     }
                     profiler.popPush("block_outlines");
@@ -203,12 +207,13 @@ public class OverlayRenderer
                     profiler.popPush("area_sides");
                     if (Configs.Visuals.RENDER_PLACEMENT_ENCLOSING_BOX.getBooleanValue())
                     {
+                        float placementOutlineWith = Configs.Visuals.PLACEMENT_BOX_OUTLINE_WIDTH.getFloatValue();
                         Box box = schematicPlacement.getEclosingBox();
 
                         if (schematicPlacement.shouldRenderEnclosingBox() &&
                             box != null && box.getPos1() != null && box.getPos2() != null)
                         {
-                            fi.dy.masa.malilib.render.RenderUtils.renderAreaOutline(box.getPos1(), box.getPos2(), 1f, color, color, color);
+                            fi.dy.masa.malilib.render.RenderUtils.renderAreaOutline(box.getPos1(), box.getPos2(), placementOutlineWith, color, color, color);
                             // TODO (schedule) // TODO (Configurable lineWidth's)
 
                             if (Configs.Visuals.RENDER_PLACEMENT_ENCLOSING_BOX_SIDES.getBooleanValue())
@@ -229,11 +234,12 @@ public class OverlayRenderer
             profiler.popPush("render_projects");
             if (isProjectMode)
             {
+                float projectOutlineWith = Configs.Visuals.SELECTION_BOX_PROJECT_OUTLINE_WIDTH.getFloatValue();
                 SchematicProject project = DataManager.getSchematicProjectsManager().getCurrentProject();
 
                 if (project != null)
                 {
-                    fi.dy.masa.malilib.render.RenderUtils.renderBlockOutline(project.getOrigin(), expand, 4f, this.colorOverlapping, false);
+                    fi.dy.masa.malilib.render.RenderUtils.renderBlockOutline(project.getOrigin(), expand, projectOutlineWith, this.colorOverlapping, false);
 //                    fi.dy.masa.malilib.render.RenderUtils.scheduleBlockOutline(project.getOrigin(), expand, 4f, this.colorOverlapping, false);
                     // TODO (Configurable lineWidth's)
                 }
@@ -398,7 +404,8 @@ public class OverlayRenderer
         profiler.push("batched_lines");
         RenderContext ctx = new RenderContext(() -> "litematica:schematic_mistaches/batched_lines", MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_NO_DEPTH, 0);
         BufferBuilder buffer = ctx.getBuilder();
-		float lineWidth = 2.0f;         // TODO (Configurable lineWidth's)
+//		float lineWidth = 2.0f;
+        float lineWidth = Configs.Visuals.VERIFIER_MISMATCH_LINE_WIDTH.getFloatValue();
 
         MismatchRenderPos lookedEntry = null;
         MismatchRenderPos prevEntry = null;
@@ -451,7 +458,8 @@ public class OverlayRenderer
 
             // DEBUG_LINES_MASA_SIMPLE_NO_DEPTH_NO_CULL
             profiler.popPush("outlines");
-	        lineWidth = 6f;         // TODO (Configurable lineWidth's)
+//	        lineWidth = 6f;
+            lineWidth = Configs.Visuals.VERIFIER_MISMATCH_HIGHLIGHT_OUTLINE_WIDTH.getFloatValue();
             buffer = ctx.start(() -> "litematica:schematic_mistaches/outlines", MaLiLibPipelines.FAKE_LINES_TRANSLUCENT_NO_DEPTH, 0);
 
 //            fi.dy.masa.malilib.render.RenderUtils.drawBlockBoundingBoxOutlinesBatchedLinesSimple(lookPos, lookedEntry.type().getColor(), 0.002, lineWidth, buffer);
