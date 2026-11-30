@@ -147,12 +147,15 @@ public abstract class TaskBase implements ITask, IInfoHudRenderer
             String title = StringUtils.translate("litematica.gui.label.task.title.remaining_chunks", this.getDisplayName(), pendingChunks.size());
             this.infoHudLines.add(String.format("%s%s%s", pre, title, GuiBase.TXT_RST));
 
-            int maxLines = Math.min(list.size(), Configs.InfoOverlays.INFO_HUD_MAX_LINES.getIntegerValue());
-
-            for (int i = 0; i < maxLines; ++i)
+            if (!Configs.Generic.OBFUSCATE_COORDINATES.getBooleanValue())
             {
-                ChunkPos pos = list.get(i);
-                this.infoHudLines.add(String.format("cx: %5d, cz: %5d (x: %d, z: %d)", pos.x(), pos.z(), pos.x() << 4, pos.z() << 4));
+                int maxLines = Math.min(list.size(), Configs.InfoOverlays.INFO_HUD_MAX_LINES.getIntegerValue());
+
+                for (int i = 0; i < maxLines; ++i)
+                {
+                    ChunkPos pos = list.get(i);
+                    this.infoHudLines.add(StringUtils.translate("litematica.gui.label.task.remaining_chunks_entry", pos.x(), pos.z(), (pos.x() << 4), (pos.z() << 4)));
+                }
             }
         }
     }

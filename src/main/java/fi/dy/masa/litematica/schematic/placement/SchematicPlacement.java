@@ -288,6 +288,7 @@ public class SchematicPlacement
         return this.schematicFile;
     }
 
+    // TODO mis-spelled
     @Nullable
     public Box getEclosingBox()
     {

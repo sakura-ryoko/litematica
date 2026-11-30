@@ -10,6 +10,7 @@ import fi.dy.masa.malilib.gui.widgets.WidgetFileBrowserBase.DirectoryEntry;
 import fi.dy.masa.malilib.render.GuiContext;
 import fi.dy.masa.malilib.render.RenderUtils;
 import fi.dy.masa.malilib.util.StringUtils;
+import fi.dy.masa.litematica.config.Configs;
 import fi.dy.masa.litematica.data.DataManager;
 import fi.dy.masa.litematica.gui.Icons;
 import fi.dy.masa.litematica.schematic.projects.SchematicProject;
@@ -107,7 +108,16 @@ public class WidgetSchematicProjectBrowser extends WidgetFileBrowserBase impleme
                 y += 12;
 
                 BlockPos o = project.getOrigin();
-                str = String.format("x: %s%d%s, y: %s%d%s, z: %s%d%s", w, o.getX(), r, w, o.getY(), r, w, o.getZ(), r);
+
+                if (Configs.Generic.OBFUSCATE_COORDINATES.getBooleanValue())
+                {
+                    str = String.format("x: %s???%s, y: %s???%s, z: %s???%s", w, r, w, r, w, r);
+                }
+                else
+                {
+                    str = String.format("x: %s%d%s, y: %s%d%s, z: %s%d%s", w, o.getX(), r, w, o.getY(), r, w, o.getZ(), r);
+                }
+
                 this.drawString(ctx, str, x + 8, y, color);
             }
         }

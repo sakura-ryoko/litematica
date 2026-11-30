@@ -53,19 +53,15 @@ public class SchematicaSchematic
     public static final String FILE_EXTENSION = ".schematic";
 
     private final SchematicMetadata metadata = new SchematicMetadata();
-    private final SchematicConverter converter;
     private final BlockState[] palette = new BlockState[65536];
     private LitematicaBlockStateContainer blocks;
     private final Map<BlockPos, CompoundData> tiles = new HashMap<>();
     private final List<CompoundData> entities = new ArrayList<>();
     private Vec3i size = Vec3i.ZERO;
     private String fileName;
-    private IdentityHashMap<BlockState, IStateFixer> postProcessingFilter;
-    private boolean needsConversionPostProcessing;
 
     protected SchematicaSchematic()
     {
-        this.converter = SchematicConverter.createForSchematica();
     }
 
     public SchematicMetadata getMetadata()
@@ -491,6 +487,10 @@ public class SchematicaSchematic
 
     public boolean readFromData(CompoundData nbt)
     {
+        int minecraftDataVersion = Configs.Generic.DATAFIXER_DEFAULT_SCHEMA.getIntegerValue();
+        this.metadata.setSchematicVersion(-1);
+        this.metadata.setMinecraftDataVersion(minecraftDataVersion);
+
         if (this.readBlocksFromData(nbt))
         {
             this.readEntitiesFromData(nbt);
@@ -545,7 +545,7 @@ public class SchematicaSchematic
                     return false;
                 }
 
-                if (this.converter.getConvertedStatesForBlock(id, key, this.palette) == false)
+                if (SchematicConverter.getConvertedStatesForBlock(id, key, this.palette) == false)
                 {
                     String str = String.format("SchematicaSchematic: Missing/non-existing block '%s' in SchematicaMapping", key);
                     InfoUtils.showGuiOrInGameMessage(MessageType.ERROR, str);
@@ -584,7 +584,7 @@ public class SchematicaSchematic
                     return false;
                 }
 
-                if (this.converter.getConvertedStatesForBlock(id, key, this.palette) == false)
+                if (SchematicConverter.getConvertedStatesForBlock(id, key, this.palette) == false)
                 {
                     String str = String.format("SchematicaSchematic: Missing/non-existing block '%s' in MCEdit2 palette", key);
                     InfoUtils.showGuiOrInGameMessage(MessageType.ERROR, str);
@@ -595,13 +595,7 @@ public class SchematicaSchematic
         // No palette, use old vanilla IDs
         else
         {
-            this.converter.getVanillaBlockPalette(this.palette);
-        }
-
-        if (this.converter.createPostProcessStateFilter(this.palette))
-        {
-            this.postProcessingFilter = this.converter.getPostProcessStateFilter();
-            this.needsConversionPostProcessing = true;
+            SchematicConverter.getVanillaBlockPalette(this.palette);
         }
 
         return true;
@@ -809,9 +803,11 @@ public class SchematicaSchematic
 
     private void postProcessBlocks()
     {
-        if (this.needsConversionPostProcessing)
+        SchematicConverter converter = SchematicConverter.createForSchematica();
+        Map<BlockState, IStateFixer> postProcessingFilter = converter.createPostProcessStateFilter(this.palette);
+        if (postProcessingFilter.isEmpty() == false)
         {
-            SchematicConverter.postProcessBlocks(this.blocks, this.tiles, this.postProcessingFilter);
+            SchematicConverter.postProcessBlocks(this.blocks, this.tiles, postProcessingFilter);
         }
     }
 
@@ -828,12 +824,9 @@ public class SchematicaSchematic
     {
         this.entities.clear();
         ListData tagList = nbt.getList("Entities");
-        int minecraftDataVersion = Configs.Generic.DATAFIXER_DEFAULT_SCHEMA.getIntegerValue();
-        Schema effective = DataFixerMode.getEffectiveSchema(minecraftDataVersion);
 
-        this.metadata.setSchematicVersion(-1);
-        this.metadata.setMinecraftDataVersion(minecraftDataVersion);
-        this.metadata.setSchema();
+        int minecraftDataVersion = this.metadata.minecraftDataVersion;
+        Schema effective = DataFixerMode.getEffectiveSchema(minecraftDataVersion);
 
         if (effective != null)
         {
@@ -870,7 +863,7 @@ public class SchematicaSchematic
     {
         this.tiles.clear();
         ListData tagList = nbt.getList("TileEntities");
-        int minecraftDataVersion = Configs.Generic.DATAFIXER_DEFAULT_SCHEMA.getIntegerValue();
+        int minecraftDataVersion = this.metadata.minecraftDataVersion;
         Schema effective = DataFixerMode.getEffectiveSchema(minecraftDataVersion);
 
         if (effective != null)
@@ -894,11 +887,16 @@ public class SchematicaSchematic
             {
                 if (effective != null)
                 {
-                    this.tiles.put(pos, SchematicConversionMaps.updateBlockEntity(SchematicConversionMaps.checkForIdTag(tag), minecraftDataVersion));
+                    CompoundData tags = SchematicConversionMaps.updateBlockEntity(SchematicConversionMaps.checkForIdTag(tag, minecraftDataVersion), minecraftDataVersion);
+
+                    if (!tags.isEmpty())
+                    {
+                        this.tiles.put(pos, tags);
+                    }
                 }
                 else
                 {
-                    this.tiles.put(pos, SchematicConversionMaps.checkForIdTag(tag));
+                    this.tiles.put(pos, SchematicConversionMaps.checkForIdTag(tag, minecraftDataVersion));
                 }
             }
         }

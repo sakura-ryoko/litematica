@@ -113,7 +113,7 @@ public class SchematicPlacementManager
         return (System.nanoTime() - DataManager.getClientTickStartTime()) <= 35000000L;
     }
 
-    protected boolean canHandleChunk(ClientLevel clientWorld, int chunkX, int chunkZ)
+    public boolean canHandleChunk(ClientLevel clientWorld, int chunkX, int chunkZ)
     {
         return Configs.Generic.LOAD_ENTIRE_SCHEMATICS.getBooleanValue() ||
                WorldUtils.isClientChunkLoaded(clientWorld, chunkX, chunkZ);
@@ -943,7 +943,17 @@ public class SchematicPlacementManager
             {
                 schematicPlacement.moveSubRegionTo(schematicPlacement.getSelectedSubRegionName(), pos, InfoUtils.INFO_MESSAGE_CONSUMER);
 
-                String posStr = String.format("x: %d, y: %d, z: %d", pos.getX(), pos.getY(), pos.getZ());
+                String posStr;
+
+                if (Configs.Generic.OBFUSCATE_COORDINATES.getBooleanValue())
+                {
+                    posStr = "x: ???, y: ???, z: ???";
+                }
+                else
+                {
+                    posStr = String.format("x: %d, y: %d, z: %d", pos.getX(), pos.getY(), pos.getZ());
+                }
+
                 InfoUtils.showGuiOrActionBarMessage(MessageType.SUCCESS, "litematica.message.placement.moved_subregion_to", posStr);
             }
             // Moving the origin point
@@ -956,6 +966,18 @@ public class SchematicPlacementManager
                 {
                     String posStrOld = String.format("x: %d, y: %d, z: %d", old.getX(), old.getY(), old.getZ());
                     String posStrNew = String.format("x: %d, y: %d, z: %d", pos.getX(), pos.getY(), pos.getZ());
+
+                    if (Configs.Generic.OBFUSCATE_COORDINATES.getBooleanValue())
+                    {
+                        posStrOld = "x: ???, y: ???, z: ???";
+                        posStrNew = "x: ???, y: ???, z: ???";
+                    }
+                    else
+                    {
+                        posStrOld = String.format("x: %d, y: %d, z: %d", old.getX(), old.getY(), old.getZ());
+                        posStrNew = String.format("x: %d, y: %d, z: %d", pos.getX(), pos.getY(), pos.getZ());
+                    }
+
                     InfoUtils.showGuiOrActionBarMessage(MessageType.SUCCESS, "litematica.message.placement.moved_placement_origin", posStrOld, posStrNew);
                 }
             }
@@ -1027,9 +1049,18 @@ public class SchematicPlacementManager
                 final int partsCount = this.getPlacementPartsInChunkCount(cx, cz);
                 final boolean tasks = PlacementManagerDaemonHandler.INSTANCE.hasAnyTasksFor(cx, cz);
 
-                chat.addClientSystemMessage(
-                        StringUtils.translateAsText(PmCommand.PREFIX+".display_chunk_debug.base", cx, cz, chunk.getState(), timeCreated)
-                );
+                if (Configs.Generic.OBFUSCATE_COORDINATES.getBooleanValue())
+                {
+                    chat.addClientSystemMessage(
+                            StringUtils.translateAsText(PmCommand.PREFIX+".display_chunk_debug.base", 0, 0, chunk.getState(), timeCreated)
+                    );
+                }
+                else
+                {
+                    chat.addClientSystemMessage(
+                            StringUtils.translateAsText(PmCommand.PREFIX+".display_chunk_debug.base", cx, cz, chunk.getState(), timeCreated)
+                    );
+                }
                 chat.addClientSystemMessage(
                         StringUtils.translateAsText(PmCommand.PREFIX+".display_chunk_debug.entities", entCount, teCount)
                 );
@@ -1042,9 +1073,18 @@ public class SchematicPlacementManager
             }
             else
             {
-                chat.addClientSystemMessage(
-                        StringUtils.translateAsText(PmCommand.PREFIX+".display_chunk_debug.not_loaded", cx, cz)
-                );
+                if (Configs.Generic.OBFUSCATE_COORDINATES.getBooleanValue())
+                {
+                    chat.addClientSystemMessage(
+                            StringUtils.translateAsText(PmCommand.PREFIX + ".display_chunk_debug.not_loaded", 0, 0)
+                    );
+                }
+                else
+                {
+                    chat.addClientSystemMessage(
+                            StringUtils.translateAsText(PmCommand.PREFIX + ".display_chunk_debug.not_loaded", cx, cz)
+                    );
+                }
             }
         }
     }
@@ -1053,9 +1093,18 @@ public class SchematicPlacementManager
     {
         if (this.worldSupplier.get() != null)
         {
-            chat.addClientSystemMessage(
-                    StringUtils.translateAsText(PmCommand.PREFIX+".mark_chunk_for_rebuild", cx, cz)
-            );
+            if (Configs.Generic.OBFUSCATE_COORDINATES.getBooleanValue())
+            {
+                chat.addClientSystemMessage(
+                        StringUtils.translateAsText(PmCommand.PREFIX + ".mark_chunk_for_rebuild", 0, 0)
+                );
+            }
+            else
+            {
+                chat.addClientSystemMessage(
+                        StringUtils.translateAsText(PmCommand.PREFIX + ".mark_chunk_for_rebuild", cx, cz)
+                );
+            }
 
             this.markChunkForRebuild(cx, cz);
         }

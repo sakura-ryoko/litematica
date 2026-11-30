@@ -80,13 +80,16 @@ public class InfoHudSyncChunks extends AbstractInfoHudSync<InfoHudSyncChunks.Ent
 			final int maxLines =  Math.min(Configs.InfoOverlays.INFO_HUD_MAX_LINES.getIntegerValue(), this.infoHudFeedback.size());
 			builder.add(String.format("%s%s%s", pre, title, GuiBase.TXT_RST));
 
-			for (int i = 0; i < maxLines; i++)
+			if (!Configs.Generic.OBFUSCATE_COORDINATES.getBooleanValue())
 			{
-				info = this.infoHudFeedback.get(i);
-
-				if (info != null && info.rc() > 0 && info.cx() != -1 && info.cz() != -1)
+				for (int i = 0; i < maxLines; i++)
 				{
-					builder.add(String.format("cx: %5d, cz: %5d (x: %d, z: %d)", info.cx(), info.cz(), info.cx() << 4, info.cz() << 4));
+					info = this.infoHudFeedback.get(i);
+
+					if (info != null && info.rc() > 0 && info.cx() != -1 && info.cz() != -1)
+					{
+						builder.add(StringUtils.translate("litematica.gui.label.task.remaining_chunks_entry", info.cx(), info.cz(), (info.cx() << 4), (info.cz() << 4)));
+					}
 				}
 			}
 

@@ -17,6 +17,7 @@ import fi.dy.masa.malilib.gui.button.IButtonActionListener;
 import fi.dy.masa.malilib.gui.widgets.WidgetListEntryBase;
 import fi.dy.masa.malilib.render.RenderUtils;
 import fi.dy.masa.malilib.util.StringUtils;
+import fi.dy.masa.litematica.config.Configs;
 import fi.dy.masa.litematica.data.DataManager;
 import fi.dy.masa.litematica.gui.GuiPlacementConfiguration;
 import fi.dy.masa.litematica.gui.Icons;
@@ -150,7 +151,17 @@ public class WidgetSchematicPlacement extends WidgetListEntryBase<SchematicPlace
             text.add(StringUtils.translate("litematica.gui.label.schematic_placement.schematic_name", this.placement.getSchematic().getMetadata().getName()));
             text.add(StringUtils.translate("litematica.gui.label.schematic_placement.schematic_file", fileName));
             BlockPos o = this.placement.getOrigin();
-            String strOrigin = String.format("x: %d, y: %d, z: %d", o.getX(), o.getY(), o.getZ());
+            String strOrigin;
+
+			if (Configs.Generic.OBFUSCATE_COORDINATES.getBooleanValue())
+			{
+				strOrigin = "x: ???, y: ???, z: ???";
+			}
+			else
+			{
+				strOrigin = String.format("x: %d, y: %d, z: %d", o.getX(), o.getY(), o.getZ());
+			}
+
             text.add(StringUtils.translate("litematica.gui.label.schematic_placement.origin", strOrigin));
             text.add(StringUtils.translate("litematica.gui.label.schematic_placement.sub_region_count", String.valueOf(this.placement.getSubRegionCount())));
 

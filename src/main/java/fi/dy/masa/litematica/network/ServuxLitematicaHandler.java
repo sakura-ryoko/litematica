@@ -20,6 +20,8 @@ import fi.dy.masa.malilib.gui.Message;
 import fi.dy.masa.malilib.network.IClientPayloadData;
 import fi.dy.masa.malilib.network.IPluginClientPlayHandler;
 import fi.dy.masa.malilib.network.PacketSplitter;
+import fi.dy.masa.malilib.network.status.NetworkState;
+import fi.dy.masa.malilib.network.status.NetworkStateTracker;
 import fi.dy.masa.malilib.util.InfoUtils;
 import fi.dy.masa.malilib.util.data.tag.BaseData;
 import fi.dy.masa.malilib.util.data.tag.CompoundData;
@@ -41,10 +43,10 @@ public abstract class ServuxLitematicaHandler<T extends CustomPacketPayload> imp
     public static ServuxLitematicaHandler<ServuxLitematicaPacket.Payload> getInstance() { return INSTANCE; }
 
     public static final Identifier CHANNEL_ID = Identifier.fromNamespaceAndPath("servux", "litematics");
+    private final NetworkStateTracker tracker = new NetworkStateTracker("litematic_data");
 
     private boolean servuxRegistered;
     private boolean payloadRegistered = false;
-    private int failures = 0;
     private long readingSessionKey = -1;
 
     @Override
@@ -200,16 +202,8 @@ public abstract class ServuxLitematicaHandler<T extends CustomPacketPayload> imp
         if (channel.equals(CHANNEL_ID) && this.servuxRegistered)
         {
             this.servuxRegistered = false;
-            this.failures = 0;
+            this.tracker().reset();
             this.readingSessionKey = -1;
-        }
-    }
-
-    public void resetFailures(Identifier channel)
-    {
-        if (channel.equals(CHANNEL_ID) && this.failures > 0)
-        {
-            this.failures = 0;
         }
     }
 
@@ -276,22 +270,31 @@ public abstract class ServuxLitematicaHandler<T extends CustomPacketPayload> imp
     @Override
     public boolean checkFailures()
     {
-        return !(this.failures > this.maxFailures());
+        return !(this.tracker().failureCount() > this.maxFailures());
+    }
+
+    @Override
+    public NetworkStateTracker tracker()
+    {
+        return this.tracker;
     }
 
     @Override
     public void tickFailures()
     {
-        if (this.failures > this.maxFailures())
+        int count = this.tracker().failureCount();
+
+        if (count > this.maxFailures())
         {
             Litematica.LOGGER.warn("ServuxLitematicaHandler$tickFailures(): encountered [{}] sendPayload failures, cancelling any Servux join attempt(s)", this.maxFailures());
             this.servuxRegistered = false;
+            this.tracker().lock();
             ServuxLitematicaHandler.INSTANCE.unregisterPlayReceiver();
             EntityDataManager.getInstance().onPacketFailure();
         }
         else
         {
-            this.failures++;
+            this.tracker().tickState(NetworkState.GENERAL_ERROR);
         }
     }
 }
