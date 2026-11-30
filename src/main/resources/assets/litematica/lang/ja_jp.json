@@ -981,6 +981,7 @@
     "litematica.gui.label.schematic_verifier_display_type.missing": "不足しているブロック",
     "litematica.gui.label.schematic_verifier_display_type.wrong_blocks": "間違ったブロック",
     "litematica.gui.label.schematic_verifier_display_type.wrong_state": "間違った状態",
+    "litematica.gui.label.task.remaining_chunks_entry": "cx: %5d, cz: %5d (x: %d, z: %d)",
     "litematica.gui.label.task.title.remaining_chunks": "%s，残りチャンク (%s)",
     "litematica.gui.label.task_name.area_analyzer": "領域解析",
     "litematica.gui.label.task_name.delete": "削除",
