@@ -221,7 +221,7 @@ public class EntityUtils
             {
                 return entityDebugRandom2 ? Pair.of("Xisumatica", "Chief architect & humble leader.") : Pair.of("Xisumatica", "Check out Soulside Eclipse on Spotify.");
             }
-            case "renthedog", "rendog" ->
+            case "renthedog", "rentheking", "rendog" ->
             {
                 return entityDebugRandom2 ? Pair.of("Dogmatica", "Gigacorps' most famous employee.") : Pair.of("Renmatica", "Docm77's single ladies' favorite.");
             }
@@ -261,14 +261,34 @@ public class EntityUtils
 	        {
 		        return entityDebugRandom2 ? Pair.of("Starmatica", "Red Mushroom blocks are soo underrated.") : Pair.of("", "");
 	        }
-	        case "goodtimewithscar" ->
+            case "goodtimewithscar" ->
+            {
+                return Pair.of("Scarmatica", "Architect of the whimsy.");
+            }
+            case "joehillssays", "joehillstsd" ->
+            {
+                return entityDebugRandom2 ? Pair.of("Joematica", "One of the True Hermits.") : Pair.of("Hillsmatica", "Howdy y'all from Nashville, TN!");
+            }
+            case "impulsesv" ->
+            {
+                return entityDebugRandom2 ? Pair.of("iMatica", "Underestimated, never duplicated.") : Pair.of("iMatica", "One of the HermitCraft dads.");
+            }
+            case "skizzleman" ->
+            {
+                return entityDebugRandom2 ? Pair.of("Skizzmatica", "Always gives the best bear hugs.") : Pair.of("Skizzmatica", "One of the HermitCraft dads.");
+            }
+	        case "jojosolos" ->
 	        {
-		        return entityDebugRandom2 ? Pair.of("Scarmatica", "The Ore Snatcher.") : Pair.of("Scarmatica", "Architect of the whimsy.");
+		        return Pair.of("Jojomatica", "The humble MCC champion.");
 	        }
-	        case "joehillssays", "joehillstsd" ->
-	        {
-		        return entityDebugRandom2 ? Pair.of("Joematica", "One of the True Hermits.") : Pair.of("Hillsmatica", "Howdy y'all from Nashville, TN!");
-	        }
+            case "ldshadowlady" ->
+            {
+                return Pair.of("Lizziematica", "Never underestimate.");
+            }
+            case "orionsound" ->
+            {
+                return Pair.of("Olimatica", "A man of many talents.");
+            }
             default ->
             {
                 return Pair.of("", "");
@@ -447,8 +467,10 @@ public class EntityUtils
                     entity.setId(RAND.nextInt(entity.getId() * 4, Integer.MAX_VALUE));
                 }
 
+                entity.setUUID(UUID.randomUUID());
                 other = world.getEntity(entity.getUUID());
 
+                // Only re-roll if it somehow matches when deDuplicate is false
                 if (other != null)
                 {
                     entity.setUUID(UUID.randomUUID());
