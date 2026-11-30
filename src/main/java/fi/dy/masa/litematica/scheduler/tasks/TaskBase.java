@@ -154,7 +154,7 @@ public abstract class TaskBase implements ITask, IInfoHudRenderer
                 for (int i = 0; i < maxLines; ++i)
                 {
                     ChunkPos pos = list.get(i);
-                    this.infoHudLines.add(String.format("cx: %5d, cz: %5d (x: %d, z: %d)", pos.x(), pos.z(), pos.x() << 4, pos.z() << 4));
+                    this.infoHudLines.add(StringUtils.translate("litematica.gui.label.task.remaining_chunks_entry", pos.x(), pos.z(), (pos.x() << 4), (pos.z() << 4)));
                 }
             }
         }

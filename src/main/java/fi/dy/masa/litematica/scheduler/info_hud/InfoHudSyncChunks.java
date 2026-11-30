@@ -88,7 +88,7 @@ public class InfoHudSyncChunks extends AbstractInfoHudSync<InfoHudSyncChunks.Ent
 
 					if (info != null && info.rc() > 0 && info.cx() != -1 && info.cz() != -1)
 					{
-						builder.add(String.format("cx: %5d, cz: %5d (x: %d, z: %d)", info.cx(), info.cz(), info.cx() << 4, info.cz() << 4));
+						builder.add(StringUtils.translate("litematica.gui.label.task.remaining_chunks_entry", info.cx(), info.cz(), (info.cx() << 4), (info.cz() << 4)));
 					}
 				}
 			}

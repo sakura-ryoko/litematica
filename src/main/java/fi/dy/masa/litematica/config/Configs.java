@@ -267,7 +267,7 @@ public class Configs implements IConfigHandler
         public static final ConfigBooleanHotkeyed OVERLAY_REDUCED_INNER_SIDES           = new ConfigBooleanHotkeyed("overlayReducedInnerSides", false, "").apply(VISUALS_KEY);
         public static final ConfigFloat           PLACEMENT_BOX_AREA_LINE_WIDTH           = new ConfigFloat("placementBoxAreaLineWidth", 1.0f, 0.5f, 10.0f).apply(VISUALS_KEY);
         public static final ConfigFloat           PLACEMENT_BOX_BLOCK_LINE_WIDTH          = new ConfigFloat("placementBoxBlockLineWidth", 1.0f, 0.5f, 10.0f).apply(VISUALS_KEY);
-        public static final ConfigFloat           PLACEMENT_BOX_OUTLINE_WIDTH             = new ConfigFloat("placementBoxOutlineWidth", 4.0f, 0.5f, 10.0f).apply(VISUALS_KEY);
+        public static final ConfigFloat           PLACEMENT_BOX_OUTLINE_WIDTH             = new ConfigFloat("placementBoxOutlineWidth", 1.0f, 0.5f, 10.0f).apply(VISUALS_KEY);
         public static final ConfigDouble          PLACEMENT_BOX_SIDE_ALPHA                = new ConfigDouble( "placementBoxSideAlpha", 0.2, 0, 1).apply(VISUALS_KEY);
         public static final ConfigBooleanHotkeyed RENDER_AO_MODERN_ENABLE               = new ConfigBooleanHotkeyed("renderAOModernEnable", false, "").apply(VISUALS_KEY);
         public static final ConfigBoolean         RENDER_AREA_SELECTION_BOX_SIDES         = new ConfigBoolean("renderAreaSelectionBoxSides", true).apply(VISUALS_KEY);
@@ -300,7 +300,7 @@ public class Configs implements IConfigHandler
         public static final ConfigFloat           SELECTION_BOX_BLOCK_LINE_WIDTH        = new ConfigFloat("selectionBoxBlockLineWidth", 2.0f, 0.5f, 10.0f).apply(VISUALS_KEY);
         public static final ConfigFloat           SELECTION_BOX_AREA_LINE_WIDTH         = new ConfigFloat("selectionBoxAreaLineWidth", 1.5f, 0.5f, 10.0f).apply(VISUALS_KEY);
         public static final ConfigFloat           SELECTION_BOX_PROJECT_AREA_LINE_WIDTH = new ConfigFloat("selectionBoxProjectAreaLineWidth", 3.0f, 0.5f, 10.0f).apply(VISUALS_KEY);
-        public static final ConfigFloat           SELECTION_BOX_PROJECT_OUTLINE_WIDTH   = new ConfigFloat("selectionBoxProjectOutlineWidth", 3.0f, 0.5f, 10.0f).apply(VISUALS_KEY);
+        public static final ConfigFloat           SELECTION_BOX_PROJECT_OUTLINE_WIDTH   = new ConfigFloat("selectionBoxProjectOutlineWidth", 4.0f, 0.5f, 10.0f).apply(VISUALS_KEY);
         public static final ConfigFloat           VERIFIER_MISMATCH_HIGHLIGHT_OUTLINE_WIDTH = new ConfigFloat("verifierMismatchHighlightOutLineWidth", 6.0f, 0.5f, 10.0f).apply(VISUALS_KEY);
         public static final ConfigFloat           VERIFIER_MISMATCH_LINE_WIDTH          = new ConfigFloat("verifierMismatchLineWidth", 2.0f, 0.5f, 10.0f).apply(VISUALS_KEY);
 

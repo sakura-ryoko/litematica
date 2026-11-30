@@ -563,7 +563,7 @@ public class OverlayRenderer
         long currentTime = System.currentTimeMillis();
 
         // Only update the text once per game tick
-        if (currentTime - this.infoUpdateTime >= 50)
+        if ((currentTime - this.infoUpdateTime) >= 50L)
         {
             this.updateBlockInfoLines(traceWrapper);
             this.infoUpdateTime = currentTime;
