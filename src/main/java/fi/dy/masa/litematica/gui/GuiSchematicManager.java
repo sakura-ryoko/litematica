@@ -62,7 +62,7 @@ public class GuiSchematicManager extends GuiSchematicBrowserBase implements ISel
     @Override
     public Path getDefaultDirectory()
     {
-        return DataManager.getInstance().getSchematicsBaseDirectory();
+        return DataManager.getSchematicsBaseDirectory();
     }
 
     @Override
@@ -463,7 +463,7 @@ public class GuiSchematicManager extends GuiSchematicBrowserBase implements ISel
 
 				if (customList != null)
 				{
-					DataManager.getInstance().setMaterialList(customList);
+					DataManager.setMaterialList(customList);
 					GuiBase.openGui(new GuiMaterialList(customList));
 					this.gui.addMessage(MessageType.SUCCESS, "litematica.info.material_list.custom_loaded", file.getFileName());
 				}

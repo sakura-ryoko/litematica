@@ -599,8 +599,8 @@ public class EntityDataManager implements IClientTickHandler, IDataSyncer
     private void reRegisterServux()
     {
         if (Configs.Generic.ENTITY_DATA_SYNC.getBooleanValue() &&
-                !DataManager.getInstance().hasIntegratedServer() &&
-                this.hasServuxServer())
+            !DataManager.getInstance().hasIntegratedServer() &&
+            this.hasServuxServer())
         {
             HANDLER.encodeClientData(ServuxLitematicaPacket.UnregisterReply(new CompoundData()));
             HANDLER.tracker().displayGenericDisconnectedMessage();

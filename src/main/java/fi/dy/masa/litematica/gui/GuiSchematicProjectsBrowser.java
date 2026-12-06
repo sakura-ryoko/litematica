@@ -64,7 +64,7 @@ public class GuiSchematicProjectsBrowser extends GuiListBase<DirectoryEntry, Wid
         int x = 10;
         int y = this.getScreenHeight() - 24;
 
-        SchematicProject project = DataManager.getInstance().getSchematicProjectsManager().getCurrentProject();
+        SchematicProject project = DataManager.getSchematicProjectsManager().getCurrentProject();
 
         if (project != null)
         {
@@ -147,9 +147,9 @@ public class GuiSchematicProjectsBrowser extends GuiListBase<DirectoryEntry, Wid
 
                 if (entry != null && entry.type() == DirectoryEntryType.FILE)
                 {
-                    if (DataManager.getInstance().getSchematicProjectsManager().openProject(entry.getFullPath()))
+                    if (DataManager.getSchematicProjectsManager().openProject(entry.getFullPath()))
                     {
-                        SchematicProject project = DataManager.getInstance().getSchematicProjectsManager().getCurrentProject();
+                        SchematicProject project = DataManager.getSchematicProjectsManager().getCurrentProject();
 
                         if (project != null)
                         {
@@ -187,13 +187,13 @@ public class GuiSchematicProjectsBrowser extends GuiListBase<DirectoryEntry, Wid
             }
             else if (this.type == Type.CLOSE_PROJECT)
             {
-                DataManager.getInstance().getSchematicProjectsManager().closeCurrentProject();
+                DataManager.getSchematicProjectsManager().closeCurrentProject();
                 this.gui.reCreateGuiElements();
                 return true;
             }
             else if (this.type == Type.OPEN_MANAGER_GUI)
             {
-                SchematicProject project = DataManager.getInstance().getSchematicProjectsManager().getCurrentProject();
+                SchematicProject project = DataManager.getSchematicProjectsManager().getCurrentProject();
 
                 if (project != null)
                 {
@@ -259,7 +259,7 @@ public class GuiSchematicProjectsBrowser extends GuiListBase<DirectoryEntry, Wid
 
 			if (Files.exists(file) == false)
 			{
-				DataManager.getInstance().getSchematicProjectsManager().createNewProject(this.dir, projectName);
+				DataManager.getSchematicProjectsManager().createNewProject(this.dir, projectName);
 				// In here we need to add the message to the manager GUI, because InfoUtils.showGuiOrInGameMessage()
 				// would add it to the current GUI, which here is the text input GUI, which will close immediately
 				// after this method returns true.

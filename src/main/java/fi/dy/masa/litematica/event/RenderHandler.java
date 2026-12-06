@@ -49,7 +49,7 @@ public class RenderHandler implements IRenderer
                 OverlayRenderer.getInstance().renderSchematicVerifierMismatches(profiler);
             }
 
-            if (DataManager.getInstance().getToolMode() == ToolMode.REBUILD)
+            if (DataManager.getToolMode() == ToolMode.REBUILD)
             {
                 profiler.popPush("overlay_targeting");
                 OverlayRenderer.getInstance().renderSchematicRebuildTargetingOverlay(profiler);

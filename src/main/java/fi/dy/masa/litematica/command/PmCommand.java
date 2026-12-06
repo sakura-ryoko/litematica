@@ -93,7 +93,7 @@ public class PmCommand implements IClientCommandListener
 				final int cx = Integer.parseInt(x);
 				final int cz = Integer.parseInt(z);
 
-				DataManager.getInstance().getSchematicPlacementManager().displayChunkDebugCmd(cx, cz, chat);
+				DataManager.getSchematicPlacementManager().displayChunkDebugCmd(cx, cz, chat);
 			}
 			catch (NumberFormatException e)
 			{
@@ -102,7 +102,7 @@ public class PmCommand implements IClientCommandListener
 		}
 		else
 		{
-			DataManager.getInstance().getSchematicPlacementManager().displayChunkDebugCmd(camPos.x(), camPos.z(), chat);
+			DataManager.getSchematicPlacementManager().displayChunkDebugCmd(camPos.x(), camPos.z(), chat);
 		}
 
 		return true;
@@ -120,7 +120,7 @@ public class PmCommand implements IClientCommandListener
 				final int cx = Integer.parseInt(x);
 				final int cz = Integer.parseInt(z);
 
-				DataManager.getInstance().getSchematicPlacementManager().markChunkForRebuildCmd(cx, cz, chat);
+				DataManager.getSchematicPlacementManager().markChunkForRebuildCmd(cx, cz, chat);
 			}
 			catch (NumberFormatException e)
 			{
@@ -129,7 +129,7 @@ public class PmCommand implements IClientCommandListener
 		}
 		else
 		{
-			DataManager.getInstance().getSchematicPlacementManager().markChunkForRebuildCmd(camPos.x(), camPos.z(), chat);
+			DataManager.getSchematicPlacementManager().markChunkForRebuildCmd(camPos.x(), camPos.z(), chat);
 		}
 
 		return true;

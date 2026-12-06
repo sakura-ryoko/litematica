@@ -32,7 +32,7 @@ public abstract class MixinClientPacketListener
             SchematicWorldRefresher.INSTANCE.markSchematicChunksForRenderUpdate(chunkX, chunkZ);
         }
 
-        DataManager.getInstance().getSchematicPlacementManager().onClientChunkLoad(chunkX, chunkZ);
+        DataManager.getSchematicPlacementManager().onClientChunkLoad(chunkX, chunkZ);
         // TODO verifier updates?
     }
 
@@ -42,7 +42,7 @@ public abstract class MixinClientPacketListener
         if (Configs.Generic.LOAD_ENTIRE_SCHEMATICS.getBooleanValue() == false)
         {
             //Litematica.debugLog("MixinClientPlayNetworkHandler#litematica_onChunkUnload({}, {})", packet.pos().x, packet.pos().z);
-            DataManager.getInstance().getSchematicPlacementManager().onClientChunkUnload(packet.pos().x(), packet.pos().z());
+            DataManager.getSchematicPlacementManager().onClientChunkUnload(packet.pos().x(), packet.pos().z());
         }
     }
 
@@ -50,7 +50,7 @@ public abstract class MixinClientPacketListener
             target = "Lnet/minecraft/client/multiplayer/chat/ChatListener;handleSystemMessage(Lnet/minecraft/network/chat/Component;Z)V"))
     private void litematica_onGameMessage(ClientboundSystemChatPacket packet, CallbackInfo ci)
     {
-        if (DataManager.getInstance().onChatMessage(packet.content()))
+        if (DataManager.onChatMessage(packet.content()))
         {
             ci.cancel();
         }

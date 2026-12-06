@@ -145,7 +145,7 @@ public class GuiSchematicProjectManager extends GuiListBase<SchematicVersion, Wi
             }
             else if (this.type == Type.OPEN_AREA_EDITOR)
             {
-                SelectionManager manager = DataManager.getInstance().getSelectionManager();
+                SelectionManager manager = DataManager.getSelectionManager();
 
                 if (manager.getCurrentSelection() != null)
                 {
@@ -174,7 +174,7 @@ public class GuiSchematicProjectManager extends GuiListBase<SchematicVersion, Wi
             }
             else if (this.type == Type.MOVE_ORIGIN)
             {
-                SchematicProject project = DataManager.getInstance().getSchematicProjectsManager().getCurrentProject();
+                SchematicProject project = DataManager.getSchematicProjectsManager().getCurrentProject();
 
                 if (project != null)
                 {
@@ -185,7 +185,7 @@ public class GuiSchematicProjectManager extends GuiListBase<SchematicVersion, Wi
             }
             else if (this.type == Type.CLOSE_PROJECT)
             {
-                DataManager.getInstance().getSchematicProjectsManager().closeCurrentProject();
+                DataManager.getSchematicProjectsManager().closeCurrentProject();
                 GuiSchematicProjectsBrowser gui = new GuiSchematicProjectsBrowser();
                 GuiBase.openGui(gui);
                 return true;
@@ -237,7 +237,7 @@ public class GuiSchematicProjectManager extends GuiListBase<SchematicVersion, Wi
         @Override
         public boolean onActionConfirmed()
         {
-            DataManager.getInstance().getSchematicProjectsManager().pasteCurrentVersionToWorld();
+            DataManager.getSchematicProjectsManager().pasteCurrentVersionToWorld();
             return true;
         }
 
@@ -253,7 +253,7 @@ public class GuiSchematicProjectManager extends GuiListBase<SchematicVersion, Wi
         @Override
         public boolean onActionConfirmed()
         {
-            DataManager.getInstance().getSchematicProjectsManager().deleteLastSeenArea(Minecraft.getInstance());
+            DataManager.getSchematicProjectsManager().deleteLastSeenArea(Minecraft.getInstance());
             return true;
         }
 

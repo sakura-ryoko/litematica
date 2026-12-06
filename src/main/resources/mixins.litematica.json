@@ -49,6 +49,7 @@
         "network.MixinClientCommonPacketListenerImpl",
         "network.MixinClientPacketListener",
         "render.IMixinGameRenderer",
+        "render.IMixinSectionBufferBuilder",
         "render.MixinBindGroupLayouts",
         "render.MixinEntityHitboxDebugRenderer",
         "render.MixinEntityRenderDispatcher",

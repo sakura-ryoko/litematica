@@ -371,7 +371,7 @@ public class SchematicPlacementManager
         {
             this.visibleChunks.clear();
             WorldSchematic worldSchematic = this.worldSupplier.get();
-            LayerRange range = DataManager.getInstance().getRenderLayerRange();
+            LayerRange range = DataManager.getRenderLayerRange();
 
             if (worldSchematic != null)
             {
@@ -477,7 +477,7 @@ public class SchematicPlacementManager
 
                 if (Configs.InfoOverlays.WARN_DISABLED_RENDERING.getBooleanValue())
                 {
-                    LayerMode mode = DataManager.getInstance().getRenderLayerRange().getLayerMode();
+                    LayerMode mode = DataManager.getRenderLayerRange().getLayerMode();
 
                     if (mode != LayerMode.ALL)
                     {
@@ -619,7 +619,7 @@ public class SchematicPlacementManager
             this.selectedPlacement = placement;
             OverlayRenderer.getInstance().updatePlacementCache();
             // Forget the last viewed material list when changing the placement selection
-            DataManager.getInstance().setMaterialList(null);
+            DataManager.setMaterialList(null);
         }
     }
 
@@ -1129,7 +1129,7 @@ public class SchematicPlacementManager
         @Override
         public boolean onActionConfirmed()
         {
-            LayerRange range = DataManager.getInstance().getRenderLayerRange();
+            LayerRange range = DataManager.getRenderLayerRange();
             TaskPasteSchematicSetblockToMcfunction task = new TaskPasteSchematicSetblockToMcfunction(Collections.singletonList(this.schematicPlacement), range, this.changedBlocksOnly);
             TaskScheduler.getInstanceClient().scheduleTask(task, 1);
             return true;
@@ -1160,7 +1160,7 @@ public class SchematicPlacementManager
                     return;
                 }
                 */
-                LayerRange range = DataManager.getInstance().getRenderLayerRange();
+                LayerRange range = DataManager.getRenderLayerRange();
 
                 if (Configs.Generic.PASTE_TO_MCFUNCTION.getBooleanValue())
                 {

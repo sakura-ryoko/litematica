@@ -19,6 +19,7 @@ import net.minecraft.world.phys.Vec3;
 
 import fi.dy.masa.malilib.util.position.PositionUtils;
 import fi.dy.masa.malilib.util.position.Vec3f;
+import fi.dy.masa.litematica.Litematica;
 import fi.dy.masa.litematica.config.Configs;
 import fi.dy.masa.litematica.data.DataManager;
 import fi.dy.masa.litematica.render.schematic.ao.AOLightmap;
@@ -52,7 +53,7 @@ public class BlockModelRendererSchematic
 		if (!this.useCulling) { return true; }
 		BlockState neighborState = worldIn.getBlockState(neighbor);
 
-		return (DataManager.getInstance().getRenderLayerRange().isPositionAtRenderEdgeOnSide(posIn, face) ||
+		return (DataManager.getRenderLayerRange().isPositionAtRenderEdgeOnSide(posIn, face) ||
 				Configs.Visuals.RENDER_BLOCKS_AS_TRANSLUCENT.getBooleanValue() &&
 				(Configs.Visuals.RENDER_TRANSLUCENT_INNER_SIDES.getBooleanValue())) ||
 				Block.shouldRenderFace(stateIn, neighborState, face);
@@ -123,11 +124,9 @@ public class BlockModelRendererSchematic
 			}
 			catch (Throwable throwable)
 			{
-				CrashReport crashreport = CrashReport.forThrowable(throwable, "Tesselating block model");
-				CrashReportCategory crashreportcategory = crashreport.addCategory("Block model being tesselated");
-				CrashReportCategory.populateBlockDetails(crashreportcategory, worldIn, posIn, stateIn);
-				crashreportcategory.setDetail("Using AO", ao);
-				throw new ReportedException(crashreport);
+				Litematica.LOGGER.error("Exception tessellating block at [{}, {}, {}] -> State: [{}], AO: {}; {}",
+				                        posIn.getX(), posIn.getY(), posIn.getZ(), ao,
+				                        stateIn.toString(), throwable.getLocalizedMessage());
 			}
 			finally
 			{
@@ -294,7 +293,7 @@ public class BlockModelRendererSchematic
 
 			if (tintColor != -1)
 			{
-				this.quadInst.multiplyColor(tintColor);
+				this.quadInst.setColor(tintColor);
 			}
 	    }
 

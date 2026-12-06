@@ -8,6 +8,7 @@ import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 
 import fi.dy.masa.malilib.mixin.render.IMixinBufferBuilder;
+import fi.dy.masa.litematica.mixin.render.IMixinSectionBufferBuilder;
 
 public class SectionBufferBuilderCache implements AutoCloseable
 {
@@ -32,7 +33,7 @@ public class SectionBufferBuilderCache implements AutoCloseable
     {
         for (SectionBufferBuilder buffer : this.blockBufferBuilders.values())
         {
-            if (((IMixinBufferBuilder) buffer).malilib_isBuilding())
+            if (((IMixinSectionBufferBuilder) buffer).litematica_isBuilding())
             {
                 MeshData built = buffer.build();
                 if (built != null) { built.close(); }

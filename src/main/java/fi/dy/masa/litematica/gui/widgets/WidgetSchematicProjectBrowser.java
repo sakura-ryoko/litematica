@@ -26,7 +26,7 @@ public class WidgetSchematicProjectBrowser extends WidgetFileBrowserBase impleme
     public WidgetSchematicProjectBrowser(int x, int y, int width, int height, ISelectionListener<DirectoryEntry> selectionListener)
     {
         super(x, y, width, height, DataManager.getDirectoryCache(), "version_control",
-                DataManager.getInstance().getSchematicsBaseDirectory(), null, Icons.DUMMY);
+                DataManager.getSchematicsBaseDirectory(), null, Icons.DUMMY);
 
         this.selectionListener = selectionListener;
         this.browserEntryHeight = 14;
@@ -37,7 +37,7 @@ public class WidgetSchematicProjectBrowser extends WidgetFileBrowserBase impleme
     @Override
     protected Path getRootDirectory()
     {
-        return DataManager.getInstance().getSchematicsBaseDirectory();
+        return DataManager.getSchematicsBaseDirectory();
     }
 
     @Override
@@ -59,7 +59,7 @@ public class WidgetSchematicProjectBrowser extends WidgetFileBrowserBase impleme
         {
             if (entry.type() == DirectoryEntryType.FILE)
             {
-                this.selectedProject = DataManager.getInstance().getSchematicProjectsManager().loadProjectFromFile(entry.getFullPath(), false);
+                this.selectedProject = DataManager.getSchematicProjectsManager().loadProjectFromFile(entry.getFullPath(), false);
             }
             else
             {

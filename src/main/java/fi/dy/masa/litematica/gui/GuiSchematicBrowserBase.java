@@ -1,6 +1,7 @@
 package fi.dy.masa.litematica.gui;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import javax.annotation.Nullable;
 
@@ -13,11 +14,12 @@ import fi.dy.masa.litematica.gui.widgets.WidgetSchematicBrowser;
 
 public abstract class GuiSchematicBrowserBase extends GuiListBase<DirectoryEntry, WidgetDirectoryEntry, WidgetSchematicBrowser>
 {
-    private List<ButtonBase> cachedButtons;
+    private final List<ButtonBase> cachedButtons;
 
     public GuiSchematicBrowserBase(int browserX, int browserY)
     {
         super(browserX, browserY);
+        this.cachedButtons = new ArrayList<>();
     }
 
     @Override

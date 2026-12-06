@@ -34,7 +34,7 @@ public class GuiMaterialListSave extends GuiMaterialListSaveBase implements ICom
     @Override
     public Path getDefaultDirectory()
     {
-        return DataManager.getInstance().getSchematicsBaseDirectory();
+        return DataManager.getSchematicsBaseDirectory();
     }
 
     @Override

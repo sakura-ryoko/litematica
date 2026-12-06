@@ -10,6 +10,7 @@ import it.unimi.dsi.fastutil.objects.ReferenceArrayList;
 import org.apache.logging.log4j.Logger;
 import org.joml.*;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -17,7 +18,6 @@ import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.api.pipeline.IndexType;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.textures.AddressMode;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.renderpearl.api.textures.GpuSampler;
@@ -30,6 +30,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.ClientMannequin;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.DynamicGpuData;
+import net.minecraft.client.renderer.RenderPassLayouts;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.FluidModel;
@@ -90,7 +91,6 @@ import fi.dy.masa.litematica.compat.iris.IrisRenderingFix;
 import fi.dy.masa.litematica.config.Configs;
 import fi.dy.masa.litematica.config.Hotkeys;
 import fi.dy.masa.litematica.data.DataManager;
-import fi.dy.masa.litematica.mixin.entity.IMixinEntity;
 import fi.dy.masa.litematica.render.IWorldSchematicRenderer;
 import fi.dy.masa.litematica.render.uniform.LegacyTerrainFixUniform;
 import fi.dy.masa.litematica.util.invoker.IAvatarInvoker;
@@ -672,7 +672,7 @@ public class WorldRendererSchematic implements IWorldSchematicRenderer
         profiler.push("layer_multi_phase");
 
 	    List<DynamicGpuData.Transform> transformValues = new ArrayList<>();
-        Map<ChunkSectionLayer, List<RenderPass.Draw<GpuBufferSlice[]>>> renderMap = Util.makeEnumMap(ChunkSectionLayer.class, l -> new ReferenceArrayList<>());
+//        Map<ChunkSectionLayer, List<RenderPass.Draw<GpuBufferSlice[]>>> renderMap = Util.makeEnumMap(ChunkSectionLayer.class, l -> new ReferenceArrayList<>());
 
 //        for (ChunkSectionLayer layer : ChunkSectionLayer.values())
 //        {
@@ -689,7 +689,7 @@ public class WorldRendererSchematic implements IWorldSchematicRenderer
         boolean renderAsTranslucent = Configs.Visuals.RENDER_BLOCKS_AS_TRANSLUCENT.getBooleanValue();
         boolean renderCollidingBlocks = Configs.Visuals.RENDER_COLLIDING_SCHEMATIC_BLOCKS.getBooleanValue();
         @SuppressWarnings("deprecation")
-        GpuTextureView blockAtlas = this.mc.getTextureManager().getTexture(TextureAtlas.LOCATION_BLOCKS).getTextureView();
+        GpuTextureView blockAtlas = this.mc.getTextureManager().getTexture(TextureAtlas.LOCATION_BLOCKS).textureView();
 		int atlasWidth = blockAtlas.getWidth(0);        // todo 4096
 	    int atlasHeight = blockAtlas.getHeight(0);      // todo 2048
         Vector4fc colorMod = new Vector4f(1.0F, 1.0F, 1.0F, 1.0F);
@@ -754,24 +754,38 @@ public class WorldRendererSchematic implements IWorldSchematicRenderer
                         indexType = buffers.getIndexType();
                     }
 
-                    List<RenderPass.Draw<GpuBufferSlice[]>> dest = renderMap.get(layer);
+//                    List<ChunkRenderBatchDrawSlice> renderDest = renderMap.get(layer);
+//                    List<RenderPass.Draw<GpuBufferSlice[]>> transformDest = transformMap.get(layer);
+
                     int pos = transformValues.size();
 //                    VertexFormat vf = layer.pipeline(false).getVertexFormatBinding(0);
                     Vector3fc offset = new Vector3f((float) (chunkOrigin.getX() - cameraX), (float) (chunkOrigin.getY() - cameraY), (float) (chunkOrigin.getZ() - cameraZ));
 
                     transformValues.add(new DynamicGpuData.Transform(matrix4fc, colorMod, offset, texMatrix));
 
-                    dest.add(
-                            new RenderPass.Draw<>(
-                                     0,
-                                     buffers.getVertexBuffer(),
-                                     indexBuffer, indexType,
-                                     0,
-                                     buffers.getIndexCount(),
-                                     0,
-                                     (slices, uploader) ->
-                                             uploader.setUniform("DynamicTransforms", ((GpuBufferSlice[]) slices)[pos])
-                             ));
+//                    transformDest.add(
+//                            new RenderPass.Draw<>(
+//                                    0, buffers.getIndexCount(), 0,
+//                                    (slices, uploader) ->
+//                                            uploader.setUniform("DynamicTransforms", ((GpuBufferSlice[]) slices)[pos])
+//                            )
+//                    );
+//
+//                    renderDest.add(
+//                            new ChunkRenderBatchDrawSlice(buffers.getVertexBuffer(), indexBuffer, indexType)
+//                    );
+
+//                    dest.add(
+//                            new RenderPass.Draw<>(
+//                                     0,
+//                                     buffers.getVertexBuffer(),
+//                                     indexBuffer, indexType,
+//                                     0,
+//                                     buffers.getIndexCount(),
+//                                     0,
+//                                     (slices, uploader) ->
+//                                             uploader.setUniform("DynamicTransforms", ((GpuBufferSlice[]) slices)[pos])
+//                             ));
 
                     startedDrawing = true;
                     ++count;
@@ -793,11 +807,12 @@ public class WorldRendererSchematic implements IWorldSchematicRenderer
                                                            );
 
             profiler.popPush("fill_batch_draw");
-            this.getSchematicRenderState().batchDraw = new ChunkRenderBatchDraw(blockAtlas, renderMap,
-                                                      renderCollidingBlocks, renderAsTranslucent, indexCount,
-                                                      transformSlices,
-                                                      this.getSchematicRenderState().legacyTerrainFix.getCurrentBufferSlice()
-            );
+//            this.getSchematicRenderState().batchDraw = new ChunkRenderBatchDraw(blockAtlas,
+//                                                                                renderMap, transformMap,
+//                                                                                renderCollidingBlocks, renderAsTranslucent, indexCount,
+//                                                                                transformSlices,
+//                                                                                this.getSchematicRenderState().legacyTerrainFix.getCurrentBufferSlice()
+//            );
             this.shouldDraw = true;
         }
 
@@ -1159,10 +1174,9 @@ public class WorldRendererSchematic implements IWorldSchematicRenderer
             try (RenderPass pass = RenderSystem.getDevice()
                                                .createCommandEncoder()
                                                .createRenderPass(() -> "litematica:drawInternal/schematic_overlay",
-                                                                 texture1, Optional.empty(),
-                                                                 texture2, OptionalDouble.empty()))
+                                                                 RenderPassLayouts.COLOR_DEPTH, texture1, texture2))
             {
-                pass.setPipeline(RenderSystem.getCompiledPipeline(pipeline));
+                pass.setPipeline(RenderSystem.getCompiledPipeline(pipeline, pass.activeSubpass()));
                 RenderSystem.bindDefaultUniforms(pass);
                 pass.setUniform("DynamicTransforms", gpuSlice);
                 pass.setVertexBuffer(0, buffers.getVertexBuffer().slice());

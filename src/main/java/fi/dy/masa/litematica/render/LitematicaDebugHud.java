@@ -149,8 +149,8 @@ public class LitematicaDebugHud implements DebugScreenEntry
 			                    worldSchematic.getEntityDebug(),
 			                    worldSchematic.getChunkSource().getTileEntityCount(),
 			                    worldSchematic.getChunkSource().getLoadedChunksCount(),
-			                    DataManager.getInstance().getSchematicPlacementManager().getTouchedChunksCount(),
-			                    DataManager.getInstance().getSchematicPlacementManager().getLastVisibleChunksCount()
+			                    DataManager.getSchematicPlacementManager().getTouchedChunksCount(),
+			                    DataManager.getSchematicPlacementManager().getLastVisibleChunksCount()
 			);
 		}
 		else
@@ -159,8 +159,8 @@ public class LitematicaDebugHud implements DebugScreenEntry
 			                    worldSchematic.getRegularEntityCount(),
 			                    worldSchematic.getChunkSource().getTileEntityCount(),
 			                    worldSchematic.getChunkSource().getLoadedChunksCount(),
-			                    DataManager.getInstance().getSchematicPlacementManager().getTouchedChunksCount(),
-			                    DataManager.getInstance().getSchematicPlacementManager().getLastVisibleChunksCount()
+			                    DataManager.getSchematicPlacementManager().getTouchedChunksCount(),
+			                    DataManager.getSchematicPlacementManager().getLastVisibleChunksCount()
 			);
 		}
 

@@ -52,10 +52,10 @@ public class GuiAreaSelectionEditorNormal extends GuiListBase<String, WidgetSele
         super(8, 116);
 
         this.selection = selection;
-        this.selectionId = DataManager.getInstance().getSelectionManager().getCurrentSelectionId();
+        this.selectionId = DataManager.getSelectionManager().getCurrentSelectionId();
         this.useTitleHierarchy = false;
 
-        if (DataManager.getInstance().getSchematicProjectsManager().hasProjectOpen())
+        if (DataManager.getSchematicProjectsManager().hasProjectOpen())
         {
             this.title = StringUtils.translate("litematica.gui.title.area_editor_normal_schematic_projects");
         }
@@ -153,7 +153,7 @@ public class GuiAreaSelectionEditorNormal extends GuiListBase<String, WidgetSele
         String label = StringUtils.translate(type.getLabelKey());
         ButtonGeneric button = new ButtonGeneric(x, y, -1, 20, label, type.getIcon());
 
-        if (DataManager.getInstance().getSchematicProjectsManager().hasProjectOpen())
+        if (DataManager.getSchematicProjectsManager().hasProjectOpen())
         {
             button.setEnabled(false);
             button.setHoverStrings("litematica.gui.button.hover.schematic_projects.area_browser_disabled_currently_in_projects_mode");
@@ -304,11 +304,11 @@ public class GuiAreaSelectionEditorNormal extends GuiListBase<String, WidgetSele
     protected int createButton(int x, int y, int width, @Nullable Corner corner, ButtonListener.Type type)
     {
         String label;
-        boolean projectsMode = DataManager.getInstance().getSchematicProjectsManager().hasProjectOpen();
+        boolean projectsMode = DataManager.getSchematicProjectsManager().hasProjectOpen();
 
         if (type == ButtonListener.Type.CHANGE_SELECTION_MODE)
         {
-            SelectionMode mode = DataManager.getInstance().getSelectionManager().getSelectionMode();
+            SelectionMode mode = DataManager.getSelectionManager().getSelectionMode();
             label = type.getDisplayName(mode.getDisplayName());
         }
         else if (type == ButtonListener.Type.CHANGE_CORNER_MODE)
@@ -406,7 +406,7 @@ public class GuiAreaSelectionEditorNormal extends GuiListBase<String, WidgetSele
     {
         String newName = this.textFieldSelectionName.getValueWrapper();
 
-        if (DataManager.getInstance().getSchematicProjectsManager().hasProjectOpen())
+        if (DataManager.getSchematicProjectsManager().hasProjectOpen())
         {
             SelectionManager.renameSubRegionBoxIfSingle(this.selection, newName);
             this.selection.setName(newName);
@@ -421,8 +421,8 @@ public class GuiAreaSelectionEditorNormal extends GuiListBase<String, WidgetSele
     {
         if (this.selectionId != null)
         {
-            DataManager.getInstance().getSelectionManager().renameSelection(this.selectionId, newName, this);
-            this.selectionId = DataManager.getInstance().getSelectionManager().getCurrentSelectionId();
+            DataManager.getSelectionManager().renameSelection(this.selectionId, newName, this);
+            this.selectionId = DataManager.getSelectionManager().getCurrentSelectionId();
         }
     }
 
@@ -466,7 +466,7 @@ public class GuiAreaSelectionEditorNormal extends GuiListBase<String, WidgetSele
                     break;
 
                 case CHANGE_SELECTION_MODE:
-                    SelectionManager manager = DataManager.getInstance().getSelectionManager();
+                    SelectionManager manager = DataManager.getSelectionManager();
                     SelectionMode newMode = (SelectionMode) manager.getSelectionMode().cycle(true);
 
                     if (newMode == SelectionMode.NORMAL && manager.hasNormalSelection() == false)
@@ -493,7 +493,7 @@ public class GuiAreaSelectionEditorNormal extends GuiListBase<String, WidgetSele
                 case ANALYZE_AREA:
                 {
                     MaterialListAreaAnalyzer list = new MaterialListAreaAnalyzer(this.parent.selection);
-                    DataManager.getInstance().setMaterialList(list);
+                    DataManager.setMaterialList(list);
                     GuiMaterialList gui = new GuiMaterialList(list);
                     GuiBase.openGui(gui);
                     list.reCreateMaterialList(); // This is after changing the GUI, so that the task message goes to the new GUI
@@ -637,7 +637,7 @@ public class GuiAreaSelectionEditorNormal extends GuiListBase<String, WidgetSele
         @Override
         public boolean setString(String string)
         {
-            return DataManager.getInstance().getSelectionManager().createNewSubRegionIfDoesntExist(string, this.gui.mc, this.gui);
+            return DataManager.getSelectionManager().createNewSubRegionIfDoesntExist(string, this.gui.mc, this.gui);
         }
     }
 

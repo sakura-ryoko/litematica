@@ -45,7 +45,7 @@ public class WidgetMaterialListBrowser extends WidgetFileBrowserBase
     @Override
     protected Path getRootDirectory()
     {
-        return DataManager.getInstance().getSchematicsBaseDirectory();
+        return DataManager.getSchematicsBaseDirectory();
     }
 
     @Override

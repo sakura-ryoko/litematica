@@ -114,7 +114,7 @@ public class OverlayRenderer
     public void updatePlacementCache()
     {
         this.placements.clear();
-        List<SchematicPlacement> list = DataManager.getInstance().getSchematicPlacementManager().getAllSchematicsPlacements();
+        List<SchematicPlacement> list = DataManager.getSchematicPlacementManager().getAllSchematicsPlacements();
 
         for (SchematicPlacement placement : list)
         {
@@ -128,11 +128,11 @@ public class OverlayRenderer
     public void renderBoxes(ProfilerFiller profiler)
     {
         profiler.push("render");
-        SelectionManager sm = DataManager.getInstance().getSelectionManager();
+        SelectionManager sm = DataManager.getSelectionManager();
         AreaSelection currentSelection = sm.getCurrentSelection();
         boolean renderAreas = currentSelection != null && Configs.Visuals.ENABLE_AREA_SELECTION_RENDERING.getBooleanValue();
         boolean renderPlacements = this.placements.isEmpty() == false && Configs.Visuals.ENABLE_PLACEMENT_BOXES_RENDERING.getBooleanValue();
-        boolean isProjectMode = DataManager.getInstance().getSchematicProjectsManager().hasProjectOpen();
+        boolean isProjectMode = DataManager.getSchematicProjectsManager().hasProjectOpen();
         float expand = 0.001f;
 //        float lineWidthBlockBox = 2.0f;
         float lineWidthBlockBox = Configs.Visuals.SELECTION_BOX_BLOCK_LINE_WIDTH.getFloatValue();
@@ -177,7 +177,7 @@ public class OverlayRenderer
             profiler.popPush("render_placements");
             if (renderPlacements)
             {
-                SchematicPlacementManager spm = DataManager.getInstance().getSchematicPlacementManager();
+                SchematicPlacementManager spm = DataManager.getSchematicPlacementManager();
                 SchematicPlacement currentPlacement = spm.getSelectedSchematicPlacement();
 
                 profiler.push("placement");
@@ -234,7 +234,7 @@ public class OverlayRenderer
             if (isProjectMode)
             {
                 float projectOutlineWith = Configs.Visuals.SELECTION_BOX_PROJECT_OUTLINE_WIDTH.getFloatValue();
-                SchematicProject project = DataManager.getInstance().getSchematicProjectsManager().getCurrentProject();
+                SchematicProject project = DataManager.getSchematicProjectsManager().getCurrentProject();
 
                 if (project != null)
                 {
@@ -375,7 +375,7 @@ public class OverlayRenderer
     {
         profiler.push("render_mismatches");
 
-        SchematicPlacement placement = DataManager.getInstance().getSchematicPlacementManager().getSelectedSchematicPlacement();
+        SchematicPlacement placement = DataManager.getSchematicPlacementManager().getSelectedSchematicPlacement();
 
         if (placement != null && placement.hasVerifier())
         {
@@ -583,7 +583,7 @@ public class OverlayRenderer
 
     private boolean renderVerifierOverlay(GuiContext ctx)
     {
-        SchematicPlacement placement = DataManager.getInstance().getSchematicPlacementManager().getSelectedSchematicPlacement();
+        SchematicPlacement placement = DataManager.getSchematicPlacementManager().getSelectedSchematicPlacement();
 
         if (placement != null && placement.hasVerifier())
         {

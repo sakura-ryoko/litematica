@@ -77,15 +77,15 @@ public class SchematicUtils
 
     public static boolean saveSchematic(boolean inMemoryOnly)
     {
-        SelectionManager sm = DataManager.getInstance().getSelectionManager();
+        SelectionManager sm = DataManager.getSelectionManager();
         AreaSelection area = sm.getCurrentSelection();
 
         if (area != null)
         {
-            if (DataManager.getInstance().getSchematicProjectsManager().hasProjectOpen())
+            if (DataManager.getSchematicProjectsManager().hasProjectOpen())
             {
                 String title = "litematica.gui.title.schematic_projects.save_new_version";
-                SchematicProject project = DataManager.getInstance().getSchematicProjectsManager().getCurrentProject();
+                SchematicProject project = DataManager.getSchematicProjectsManager().getCurrentProject();
                 GuiTextInputStackedMultiLine gui = new GuiTextInputStackedMultiLine(SchematicVersion.MAX_DESCRIPTION_LENGTH, 2, 8,
                                                                                     title,
                                                                                     project.getCurrentVersionName(), project.getCurrentVersionDescription(),
@@ -114,7 +114,7 @@ public class SchematicUtils
 
     public static void unloadCurrentlySelectedSchematic()
     {
-        SchematicPlacement placement = DataManager.getInstance().getSchematicPlacementManager().getSelectedSchematicPlacement();
+        SchematicPlacement placement = DataManager.getSchematicPlacementManager().getSelectedSchematicPlacement();
 
         if (placement != null)
         {
@@ -140,7 +140,7 @@ public class SchematicUtils
         {
             BlockPos pos = info.pos.relative(info.side);
 
-            if (DataManager.getInstance().getRenderLayerRange().isPositionWithinRange(pos))
+            if (DataManager.getRenderLayerRange().isPositionWithinRange(pos))
             {
                 return setTargetedSchematicBlockState(pos, info.stateNew);
             }
@@ -366,7 +366,7 @@ public class SchematicUtils
     private static BlockPos getReplacementBoxEndPos(BlockPos startPos, Direction direction, int maxBlocks)
     {
         WorldSchematic world = SchematicWorldHandler.getSchematicWorld();
-        LayerRange range = DataManager.getInstance().getRenderLayerRange();
+        LayerRange range = DataManager.getRenderLayerRange();
         BlockState stateStart = world.getBlockState(startPos);
         BlockPos.MutableBlockPos posMutable = new BlockPos.MutableBlockPos();
         posMutable.set(startPos);
@@ -408,7 +408,7 @@ public class SchematicUtils
         if (pos != null)
         {
             SubChunkPos cpos = new SubChunkPos(pos);
-            List<PlacementPart> list = DataManager.getInstance().getSchematicPlacementManager().getAllPlacementsTouchingChunk(pos);
+            List<PlacementPart> list = DataManager.getSchematicPlacementManager().getAllPlacementsTouchingChunk(pos);
 
             if (list.isEmpty() == false)
             {
@@ -449,7 +449,7 @@ public class SchematicUtils
                             metadata.setTimeModifiedToNow();
                             metadata.setModifiedSinceSaved();
 
-                            DataManager.getInstance().getSchematicPlacementManager().markChunkForRebuild(new ChunkPos(cpos.getX(), cpos.getZ()));
+                            DataManager.getSchematicPlacementManager().markChunkForRebuild(new ChunkPos(cpos.getX(), cpos.getZ()));
 
                             return true;
                         }
@@ -467,7 +467,7 @@ public class SchematicUtils
     {
         if (posStart != null && posEnd != null)
         {
-            List<PlacementPart> list = DataManager.getInstance().getSchematicPlacementManager().getAllPlacementsTouchingChunk(posStart);
+            List<PlacementPart> list = DataManager.getSchematicPlacementManager().getAllPlacementsTouchingChunk(posStart);
 
             if (list.isEmpty() == false)
             {
@@ -527,7 +527,7 @@ public class SchematicUtils
                             metadata.setTimeModifiedToNow();
                             metadata.setModifiedSinceSaved();
 
-                            DataManager.getInstance().getSchematicPlacementManager().markAllPlacementsOfSchematicForRebuild(placement.getSchematic());
+                            DataManager.getSchematicPlacementManager().markAllPlacementsOfSchematicForRebuild(placement.getSchematic());
 
                             return true;
                         }
@@ -560,7 +560,7 @@ public class SchematicUtils
     {
         if (posStart != null)
         {
-            SchematicPlacementManager manager = DataManager.getInstance().getSchematicPlacementManager();
+            SchematicPlacementManager manager = DataManager.getSchematicPlacementManager();
             List<PlacementPart> list = manager.getAllPlacementsTouchingChunk(posStart);
 
             if (list.isEmpty() == false)
@@ -589,7 +589,7 @@ public class SchematicUtils
     {
         if (pos != null)
         {
-            SchematicPlacementManager manager = DataManager.getInstance().getSchematicPlacementManager();
+            SchematicPlacementManager manager = DataManager.getSchematicPlacementManager();
             List<PlacementPart> list = manager.getAllPlacementsTouchingChunk(pos);
 
             if (list.isEmpty() == false)
@@ -640,7 +640,7 @@ public class SchematicUtils
             return false;
         }
 
-        LayerRange range = DataManager.getInstance().getRenderLayerRange();
+        LayerRange range = DataManager.getRenderLayerRange();
         int totalBlocks = schematicPlacement.getSchematic().getMetadata().getTotalBlocks();
 
         for (String regionName : regions)
@@ -751,7 +751,7 @@ public class SchematicUtils
             return false;
         }
 
-        LayerRange range = DataManager.getInstance().getRenderLayerRange();
+        LayerRange range = DataManager.getRenderLayerRange();
 
         int totalBlocks = schematicPlacement.getSchematic().getMetadata().getTotalBlocks();
         int increment = 0;
@@ -854,7 +854,7 @@ public class SchematicUtils
 
     public static void moveCurrentlySelectedWorldRegionToLookingDirection(int amount, Entity entity, Minecraft mc)
     {
-        SelectionManager sm = DataManager.getInstance().getSelectionManager();
+        SelectionManager sm = DataManager.getSelectionManager();
         AreaSelection area = sm.getCurrentSelection();
 
         if (area != null && area.getAllSubRegionBoxes().size() > 0)
@@ -889,7 +889,7 @@ public class SchematicUtils
             return;
         }
 
-        SelectionManager sm = DataManager.getInstance().getSelectionManager();
+        SelectionManager sm = DataManager.getSelectionManager();
         AreaSelection area = sm.getCurrentSelection();
 
         if (area != null && area.getAllSubRegionBoxes().size() > 0)
@@ -903,7 +903,7 @@ public class SchematicUtils
             taskSave.setCompletionListener(() ->
             {
                 SchematicPlacement placement = SchematicPlacement.createFor(schematic, pos, "-", true, true);
-                DataManager.getInstance().getSchematicPlacementManager().addSchematicPlacement(placement, false);
+                DataManager.getSchematicPlacementManager().addSchematicPlacement(placement, false);
 
                 TaskDeleteArea taskDelete = new TaskDeleteArea(area.getAllSubRegionBoxes(), true);
                 taskDelete.disableCompletionMessage();
@@ -949,7 +949,7 @@ public class SchematicUtils
 
     public static void cloneSelectionArea(Minecraft mc)
     {
-        SelectionManager sm = DataManager.getInstance().getSelectionManager();
+        SelectionManager sm = DataManager.getSelectionManager();
         AreaSelection area = sm.getCurrentSelection();
 
         if (area != null && area.getAllSubRegionBoxes().size() > 0)
@@ -980,7 +980,7 @@ public class SchematicUtils
 
             taskSave.setCompletionListener(() ->
             {
-                SchematicPlacementManager manager = DataManager.getInstance().getSchematicPlacementManager();
+                SchematicPlacementManager manager = DataManager.getSchematicPlacementManager();
                 SchematicPlacement placement = SchematicPlacement.createFor(schematic, origin, name, true, true);
 
                 manager.addSchematicPlacement(placement, false);
@@ -988,7 +988,7 @@ public class SchematicUtils
 
                 if (EntityUtils.isCreativeMode(mc.player))
                 {
-                    DataManager.getInstance().setToolMode(ToolMode.PASTE_SCHEMATIC);
+                    DataManager.setToolMode(ToolMode.PASTE_SCHEMATIC);
                 }
             });
 
@@ -1180,7 +1180,7 @@ public class SchematicUtils
         @Override
         public boolean setStrings(String string1, String string2)
         {
-            return DataManager.getInstance().getSchematicProjectsManager().commitNewVersion(string1, string2);
+            return DataManager.getSchematicProjectsManager().commitNewVersion(string1, string2);
         }
     }
 

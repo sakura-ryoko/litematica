@@ -1111,7 +1111,7 @@ public class TaskPasteSchematicPerChunkCommand extends TaskPasteSchematicPerChun
         }
 
         this.sendTaskEndCommands();
-        DataManager.getInstance().removeChatListener(this.gameRuleListener);
+        DataManager.removeChatListener(this.gameRuleListener);
         InfoHud.getInstance().removeInfoHudRenderer(this, false);
 
         super.onStop();

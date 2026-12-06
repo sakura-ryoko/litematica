@@ -103,7 +103,7 @@ public class SchematicBufferManager
 
             if (dir == null)
             {
-                dir = DataManager.getInstance().getSchematicTransmitDirectory();
+                dir = DataManager.getSchematicTransmitDirectory();
             }
 
             Path file = buffer.writeFile(dir);

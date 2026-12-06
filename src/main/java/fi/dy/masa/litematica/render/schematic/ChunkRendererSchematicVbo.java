@@ -19,6 +19,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.chunk.VisGraph;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
@@ -358,7 +359,7 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 		pack.builderCache().clearAll();
 
 		BlockPos posChunk = this.position;
-		LayerRange range = DataManager.getInstance().getRenderLayerRange();
+		LayerRange range = DataManager.getRenderLayerRange();
 		ChunkMeshDataSchematic chunkMeshData = new ChunkMeshDataSchematic();
 
 		if (!pack.allocatorCache().isClear())
@@ -585,7 +586,7 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 			{
 				this.getProfiler().popPush("render_build_fluids");
 				int offsetY = ((pos.getY() >> 4) << 4) - this.position.getY();
-				FluidRenderer.Output fluidOutput = fluidLayer ->
+				FluidRenderer.Output fluidOutput = (fluidLayer, x, y, z, quad, color, brightness, lightCoords) ->
 				{
 					SectionBufferBuilder builder = this.preRenderBlocks(pack, fluidLayer);
 
@@ -594,7 +595,8 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 						data.setBlockLayerStarted(fluidLayer);
 					}
 
-					return builder;
+					// Already applied Offset
+					builder.addFluidQuad(x, y + offsetY, z, quad, color, brightness, lightCoords);
 				};
 
 				this.worldRenderer.renderFluid(fluidRenderer, this.schematicWorldView, stateSchematic, fluidState, pos, fluidOutput, offsetY);
@@ -656,7 +658,7 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 
 			for (Direction side : fi.dy.masa.malilib.util.position.PositionUtils.ALL_DIRECTIONS)
 			{
-				if (DataManager.getInstance().getRenderLayerRange().isPositionAtRenderEdgeOnSide(posIn, side) ||
+				if (DataManager.getRenderLayerRange().isPositionAtRenderEdgeOnSide(posIn, side) ||
 					Block.shouldRenderFace(stateSchematic, this.schematicWorldView.getBlockState(posIn.relative(side)), side))
 				{
 					count++;
@@ -1222,7 +1224,7 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 				}
 			}
 
-			if (pack.builderCache().hasBuilder(layer))
+			if (pack.sectionBuilderCache().hasBuilder(layer))
 			{
 				SectionBufferBuilder builder = pack.getBuilder(layer);
 				meshData = builder.build();
@@ -1606,7 +1608,7 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 		int chunkX = this.position.getX() / 16;
 		int chunkZ = this.position.getZ() / 16;
 
-		return DataManager.getInstance().getSchematicPlacementManager().getPlacementPartsInChunkCount(chunkX, chunkZ);
+		return DataManager.getSchematicPlacementManager().getPlacementPartsInChunkCount(chunkX, chunkZ);
 	}
 
 	private void rebuildWorldView()
@@ -1625,7 +1627,7 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 			int chunkX = this.position.getX() / 16;
 			int chunkZ = this.position.getZ() / 16;
 
-			for (PlacementPart part : DataManager.getInstance().getSchematicPlacementManager().getPlacementPartsInChunk(chunkX, chunkZ))
+			for (PlacementPart part : DataManager.getSchematicPlacementManager().getPlacementPartsInChunk(chunkX, chunkZ))
 			{
 				this.boxes.add(part.bb);
 			}

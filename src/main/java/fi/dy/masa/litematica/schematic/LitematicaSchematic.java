@@ -1632,7 +1632,7 @@ public class LitematicaSchematic
 	@ApiStatus.Experimental
 	public static @Nullable Pair<LitematicaSchematic, CompoundData> receiveFileTransmit(CompoundData nbt)
 	{
-		SchematicBufferManager manager = DataManager.getInstance().getSchematicBufferManager();
+		SchematicBufferManager manager = DataManager.getSchematicBufferManager();
 		String task = nbt.getStringOrDefault("Task", "");
 		final long key = nbt.getLongOrDefault("SliceKey", -1L);
 
@@ -1675,7 +1675,7 @@ public class LitematicaSchematic
 			{
 				final int totalSlices = nbt.getIntOrDefault("TotalSlices", -1);
 				final long totalSize = nbt.getLongOrDefault("TotalSize", -1L);
-				Path dir = DataManager.getInstance().getSchematicTransmitDirectory();
+				Path dir = DataManager.getSchematicTransmitDirectory();
 				CompoundData optional = manager.getOptionalData(key);
 				LitematicaSchematic schematic = manager.finishBuffer(key, dir);
 

@@ -29,15 +29,14 @@ public abstract class MixinDebugScreenOverlay
 {
 	@Shadow @Final private Minecraft minecraft;
 	@Shadow @Final private DebugColumn leftColumn;
+	@Shadow @Final private Font font;
 
-	@Shadow
-	@Final
-	private Font font;
-
-	@WrapOperation(method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V",
+	@WrapOperation(method = "extractRenderState",
 	               at = @At(value = "INVOKE",
 					   target = "Ljava/util/Collection;isEmpty()Z",
-					   ordinal = 0))
+					   ordinal = 0
+	               )
+	)
 	private boolean litematica_fixF3WhenAllDisabled(Collection<Identifier> instance, Operation<Boolean> original)
 	{
 		if (LitematicaDebugHud.INSTANCE.getMode() == DebugHudMode.DEFAULT)
@@ -48,22 +47,22 @@ public abstract class MixinDebugScreenOverlay
 		return original.call(instance);
 	}
 
-	@Inject(method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V",
+	@Inject(method = "extractRenderState",
 //	        at = @At(value = "INVOKE",
 //	                 target = "Lnet/minecraft/client/gui/components/debug/DebugScreenDisplayer;addToGroup(Lnet/minecraft/client/gui/components/debug/DebugGroup;Ljava/util/Collection;)V",
 //	                 ordinal = 0,
 //	                 shift = At.Shift.AFTER
 //	        )
-	        at = @At(value = "INVOKE",
-	                 target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;nextStratum()V",
-	                 ordinal = 1,
-	                 shift = At.Shift.BEFORE
-	        )
+            at = @At(value = "INVOKE",
+                     target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;nextStratum()V",
+                     ordinal = 1,
+                     shift = At.Shift.BEFORE
+            )
 	)
 	private void litematica_addDebugLines_Left(GuiGraphicsExtractor graphics, CallbackInfo ci,
-//	                                           @Local DebugScreenDisplayer displayer,
-//	                                           @Local DebugGroupContents leftPriority,
-                                               @Local int scaledScreenWidth)
+//	                                           @Local(name = "displayer") DebugScreenDisplayer displayer,
+//	                                           @Local(name = "leftPriority") DebugGroupContents leftPriority,
+                                               @Local(name = "scaledScreenWidth") int scaledScreenWidth)
 	{
 		// Always display only when F3 is open, whenever Default mode is ON.
 		if (this.minecraft.debugEntries.isOverlayVisible())

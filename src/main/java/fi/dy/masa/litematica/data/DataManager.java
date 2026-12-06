@@ -56,8 +56,8 @@ public class DataManager implements IDirectoryCache
     }
     public static final Identifier CARPET_HELLO = Identifier.fromNamespaceAndPath("carpet", "hello");
 
-    private final Map<String, Path> LAST_DIRECTORIES;
-    private final ArrayList<ToBooleanFunction<Component>> CHAT_LISTENERS;
+    private static final Map<String, Path> LAST_DIRECTORIES = new HashMap<>();
+    private static final ArrayList<ToBooleanFunction<Component>> CHAT_LISTENERS = new ArrayList<>();
     private ConfigGuiTab configGuiTab;
     private ItemStack toolItem;
     private ItemStack toolItemComponents;
@@ -81,8 +81,6 @@ public class DataManager implements IDirectoryCache
 
     private DataManager()
     {
-        this.LAST_DIRECTORIES = new HashMap<>();
-        this.CHAT_LISTENERS = new ArrayList<>();
         this.configGuiTab = ConfigGuiTab.GENERIC;
         this.toolItemComponents = null;
         this.createPlacementOnLoad = true;
@@ -185,37 +183,37 @@ public class DataManager implements IDirectoryCache
         this.hasIntegratedServer = toggle;
     }
 
-    public void addChatListener(ToBooleanFunction<Component> listener)
+    public static void addChatListener(ToBooleanFunction<Component> listener)
     {
-        synchronized (this.CHAT_LISTENERS)
+        synchronized (CHAT_LISTENERS)
         {
-            this.CHAT_LISTENERS.add(listener);
+            CHAT_LISTENERS.add(listener);
         }
     }
 
-    public void removeChatListener(ToBooleanFunction<Component> listener)
+    public static void removeChatListener(ToBooleanFunction<Component> listener)
     {
-        synchronized (this.CHAT_LISTENERS)
+        synchronized (CHAT_LISTENERS)
         {
-            this.CHAT_LISTENERS.remove(listener);
+            CHAT_LISTENERS.remove(listener);
         }
     }
 
-    public void clearChatListeners()
+    public static void clearChatListeners()
     {
-        synchronized (this.CHAT_LISTENERS)
+        synchronized (CHAT_LISTENERS)
         {
-            this.CHAT_LISTENERS.clear();
+            CHAT_LISTENERS.clear();
         }
     }
 
-    public boolean onChatMessage(Component text)
+    public static boolean onChatMessage(Component text)
     {
-        synchronized (this.CHAT_LISTENERS)
+        synchronized (CHAT_LISTENERS)
         {
             boolean cancel = false;
 
-            for (ToBooleanFunction<Component> listener : this.CHAT_LISTENERS)
+            for (ToBooleanFunction<Component> listener : CHAT_LISTENERS)
             {
                 cancel |= listener.applyAsBoolean(text);
             }
@@ -234,45 +232,45 @@ public class DataManager implements IDirectoryCache
         this.createPlacementOnLoad = create;
     }
 
-    public ConfigGuiTab getConfigGuiTab()
+    public static ConfigGuiTab getConfigGuiTab()
     {
-        return this.configGuiTab;
+        return getInstance().configGuiTab;
     }
 
-    public void setConfigGuiTab(ConfigGuiTab tab)
+    public static void setConfigGuiTab(ConfigGuiTab tab)
     {
-        this.configGuiTab = tab;
+        getInstance().configGuiTab = tab;
     }
 
-    public SelectionManager getSelectionManager()
+    public static SelectionManager getSelectionManager()
     {
-        return this.selectionManager;
+        return getInstance().selectionManager;
     }
 
-    public SchematicPlacementManager getSchematicPlacementManager()
+    public static SchematicPlacementManager getSchematicPlacementManager()
     {
-        return this.schematicPlacementManager;
+        return getInstance().schematicPlacementManager;
     }
 
-    public SchematicProjectsManager getSchematicProjectsManager()
+    public static SchematicProjectsManager getSchematicProjectsManager()
     {
-        return this.schematicProjectsManager;
+        return getInstance().schematicProjectsManager;
     }
 
-    public SchematicBufferManager getSchematicBufferManager()
+    public static SchematicBufferManager getSchematicBufferManager()
     {
-        return this.schematicBufferManager;
+        return getInstance().schematicBufferManager;
     }
 
     @Nullable
-    public MaterialListBase getMaterialList()
+    public static MaterialListBase getMaterialList()
     {
-        return this.materialList;
+        return getInstance().materialList;
     }
 
-    public void setMaterialList(@Nullable MaterialListBase materialList)
+    public static void setMaterialList(@Nullable MaterialListBase materialList)
     {
-        MaterialListBase old = this.materialList;
+        MaterialListBase old = getInstance().materialList;
 
         if (old != null)
         {
@@ -285,40 +283,40 @@ public class DataManager implements IDirectoryCache
             }
         }
 
-        this.materialList = materialList;
+        getInstance().materialList = materialList;
     }
 
-    public ToolMode getToolMode()
+    public static ToolMode getToolMode()
     {
-        return this.operationMode;
+        return getInstance().operationMode;
     }
 
-    public void setToolMode(ToolMode mode)
+    public static void setToolMode(ToolMode mode)
     {
-        this.operationMode = mode;
+        getInstance().operationMode = mode;
     }
 
-    public LayerRange getRenderLayerRange()
+    public static LayerRange getRenderLayerRange()
     {
-        return this.renderRange;
+        return getInstance().renderRange;
     }
 
-    public AreaSelectionSimple getSimpleArea()
+    public static AreaSelectionSimple getSimpleArea()
     {
-        return this.areaSimple;
+        return getInstance().areaSimple;
     }
 
     @Override
     @Nullable
     public Path getCurrentDirectoryForContext(String context)
     {
-        return this.LAST_DIRECTORIES.get(context);
+        return LAST_DIRECTORIES.get(context);
     }
 
     @Override
     public void setCurrentDirectoryForContext(String context, Path dir)
     {
-        this.LAST_DIRECTORIES.put(context, dir);
+        LAST_DIRECTORIES.put(context, dir);
     }
 
     public void load()
@@ -330,7 +328,7 @@ public class DataManager implements IDirectoryCache
 
         if (element != null && element.isJsonObject())
         {
-            this.LAST_DIRECTORIES.clear();
+            LAST_DIRECTORIES.clear();
 
             JsonObject root = element.getAsJsonObject();
 
@@ -349,7 +347,7 @@ public class DataManager implements IDirectoryCache
 
                         if (Files.exists(dir) && Files.isDirectory(dir))
                         {
-                            this.LAST_DIRECTORIES.put(name, dir);
+                            LAST_DIRECTORIES.put(name, dir);
                         }
                     }
                 }
@@ -389,7 +387,7 @@ public class DataManager implements IDirectoryCache
         JsonObject root = new JsonObject();
         JsonObject objDirs = new JsonObject();
 
-        for (Map.Entry<String, Path> entry : this.LAST_DIRECTORIES.entrySet())
+        for (Map.Entry<String, Path> entry : LAST_DIRECTORIES.entrySet())
         {
             objDirs.add(entry.getKey(), new JsonPrimitive(entry.getValue().toAbsolutePath().toString()));
         }
@@ -410,11 +408,11 @@ public class DataManager implements IDirectoryCache
         TaskScheduler.getInstanceClient().clearTasks();
         SchematicVerifier.clearActiveVerifiers();
 
-        this.getSchematicPlacementManager().clear();
-        this.getSchematicProjectsManager().clear();
-        this.getSelectionManager().clear();
-        this.setMaterialList(null);
-        this.clearChatListeners();
+        getSchematicPlacementManager().clear();
+        getSchematicProjectsManager().clear();
+        getSelectionManager().clear();
+        setMaterialList(null);
+        clearChatListeners();
 
         InfoHud.getInstance().reset(); // remove the line providers and clear the data
         this.setIsCarpetServer(false);
@@ -531,17 +529,17 @@ public class DataManager implements IDirectoryCache
         }
     }
 
-    public Path getDefaultBaseSchematicDirectory()
+    public static Path getDefaultBaseSchematicDirectory()
     {
         return FileUtils.getRealPathIfPossible(FileUtils.getMinecraftDirectory().resolve("schematics"));
     }
 
-    public Path getCurrentConfigDirectory()
+    public static Path getCurrentConfigDirectory()
     {
         return FileUtils.getConfigDirectory().resolve(Reference.MOD_ID);
     }
 
-    public Path getSchematicsBaseDirectory()
+    public static Path getSchematicsBaseDirectory()
     {
         Path dir;
 
@@ -551,7 +549,7 @@ public class DataManager implements IDirectoryCache
         }
         else
         {
-            dir = this.getDefaultBaseSchematicDirectory();
+            dir = getDefaultBaseSchematicDirectory();
         }
 
         if (!Files.exists(dir) || !Files.isDirectory(dir))
@@ -586,9 +584,9 @@ public class DataManager implements IDirectoryCache
         return dir;
     }
 
-    public Path getSchematicTransmitDirectory()
+    public static Path getSchematicTransmitDirectory()
     {
-        Path dir = this.getSchematicsBaseDirectory().resolve("transmit");
+        Path dir = getSchematicsBaseDirectory().resolve("transmit");
 
         if (!Files.exists(dir) || !Files.isDirectory(dir))
         {
@@ -622,7 +620,7 @@ public class DataManager implements IDirectoryCache
         return dir;
     }
 
-    public Path getAreaSelectionsBaseDirectory()
+    public static Path getAreaSelectionsBaseDirectory()
     {
         Path dir;
         String name = StringUtils.getWorldOrServerName();
@@ -653,9 +651,9 @@ public class DataManager implements IDirectoryCache
         return dir;
     }
 
-    private Path getCurrentStorageFile(boolean globalData)
+    private static Path getCurrentStorageFile(boolean globalData)
     {
-        Path dir = this.getCurrentConfigDirectory();
+        Path dir = getCurrentConfigDirectory();
 
         if (!Files.exists(dir))
         {

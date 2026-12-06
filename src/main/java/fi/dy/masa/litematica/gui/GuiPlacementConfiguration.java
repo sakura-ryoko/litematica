@@ -442,7 +442,7 @@ public class GuiPlacementConfiguration  extends GuiListBase<SubRegionPlacement, 
                     MaterialListBase materialList = this.placement.getMaterialList();
                     materialList.reCreateMaterialList();
                     GuiMaterialList gui = new GuiMaterialList(materialList);
-                    DataManager.getInstance().setMaterialList(materialList); // Remember the last opened material list for the hotkey to (re-) open it
+                    DataManager.setMaterialList(materialList); // Remember the last opened material list for the hotkey to (re-) open it
                     gui.setParent(this.parent);
                     GuiBase.openGui(gui);
                     break;

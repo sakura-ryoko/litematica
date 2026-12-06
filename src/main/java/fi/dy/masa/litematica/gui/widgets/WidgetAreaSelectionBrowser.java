@@ -33,7 +33,7 @@ public class WidgetAreaSelectionBrowser extends WidgetFileBrowserBase
     @Override
     protected Path getRootDirectory()
     {
-        return DataManager.getInstance().getAreaSelectionsBaseDirectory();
+        return DataManager.getAreaSelectionsBaseDirectory();
     }
 
     @Override

@@ -151,21 +151,21 @@ public class AOProcessorModern extends AOProcessor
 			float vert3weight23 = this.shape[info.vert3Weights[2].index] * this.shape[info.vert3Weights[3].index];
 			float vert3weight45 = this.shape[info.vert3Weights[4].index] * this.shape[info.vert3Weights[5].index];
 			float vert3weight67 = this.shape[info.vert3Weights[6].index] * this.shape[info.vert3Weights[7].index];
-			instance.setColor(
+			instance.setBrightness(
 					remap.vert0,
-					ARGB.gray(Math.clamp(tempShade1 * vert0weight01 + tempShade2 * vert0weight23 + tempShade3 * vert0weight45 + tempShade4 * vert0weight67, 0.0F, 1.0F))
+					(short) ARGB.as8BitChannel(Math.clamp(tempShade1 * vert0weight01 + tempShade2 * vert0weight23 + tempShade3 * vert0weight45 + tempShade4 * vert0weight67, 0.0F, 1.0F))
 			);
-			instance.setColor(
+			instance.setBrightness(
 					remap.vert1,
-					ARGB.gray(Math.clamp(tempShade1 * vert1weight01 + tempShade2 * vert1weight23 + tempShade3 * vert1weight45 + tempShade4 * vert1weight67, 0.0F, 1.0F))
+					(short) ARGB.as8BitChannel(Math.clamp(tempShade1 * vert1weight01 + tempShade2 * vert1weight23 + tempShade3 * vert1weight45 + tempShade4 * vert1weight67, 0.0F, 1.0F))
 			);
-			instance.setColor(
+			instance.setBrightness(
 					remap.vert2,
-					ARGB.gray(Math.clamp(tempShade1 * vert2weight01 + tempShade2 * vert2weight23 + tempShade3 * vert2weight45 + tempShade4 * vert2weight67, 0.0F, 1.0F))
+					(short) ARGB.as8BitChannel(Math.clamp(tempShade1 * vert2weight01 + tempShade2 * vert2weight23 + tempShade3 * vert2weight45 + tempShade4 * vert2weight67, 0.0F, 1.0F))
 			);
-			instance.setColor(
+			instance.setBrightness(
 					remap.vert3,
-					ARGB.gray(Math.clamp(tempShade1 * vert3weight01 + tempShade2 * vert3weight23 + tempShade3 * vert3weight45 + tempShade4 * vert3weight67, 0.0F, 1.0F))
+					(short) ARGB.as8BitChannel(Math.clamp(tempShade1 * vert3weight01 + tempShade2 * vert3weight23 + tempShade3 * vert3weight45 + tempShade4 * vert3weight67, 0.0F, 1.0F))
 			);
 
 			int _tc1 = LightCoordsUtil.smoothBlend(light3, light0, lightCorner03, lightCenter);
@@ -195,14 +195,14 @@ public class AOProcessorModern extends AOProcessor
 			instance.setLightCoords(remap.vert1, LightCoordsUtil.smoothBlend(light2, light0, lightCorner02, lightCenter));
 			instance.setLightCoords(remap.vert2, LightCoordsUtil.smoothBlend(light2, light1, lightCorner12, lightCenter));
 			instance.setLightCoords(remap.vert3, LightCoordsUtil.smoothBlend(light3, light1, lightCorner13, lightCenter));
-			instance.setColor(remap.vert0, ARGB.gray(lightLevel1));
-			instance.setColor(remap.vert1, ARGB.gray(lightLevel2));
-			instance.setColor(remap.vert2, ARGB.gray(lightLevel3));
-			instance.setColor(remap.vert3, ARGB.gray(lightLevel4));
+			instance.setBrightness(remap.vert0, (short) ARGB.as8BitChannel(lightLevel1));
+			instance.setBrightness(remap.vert1, (short) ARGB.as8BitChannel(lightLevel2));
+			instance.setBrightness(remap.vert2, (short) ARGB.as8BitChannel(lightLevel3));
+			instance.setBrightness(remap.vert3, (short) ARGB.as8BitChannel(lightLevel4));
 		}
 
 		CardinalLighting lighting = world.cardinalLighting();
-		instance.scaleColor(this.getDirectionalBrightness(lighting, quad, face));
+		instance.scaleBrightness(this.getDirectionalBrightness(lighting, quad, face));
 	}
 
 	@Override
@@ -221,7 +221,7 @@ public class AOProcessorModern extends AOProcessor
 
 		CardinalLighting lighting = world.cardinalLighting();
 		float directionalBrightness = this.getDirectionalBrightness(lighting, quad, quad.direction());
-		instance.setColor(ARGB.gray(directionalBrightness));
+		instance.setBrightness((short) ARGB.as8BitChannel(directionalBrightness));
 	}
 
 	@Override

@@ -117,7 +117,7 @@ public class EasyPlaceUtils
         return Configs.Generic.EASY_PLACE_MODE.getBooleanValue() &&
 				Configs.Generic.EASY_PLACE_POST_REWRITE.getBooleanValue() &&
 				Minecraft.getInstance().player != null &&
-				DataManager.getInstance().getToolMode() != ToolMode.REBUILD &&
+				DataManager.getToolMode() != ToolMode.REBUILD &&
 				Hotkeys.EASY_PLACE_ACTIVATION.getKeybind().isKeybindHeld();
     }
 
@@ -835,7 +835,7 @@ public class EasyPlaceUtils
             }
 
             Level worldSchematic = SchematicWorldHandler.getSchematicWorld();
-            LayerRange range = DataManager.getInstance().getRenderLayerRange();
+            LayerRange range = DataManager.getRenderLayerRange();
 
             // The targeted position should be air or it's outside the current render range
             if (worldSchematic.isEmptyBlock(pos) || range.isPositionWithinRange(pos) == false)
@@ -1235,7 +1235,7 @@ public class EasyPlaceUtils
 			BlockState stateClient = mc.level.getBlockState(pos);
 
 			Level worldSchematic = SchematicWorldHandler.getSchematicWorld();
-			LayerRange range = DataManager.getInstance().getRenderLayerRange();
+			LayerRange range = DataManager.getRenderLayerRange();
 			boolean schematicHasAir = worldSchematic.isEmptyBlock(pos);
 
 			// The targeted position is outside the current render range
@@ -1333,7 +1333,7 @@ public class EasyPlaceUtils
 
     private static boolean isPositionWithinRangeOfSchematicRegions(BlockPos pos, int range)
     {
-        SchematicPlacementManager manager = DataManager.getInstance().getSchematicPlacementManager();
+        SchematicPlacementManager manager = DataManager.getSchematicPlacementManager();
 
         final int minCX = (pos.getX() - range) >> 4;
         final int minCY = (pos.getY() - range) >> 4;

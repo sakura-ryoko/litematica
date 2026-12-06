@@ -66,7 +66,7 @@ public class WorldLoadListener implements IWorldLoadListener
             EntityDataManager.getInstance().onWorldJoin();
             CachedTagManager.startCache();
 	        LitematicaDebugHud.INSTANCE.checkConfig();
-            DataManager.getInstance().getSchematicPlacementManager().onWorldJoin();
+            DataManager.getSchematicPlacementManager().onWorldJoin();
             LitematicaRenderer.getInstance().updateConfigState();
         }
         else

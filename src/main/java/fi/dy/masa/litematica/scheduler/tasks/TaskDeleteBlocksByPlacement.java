@@ -276,7 +276,7 @@ public class TaskDeleteBlocksByPlacement extends TaskProcessChunkMultiPhase
 
         this.sendTaskEndCommands();
 
-        DataManager.getInstance().removeChatListener(this.gameRuleListener);
+        DataManager.removeChatListener(this.gameRuleListener);
         InfoHud.getInstance().removeInfoHudRenderer(this, false);
 
         super.onStop();

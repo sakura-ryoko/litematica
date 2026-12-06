@@ -39,7 +39,7 @@ public class WidgetSchematicPlacement extends WidgetListEntryBase<SchematicPlace
         this.parent = parent;
         this.placement = placement;
         this.isOdd = isOdd;
-        this.manager = DataManager.getInstance().getSchematicPlacementManager();
+        this.manager = DataManager.getSchematicPlacementManager();
 
         int posX = x + width - 2;
         int posY = y + 1;

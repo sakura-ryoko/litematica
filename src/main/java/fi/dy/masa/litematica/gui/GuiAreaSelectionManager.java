@@ -35,7 +35,7 @@ public class GuiAreaSelectionManager extends GuiListBase<DirectoryEntry, WidgetD
         super(10, 50);
 
         this.title = StringUtils.translate("litematica.gui.title.area_selection_manager");
-        this.selectionManager = DataManager.getInstance().getSelectionManager();
+        this.selectionManager = DataManager.getSelectionManager();
     }
 
     @Override
@@ -84,7 +84,7 @@ public class GuiAreaSelectionManager extends GuiListBase<DirectoryEntry, WidgetD
 
         if (currentSelection != null)
         {
-            int len = DataManager.getInstance().getAreaSelectionsBaseDirectory().toAbsolutePath().toString().length();
+            int len = DataManager.getAreaSelectionsBaseDirectory().toAbsolutePath().toString().length();
 
             if (currentSelection.length() > len + 1)
             {
@@ -126,12 +126,12 @@ public class GuiAreaSelectionManager extends GuiListBase<DirectoryEntry, WidgetD
 
     public Path getDefaultDirectoryAsPath()
     {
-        return DataManager.getInstance().getAreaSelectionsBaseDirectory();
+        return DataManager.getAreaSelectionsBaseDirectory();
     }
 
     public Path getDefaultDirectory()
     {
-        return DataManager.getInstance().getAreaSelectionsBaseDirectory();
+        return DataManager.getAreaSelectionsBaseDirectory();
     }
 
     @Override
@@ -186,7 +186,7 @@ public class GuiAreaSelectionManager extends GuiListBase<DirectoryEntry, WidgetD
 			}
 			else if (this.type == ButtonType.FROM_PLACEMENT)
 			{
-				SchematicPlacement placement = DataManager.getInstance().getSchematicPlacementManager()
+				SchematicPlacement placement = DataManager.getSchematicPlacementManager()
 														  .getSelectedSchematicPlacement();
 
 				if (placement != null)
@@ -202,7 +202,7 @@ public class GuiAreaSelectionManager extends GuiListBase<DirectoryEntry, WidgetD
 			}
 			else if (this.type == ButtonType.UNSELECT)
 			{
-				DataManager.getInstance().getSelectionManager().setCurrentSelection(null);
+				DataManager.getSelectionManager().setCurrentSelection(null);
 				this.gui.reCreateGuiElements();
 			}
 
@@ -211,9 +211,9 @@ public class GuiAreaSelectionManager extends GuiListBase<DirectoryEntry, WidgetD
 
 		public enum ButtonType
 		{
-			NEW_SELECTION("litematica.gui.button.area_selections.create_new_selection"),
-			FROM_PLACEMENT("litematica.gui.button.area_selections.create_selection_from_placement"),
-			UNSELECT("litematica.gui.button.area_selections.unselect");
+			NEW_SELECTION       ("litematica.gui.button.area_selections.create_new_selection"),
+			FROM_PLACEMENT      ("litematica.gui.button.area_selections.create_selection_from_placement"),
+			UNSELECT            ("litematica.gui.button.area_selections.unselect");
 
 			private final String labelKey;
 

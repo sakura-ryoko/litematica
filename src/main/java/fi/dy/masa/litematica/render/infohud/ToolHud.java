@@ -93,9 +93,9 @@ public class ToolHud extends InfoHud
 
         List<String> lines = this.lineList;
 
-        if (hasTool && DataManager.getInstance().getSchematicProjectsManager().hasProjectOpen())
+        if (hasTool && DataManager.getSchematicProjectsManager().hasProjectOpen())
         {
-            SchematicProject project = DataManager.getInstance().getSchematicProjectsManager().getCurrentProject();
+            SchematicProject project = DataManager.getSchematicProjectsManager().getCurrentProject();
 
             lines.add(StringUtils.translate("litematica.hud.schematic_projects.project_name", green + project.getName() + rst));
             SchematicVersion version = project.getCurrentVersion();
@@ -123,7 +123,7 @@ public class ToolHud extends InfoHud
                 lines.add(StringUtils.translate("litematica.hud.schematic_projects.no_versions"));
             }
 
-            SelectionManager sm = DataManager.getInstance().getSelectionManager();
+            SelectionManager sm = DataManager.getSelectionManager();
             AreaSelection selection = sm.getCurrentSelection();
 
             if (selection != null && sm.getSelectionMode() == SelectionMode.NORMAL)
@@ -149,7 +149,7 @@ public class ToolHud extends InfoHud
             return;
         }
 
-        ToolMode mode = DataManager.getInstance().getToolMode();
+        ToolMode mode = DataManager.getToolMode();
         String orange = GuiBase.TXT_GOLD;
         String red = GuiBase.TXT_RED;
         String white = GuiBase.TXT_WHITE;
@@ -165,7 +165,7 @@ public class ToolHud extends InfoHud
 
         if (hasTool && mode.getUsesAreaSelection())
         {
-            SelectionManager sm = DataManager.getInstance().getSelectionManager();
+            SelectionManager sm = DataManager.getSelectionManager();
             AreaSelection selection = sm.getCurrentSelection();
 
             if (selection != null)
@@ -266,7 +266,7 @@ public class ToolHud extends InfoHud
         }
         else if ((hasTool || mode == ToolMode.REBUILD) && mode.getUsesSchematic())
         {
-            SchematicPlacement schematicPlacement = DataManager.getInstance().getSchematicPlacementManager().getSelectedSchematicPlacement();
+            SchematicPlacement schematicPlacement = DataManager.getSchematicPlacementManager().getSelectedSchematicPlacement();
 
             if (schematicPlacement != null)
             {

@@ -166,7 +166,7 @@ public class WidgetSchematicEntry extends WidgetListEntryBase<LitematicaSchemati
 				String name = entry.getMetadata().getName();
 				boolean enabled = !InputUtils.isShiftDown();
 
-				SchematicPlacementManager manager = DataManager.getInstance().getSchematicPlacementManager();
+				SchematicPlacementManager manager = DataManager.getSchematicPlacementManager();
 				SchematicPlacement placement = SchematicPlacement.createFor(entry, pos, name, enabled, enabled);
 				manager.addSchematicPlacement(placement, true);
 				manager.setSelectedSchematicPlacement(placement);
@@ -183,7 +183,7 @@ public class WidgetSchematicEntry extends WidgetListEntryBase<LitematicaSchemati
 
 				if (result)
 				{
-					SchematicPlacementManager manager = DataManager.getInstance().getSchematicPlacementManager();
+					SchematicPlacementManager manager = DataManager.getSchematicPlacementManager();
 					manager.getAllPlacementsOfSchematic(this.widget.schematic).forEach(manager::markChunksForRebuild);
 				}
 			}

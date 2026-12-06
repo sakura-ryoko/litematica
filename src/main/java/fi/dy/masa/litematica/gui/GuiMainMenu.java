@@ -46,12 +46,12 @@ public class GuiMainMenu extends GuiBase
         this.createChangeMenuButton(x, y, width, ButtonListenerChangeMenu.ButtonType.AREA_SELECTION_BROWSER);
         y += 22;
 
-        SelectionMode mode = DataManager.getInstance().getSelectionManager().getSelectionMode();
+        SelectionMode mode = DataManager.getSelectionManager().getSelectionMode();
         String label = StringUtils.translate("litematica.gui.button.area_selection_mode", mode.getDisplayName());
         ButtonGeneric button = new ButtonGeneric(x, y, width, 20, label);
         this.addButton(button, new ButtonListenerCycleAreaMode(this));
 
-        label = StringUtils.translate("litematica.gui.button.tool_mode", DataManager.getInstance().getToolMode().getName());
+        label = StringUtils.translate("litematica.gui.button.tool_mode", DataManager.getToolMode().getName());
         int width2 = this.getStringWidth(label) + 10;
 
         y = this.getScreenHeight() - 26;
@@ -80,7 +80,7 @@ public class GuiMainMenu extends GuiBase
         ButtonGeneric button = new ButtonGeneric(x, y, width, 20, type.getDisplayName(), type.getIcon());
 
         if (type == ButtonListenerChangeMenu.ButtonType.AREA_SELECTION_BROWSER &&
-            DataManager.getInstance().getSchematicProjectsManager().hasProjectOpen())
+            DataManager.getSchematicProjectsManager().hasProjectOpen())
         {
             button.setEnabled(false);
             button.setHoverStrings("litematica.gui.button.hover.schematic_projects.area_browser_disabled_currently_in_projects_mode");
@@ -131,7 +131,7 @@ public class GuiMainMenu extends GuiBase
             switch (this.type)
             {
                 case AREA_EDITOR:
-                    gui = DataManager.getInstance().getSelectionManager().getEditGui();
+                    gui = DataManager.getSelectionManager().getEditGui();
                     break;
                 case AREA_SELECTION_BROWSER:
                     gui = new GuiAreaSelectionManager();
@@ -158,7 +158,7 @@ public class GuiMainMenu extends GuiBase
                     gui = new GuiTaskManager();
                     break;
                 case SCHEMATIC_PROJECTS_MANAGER:
-                    DataManager.getInstance().getSchematicProjectsManager().openSchematicProjectsGui();
+                    DataManager.getSchematicProjectsManager().openSchematicProjectsGui();
                     return true;
             }
 
@@ -225,8 +225,8 @@ public class GuiMainMenu extends GuiBase
         @Override
         public boolean handleAction(ButtonBase button, int mouseButton)
         {
-            ToolMode mode = DataManager.getInstance().getToolMode().cycle(Minecraft.getInstance().player, mouseButton == ScanCodes.OFFSET_MOUSE_LEFT);
-            DataManager.getInstance().setToolMode(mode);
+            ToolMode mode = DataManager.getToolMode().cycle(Minecraft.getInstance().player, mouseButton == ScanCodes.OFFSET_MOUSE_LEFT);
+            DataManager.setToolMode(mode);
             this.gui.initGui();
             return true;
         }
@@ -237,7 +237,7 @@ public class GuiMainMenu extends GuiBase
         @Override
         public boolean handleAction(ButtonBase button, int mouseButton)
         {
-            DataManager.getInstance().getSelectionManager().switchSelectionMode();
+            DataManager.getSelectionManager().switchSelectionMode();
             this.gui.initGui();
             return true;
         }

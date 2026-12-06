@@ -32,7 +32,7 @@ public class GuiConfigs extends GuiConfigsBase implements IConfigGuiAllTab
         super.initGui();
         this.clearOptions();
 
-        if (DataManager.getInstance().getConfigGuiTab() == ConfigGuiTab.RENDER_LAYERS)
+        if (DataManager.getConfigGuiTab() == ConfigGuiTab.RENDER_LAYERS)
         {
             GuiBase.openGui(new GuiRenderLayer());
             return;
@@ -58,7 +58,7 @@ public class GuiConfigs extends GuiConfigsBase implements IConfigGuiAllTab
     private int createButton(int x, int y, int width, ConfigGuiTab tab)
     {
         ButtonGeneric button = new ButtonGeneric(x, y, width, 20, tab.getDisplayName());
-        button.setEnabled(DataManager.getInstance().getConfigGuiTab() != tab);
+        button.setEnabled(DataManager.getConfigGuiTab() != tab);
         this.addButton(button, new ButtonListener(tab, this));
 
         return button.getWidth() + 2;
@@ -67,7 +67,7 @@ public class GuiConfigs extends GuiConfigsBase implements IConfigGuiAllTab
     @Override
     protected int getConfigWidth()
     {
-        ConfigGuiTab tab = DataManager.getInstance().getConfigGuiTab();
+        ConfigGuiTab tab = DataManager.getConfigGuiTab();
 
         if (tab == ConfigGuiTab.INFO_OVERLAYS)
         {
@@ -88,7 +88,7 @@ public class GuiConfigs extends GuiConfigsBase implements IConfigGuiAllTab
     @Override
     protected boolean useKeybindSearch()
     {
-        ConfigGuiTab tab = DataManager.getInstance().getConfigGuiTab();
+        ConfigGuiTab tab = DataManager.getConfigGuiTab();
 
         return  tab == ConfigGuiTab.ALL ||
                 tab == ConfigGuiTab.GENERIC ||
@@ -100,7 +100,7 @@ public class GuiConfigs extends GuiConfigsBase implements IConfigGuiAllTab
     public List<ConfigOptionWrapper> getConfigs()
     {
         List<? extends IConfigBase> configs;
-        ConfigGuiTab tab = DataManager.getInstance().getConfigGuiTab();
+        ConfigGuiTab tab = DataManager.getConfigGuiTab();
 
         if (tab == ConfigGuiTab.ALL && this.useAllTab())
         {
@@ -175,7 +175,7 @@ public class GuiConfigs extends GuiConfigsBase implements IConfigGuiAllTab
         @Override
         public boolean handleAction(ButtonBase button, int mouseButton)
         {
-            DataManager.getInstance().setConfigGuiTab(this.tab);
+            DataManager.setConfigGuiTab(this.tab);
 
             if (this.tab != ConfigGuiTab.RENDER_LAYERS)
             {

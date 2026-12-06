@@ -61,9 +61,9 @@ public class GuiMaterialList extends GuiListBase<MaterialListEntry, WidgetMateri
         WidgetMaterialListEntry.setMaxNameLength(materialList.getMaterialsAll(), materialList.getMultiplier());
 
         // Remember the last opened material list, for the hotkey
-        if (DataManager.getInstance().getMaterialList() == null)
+        if (DataManager.getMaterialList() == null)
         {
-            DataManager.getInstance().setMaterialList(materialList);
+            DataManager.setMaterialList(materialList);
         }
 
         this.cachedButtons = new ArrayList<>();

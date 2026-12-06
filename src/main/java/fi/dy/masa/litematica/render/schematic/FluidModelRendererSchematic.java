@@ -1,14 +1,20 @@
 package fi.dy.masa.litematica.render.schematic;
 
+import org.joml.Vector3f;
+import org.joml.Vector3fc;
 import org.jspecify.annotations.NonNull;
 
 import com.mojang.blaze3d.vertex.SectionBufferBuilder;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.model.geom.builders.UVPair;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.FluidModel;
 import net.minecraft.client.renderer.block.FluidRenderer;
 import net.minecraft.client.renderer.block.FluidStateModelSet;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.ARGB;
@@ -42,7 +48,7 @@ public class FluidModelRendererSchematic extends FluidRenderer
 
 	private boolean shouldRenderTopFace(FluidState fluidState, BlockPos pos, FluidState fluidStateUp)
 	{
-		return (DataManager.getInstance().getRenderLayerRange().isPositionAtRenderEdgeOnSide(pos, Direction.UP) ||
+		return (DataManager.getRenderLayerRange().isPositionAtRenderEdgeOnSide(pos, Direction.UP) ||
 				Configs.Visuals.RENDER_BLOCKS_AS_TRANSLUCENT.getBooleanValue() &&
 				(Configs.Visuals.RENDER_TRANSLUCENT_INNER_SIDES.getBooleanValue())) ||
 				!isNeighborSameFluid(fluidState, fluidStateUp);
@@ -50,7 +56,7 @@ public class FluidModelRendererSchematic extends FluidRenderer
 
 	private boolean shouldRenderBottomFace(FluidState fluidState, BlockState blockState, BlockPos pos, FluidState fluidStateDown, BlockState blockStateDown)
 	{
-		return (DataManager.getInstance().getRenderLayerRange().isPositionAtRenderEdgeOnSide(pos, Direction.DOWN) ||
+		return (DataManager.getRenderLayerRange().isPositionAtRenderEdgeOnSide(pos, Direction.DOWN) ||
 				Configs.Visuals.RENDER_BLOCKS_AS_TRANSLUCENT.getBooleanValue() &&
 				(Configs.Visuals.RENDER_TRANSLUCENT_INNER_SIDES.getBooleanValue())) ||
 				(shouldRenderFace(fluidState, blockState, Direction.DOWN, fluidStateDown) &&
@@ -86,7 +92,7 @@ public class FluidModelRendererSchematic extends FluidRenderer
 		if (renderUp || renderDown || renderEast || renderWest || renderNorth || renderSouth)
 		{
 			FluidModel model = this.fluidModels.get(fluidState);
-			SectionBufferBuilder builder = output.getBuilder(model.layer());
+			ChunkSectionLayer layer = model.layer();
 			int tintColor = model.tintSource() != null ? model.tintSource().colorInWorld(blockState, level, pos) : -1;
 			CardinalLighting cardinalLighting = level.cardinalLighting();
 			Fluid type = fluidState.getType();
@@ -164,19 +170,22 @@ public class FluidModelRendererSchematic extends FluidRenderer
 					v11 = flowingSprite.getV(0.5F + (-c - s));
 				}
 
+				int brightness = Math.round(cardinalLighting.up() * 255.0F) & 0xFF;
 				int topLightCoords = this.getLightCoords(level, pos);
-				int topColor = ARGB.scaleRGB(tintColor, cardinalLighting.up());
-				this.addFaceWithOffset(builder,
-						x + 0.0F, y + heightNorthWest, z + 0.0F,
-						u00, v00,
-						x + 0.0F, y + heightSouthWest, z + 1.0F,
-						u01, v01,
-						x + 1.0F, y + heightSouthEast, z + 1.0F,
-						u10, v10,
-						x + 1.0F, y + heightNorthEast, z + 0.0F,
-						u11, v11,
-						topColor, topLightCoords,
-						fluidState.shouldRenderBackwardUpFace(level, pos.above())
+				Vector3fc bakedPos0 = new Vector3f(0.0F, heightNorthWest, 0.0F);
+				Vector3fc bakedPos1 = new Vector3f(0.0F, heightSouthWest, 1.0F);
+				Vector3fc bakedPos2 = new Vector3f(1.0F, heightSouthEast, 1.0F);
+				Vector3fc bakedPos3 = new Vector3f(1.0F, heightNorthEast, 0.0F);
+				this.addFaceWithOffset(layer, output,
+				                       x, y, z, bakedPos0,
+				                       u00, v00, bakedPos1,
+				                       u01, v01, bakedPos2,
+				                       u10, v10, bakedPos3,
+				                       u11, v11,
+				                       tintColor, brightness,
+				                       topLightCoords,
+				                       Direction.UP,
+				                       fluidState.shouldRenderBackwardUpFace(level, pos.above())
 				);
 			}
 
@@ -187,19 +196,21 @@ public class FluidModelRendererSchematic extends FluidRenderer
 				float u1 = stillSprite.getU1();
 				float v0 = stillSprite.getV0();
 				float v1 = stillSprite.getV1();
+				int brightness = Math.round(cardinalLighting.down() * 255.0F) & 0xFF;
 				int belowLightCoords = this.getLightCoords(level, pos.below());
-				int belowColor = ARGB.scaleRGB(tintColor, cardinalLighting.down());
-				this.addFaceWithOffset(builder,
-						x, y + bottomOffs, z,
-						u0, v0,
-						x + 1.0F, y + bottomOffs, z,
-						u1, v0,
-						x + 1.0F, y + bottomOffs, z + 1.0F,
-						u1, v1,
-						x, y + bottomOffs, z + 1.0F,
+				Vector3fc bakedPos0 = new Vector3f(0.0F, bottomOffs, 0.0F);
+				Vector3fc bakedPos1 = new Vector3f(1.0F, bottomOffs, 0.0F);
+				Vector3fc bakedPos2 = new Vector3f(1.0F, bottomOffs, 1.0F);
+				Vector3fc bakedPos3 = new Vector3f(0.0F, bottomOffs, 1.0F);
+				this.addFaceWithOffset(layer, output,
+						x, y, z, bakedPos0,
+						u0, v0, bakedPos1,
+						u1, v0, bakedPos2,
+						u1, v1, bakedPos3,
 						u0, v1,
-						belowColor, belowLightCoords,
-						false
+						tintColor, brightness,
+						belowLightCoords,
+						Direction.DOWN, false
 				);
 			}
 
@@ -281,52 +292,55 @@ public class FluidModelRendererSchematic extends FluidRenderer
 					float v02 = sprite.getV((1.0F - hh1) * 0.5F);
 					float v1 = sprite.getV(0.5F);
 					float shadeSide = faceDir.getAxis() == Direction.Axis.Z ? cardinalLighting.north() : cardinalLighting.west();
-					int faceColor = ARGB.scaleRGB(tintColor, cardinalLighting.up() * shadeSide);
-					this.addFaceWithOffset(builder,
-							x0, y + hh0, z0,
-							u0, v01,
-							x1, y + hh1, z1,
-							u1, v02,
-							x1, y + bottomOffs, z1,
-							u1, v1,
-							x0, y + bottomOffs, z0,
+					int brightness = Math.round(cardinalLighting.up() * shadeSide * 255.0F) & 0xFF;
+					Vector3fc bakedPos0 = new Vector3f(x0 - x, hh0, z0 - z);
+					Vector3fc bakedPos1 = new Vector3f(x1 - x, hh1, z1 - z);
+					Vector3fc bakedPos2 = new Vector3f(x1 - x, bottomOffs, z1 - z);
+					Vector3fc bakedPos3 = new Vector3f(x0 - x, bottomOffs, z0 - z);
+					this.addFaceWithOffset(layer, output,
+							x, y, z, bakedPos0,
+							u0, v01, bakedPos1,
+							u1, v02, bakedPos2,
+							u1, v1, bakedPos3,
 							u0, v1,
-							faceColor, sideLightCoords,
-							!isOverlay
+							tintColor, brightness,
+							sideLightCoords,
+							faceDir, !isOverlay
 					);
 				}
 			}
 		}
 	}
 
-	private void addFaceWithOffset(final SectionBufferBuilder builder,
-	                               final float x0, final float y0, final float z0,
+	private void addFaceWithOffset(final ChunkSectionLayer layer,
+	                               final FluidRenderer.Output output,
+	                               final float fx, final float fy, final float fz,
+	                               final Vector3fc x0,
 	                               final float u0, final float v0,
-	                               final float x1, final float y1, final float z1,
+	                               final Vector3fc x1,
 	                               final float u1, final float v1,
-	                               final float x2, final float y2, final float z2,
+	                               final Vector3fc x2,
 	                               final float u2, final float v2,
-	                               final float x3, final float y3, final float z3,
+	                               final Vector3fc x3,
 	                               final float u3, final float v3,
-	                               final int color, final int lightCoords,
-	                               final boolean addBackFace)
+	                               final int color,
+	                               final int brightness, final int lightCoords,
+	                               final Direction face, final boolean addBackFace)
 	{
-		this.vertexWithOffset(builder, x0, y0, z0, color, u0, v0, lightCoords);
-		this.vertexWithOffset(builder, x1, y1, z1, color, u1, v1, lightCoords);
-		this.vertexWithOffset(builder, x2, y2, z2, color, u2, v2, lightCoords);
-		this.vertexWithOffset(builder, x3, y3, z3, color, u3, v3, lightCoords);
+		long packedUV0 = UVPair.pack(u0, v0);
+		long packedUV1 = UVPair.pack(u1, v1);
+		long packedUV2 = UVPair.pack(u2, v2);
+		long packedUV3 = UVPair.pack(u3, v3);
+
+		BakedQuad bakedQuad = new BakedQuad(x0, x1, x2, x3, packedUV0, packedUV1, packedUV2, packedUV3, face, null);
+		// Apply Section offset
+		output.put(layer, fx, (fy + this.offsetY), fz, bakedQuad, color, brightness, lightCoords);
 
 		if (addBackFace)
 		{
-			this.vertexWithOffset(builder, x0, y0, z0, color, u0, v0, lightCoords);
-			this.vertexWithOffset(builder, x3, y3, z3, color, u3, v3, lightCoords);
-			this.vertexWithOffset(builder, x2, y2, z2, color, u2, v2, lightCoords);
-			this.vertexWithOffset(builder, x1, y1, z1, color, u1, v1, lightCoords);
+			BakedQuad backFaceBakedQuad = new BakedQuad(x0, x3, x2, x1, packedUV0, packedUV3, packedUV2, packedUV1, face.getOpposite(), null);
+			// Apply Section offset
+			output.put(layer, fx, (fy + this.offsetY), fz, backFaceBakedQuad, color, brightness, lightCoords);
 		}
-	}
-
-	private void vertexWithOffset(final SectionBufferBuilder builder, final float x, final float y, final float z, final int color, final float u, final float v, final int lightCoords)
-	{
-		builder.addFluidQuad(x, (y + this.offsetY), z, color, u, v, OverlayTexture.NO_OVERLAY, lightCoords, 0.0F, 1.0F, 0.0F);
 	}
 }

@@ -47,7 +47,7 @@ public class GuiSchematicSave extends GuiSchematicSaveBase implements ICompletio
             this.title = StringUtils.translate("litematica.gui.title.create_schematic_from_selection");
         }
 
-        this.selectionManager = DataManager.getInstance().getSelectionManager();
+        this.selectionManager = DataManager.getSelectionManager();
 
         AreaSelection area = this.selectionManager.getCurrentSelection();
 
@@ -71,7 +71,7 @@ public class GuiSchematicSave extends GuiSchematicSaveBase implements ICompletio
     @Override
     public Path getDefaultDirectory()
     {
-        return DataManager.getInstance().getSchematicsBaseDirectory();
+        return DataManager.getSchematicsBaseDirectory();
     }
 
     @Override

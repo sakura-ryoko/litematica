@@ -60,7 +60,7 @@ public class GuiSchematicLoad extends GuiSchematicBrowserBase implements ISelect
     @Override
     public Path getDefaultDirectory()
     {
-        return DataManager.getInstance().getSchematicsBaseDirectory();
+        return DataManager.getSchematicsBaseDirectory();
     }
 
     @Override
@@ -233,7 +233,7 @@ public class GuiSchematicLoad extends GuiSchematicBrowserBase implements ISelect
 
 					if (customList != null)
 					{
-						DataManager.getInstance().setMaterialList(customList);
+						DataManager.setMaterialList(customList);
 						GuiBase.openGui(new GuiMaterialList(customList));
 						this.gui.addMessage(MessageType.SUCCESS, "litematica.info.material_list.custom_loaded", file.getFileName());
 					}
@@ -284,7 +284,7 @@ public class GuiSchematicLoad extends GuiSchematicBrowserBase implements ISelect
 							String name = schematic.getMetadata().getName();
 							boolean enabled = !InputUtils.isShiftDown();
 
-							SchematicPlacementManager manager = DataManager.getInstance().getSchematicPlacementManager();
+							SchematicPlacementManager manager = DataManager.getSchematicPlacementManager();
 							SchematicPlacement placement
 									= SchematicPlacement.createFor(schematic, pos, name, enabled, enabled);
 							manager.addSchematicPlacement(placement, true);
@@ -308,7 +308,7 @@ public class GuiSchematicLoad extends GuiSchematicBrowserBase implements ISelect
 						else
 						{
 							MaterialListSchematic materialList = new MaterialListSchematic(schematic, true);
-							DataManager.getInstance().setMaterialList(materialList); // Remember the last opened material list for the hotkey to (re-) open it
+							DataManager.setMaterialList(materialList); // Remember the last opened material list for the hotkey to (re-) open it
 							GuiBase.openGui(new GuiMaterialList(materialList));
 						}
 
@@ -406,7 +406,7 @@ public class GuiSchematicLoad extends GuiSchematicBrowserBase implements ISelect
 		public boolean consume(Collection<String> strings)
 		{
 			MaterialListSchematic materialList = new MaterialListSchematic(this.schematic, strings, true);
-			DataManager.getInstance().setMaterialList(materialList); // Remember the last opened material list for the hotkey to (re-) open it
+			DataManager.setMaterialList(materialList); // Remember the last opened material list for the hotkey to (re-) open it
 			GuiBase.openGui(new GuiMaterialList(materialList));
 
 			return true;

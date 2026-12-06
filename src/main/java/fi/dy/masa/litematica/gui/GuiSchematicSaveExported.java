@@ -45,7 +45,7 @@ public class GuiSchematicSaveExported extends GuiSchematicSaveBase
     @Override
     public Path getDefaultDirectory()
     {
-        return DataManager.getInstance().getSchematicsBaseDirectory();
+        return DataManager.getSchematicsBaseDirectory();
     }
 
     @Override

@@ -42,7 +42,7 @@ public class GuiRenderLayer extends GuiRenderLayerEditBase
     @Override
     protected LayerRange getLayerRange()
     {
-        return DataManager.getInstance().getRenderLayerRange();
+        return DataManager.getRenderLayerRange();
     }
 
     @Override
@@ -54,7 +54,7 @@ public class GuiRenderLayer extends GuiRenderLayerEditBase
     private int createTabButton(int x, int y, int width, ConfigGuiTab tab)
     {
         ButtonListenerTab listener = new ButtonListenerTab(tab);
-        boolean enabled = DataManager.getInstance().getConfigGuiTab() != tab;
+        boolean enabled = DataManager.getConfigGuiTab() != tab;
         String label = tab.getDisplayName();
 
         if (width < 0)
@@ -94,7 +94,7 @@ public class GuiRenderLayer extends GuiRenderLayerEditBase
         @Override
         public boolean handleAction(ButtonBase button, int mouseButton)
         {
-            DataManager.getInstance().setConfigGuiTab(this.tab);
+            DataManager.setConfigGuiTab(this.tab);
             GuiBase.openGui(new GuiConfigs());
             return true;
         }
