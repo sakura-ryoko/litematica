@@ -8,7 +8,6 @@ import javax.annotation.Nullable;
 import fi.dy.masa.malilib.gui.interfaces.ISelectionListener;
 import fi.dy.masa.malilib.gui.widgets.WidgetFileBrowserBase;
 import fi.dy.masa.malilib.render.GuiContext;
-import fi.dy.masa.malilib.render.RenderUtils;
 import fi.dy.masa.malilib.util.StringUtils;
 import fi.dy.masa.litematica.data.DataManager;
 import fi.dy.masa.litematica.gui.GuiMaterialListBrowserBase;
@@ -46,7 +45,7 @@ public class WidgetMaterialListBrowser extends WidgetFileBrowserBase
     @Override
     protected Path getRootDirectory()
     {
-        return DataManager.getSchematicsBaseDirectory();
+        return DataManager.getInstance().getSchematicsBaseDirectory();
     }
 
     @Override
@@ -56,7 +55,7 @@ public class WidgetMaterialListBrowser extends WidgetFileBrowserBase
     }
 
     @Override
-    protected void drawAdditionalContents(GuiContext ctx, int mouseX, int mouseY)
+    protected void drawAdditionalContents(GuiContext ctx)
     {
         this.drawSelectedMaterialListInfo(ctx, this.getLastSelectedEntry());
     }
@@ -67,7 +66,8 @@ public class WidgetMaterialListBrowser extends WidgetFileBrowserBase
         int y = this.posY;
         int height = Math.min(this.infoHeight, this.parent.getMaxInfoHeight());
 
-        RenderUtils.drawOutlinedBox(ctx, x, y, this.infoWidth, height, 0xA0000000, COLOR_HORIZONTAL_BAR);
+//        RenderUtils.drawOutlinedBox(ctx, x, y, this.infoWidth, height, 0xA0000000, COLOR_HORIZONTAL_BAR);
+        ctx.drawOutlinedBox(x, y, this.infoWidth, height, 0xA0000000, COLOR_HORIZONTAL_BAR);
 
         if (entry == null)
         {
@@ -154,8 +154,7 @@ public class WidgetMaterialListBrowser extends WidgetFileBrowserBase
         {
             String name = pathName.getFileName().toString();
 
-            return name.endsWith(MaterialListCustom.JSON_FILE_EXTENSION) ||
-                   name.endsWith(MaterialListCustom.TEXT_FILE_EXTENSION);
+            return name.endsWith(MaterialListCustom.JSON_FILE_EXTENSION);
         }
     }
 }

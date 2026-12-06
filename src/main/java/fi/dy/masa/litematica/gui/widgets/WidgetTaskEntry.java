@@ -1,14 +1,13 @@
 package fi.dy.masa.litematica.gui.widgets;
 
-import fi.dy.masa.litematica.scheduler.ITask;
-import fi.dy.masa.litematica.scheduler.TaskScheduler;
 import fi.dy.masa.malilib.gui.button.ButtonBase;
 import fi.dy.masa.malilib.gui.button.ButtonGeneric;
-import fi.dy.masa.malilib.gui.button.IButtonActionListener;
+import fi.dy.masa.malilib.gui.button.IButtonActionHandler;
 import fi.dy.masa.malilib.gui.widgets.WidgetListEntryBase;
 import fi.dy.masa.malilib.render.GuiContext;
-import fi.dy.masa.malilib.render.RenderUtils;
 import fi.dy.masa.malilib.util.StringUtils;
+import fi.dy.masa.litematica.scheduler.ITask;
+import fi.dy.masa.litematica.scheduler.TaskScheduler;
 
 public class WidgetTaskEntry extends WidgetListEntryBase<ITask>
 {
@@ -29,34 +28,36 @@ public class WidgetTaskEntry extends WidgetListEntryBase<ITask>
     }
 
     @Override
-    public void render(GuiContext ctx, int mouseX, int mouseY, boolean selected)
+    public void render(GuiContext ctx, boolean selected)
     {
         // Draw a lighter background for the hovered and the selected entry
-        if (selected || this.isMouseOver(mouseX, mouseY))
+        if (selected || this.isSelected() || this.isMouseOver(ctx.mouseX(), ctx.mouseY()))
         {
-            RenderUtils.drawRect(ctx, this.x, this.y, this.width, this.height, 0x70FFFFFF);
+//            RenderUtils.drawRect(ctx, this.x, this.y, this.width, this.height, 0x70FFFFFF);
+	        ctx.drawRect(this.x, this.y, this.width, this.height, 0x70FFFFFF);
         }
         else if (this.isOdd)
         {
-            RenderUtils.drawRect(ctx, this.x, this.y, this.width, this.height, 0x20FFFFFF);
+//	        RenderUtils.drawRect(ctx, this.x, this.y, this.width, this.height, 0x20FFFFFF);
+	        ctx.drawRect(this.x, this.y, this.width, this.height, 0x20FFFFFF);
         }
         // Draw a slightly lighter background for even entries
         else
         {
-            RenderUtils.drawRect(ctx, this.x, this.y, this.width, this.height, 0x50FFFFFF);
+//            RenderUtils.drawRect(ctx, this.x, this.y, this.width, this.height, 0x50FFFFFF);
+	        ctx.drawRect(this.x, this.y, this.width, this.height, 0x50FFFFFF);
         }
 
         String name = this.getEntry().getDisplayName();
 
         this.drawString(ctx, this.x + 4, this.y + 7, 0xFFFFFFFF, name);
-        this.drawSubWidgets(ctx, mouseX, mouseY);
+        this.drawSubWidgets(ctx);
     }
 
-	private record ButtonListener(Type type, WidgetTaskEntry widget)
-			implements IButtonActionListener
+	private record ButtonListener(Type type, WidgetTaskEntry widget) implements IButtonActionHandler
 	{
 		@Override
-		public void actionPerformedWithButton(ButtonBase button, int mouseButton)
+		public boolean handleAction(ButtonBase button, int mouseButton)
 		{
 			if (this.type == Type.REMOVE)
 			{
@@ -69,6 +70,8 @@ public class WidgetTaskEntry extends WidgetListEntryBase<ITask>
 
 				this.widget.parent.refreshEntries();
 			}
+
+			return true;
 		}
 
 		public enum Type

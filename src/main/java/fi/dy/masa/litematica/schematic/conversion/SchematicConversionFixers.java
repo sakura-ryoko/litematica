@@ -6,7 +6,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.*;
@@ -17,6 +16,7 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.RedstoneSide;
 
+import fi.dy.masa.malilib.util.MathUtils;
 import fi.dy.masa.malilib.util.StringUtils;
 import fi.dy.masa.malilib.util.data.Constants;
 import fi.dy.masa.malilib.util.data.tag.CompoundData;
@@ -300,7 +300,7 @@ public class SchematicConversionFixers
         {
             state = state
                         .setValue(NoteBlock.POWERED, tag.getBooleanOrDefault("powered", false))
-                        .setValue(NoteBlock.NOTE, Mth.clamp(tag.getByteOrDefault("note", (byte) 0), 0, 24))
+                        .setValue(NoteBlock.NOTE, MathUtils.clamp(tag.getByteOrDefault("note", (byte) 0), 0, 24))
                         .setValue(NoteBlock.INSTRUMENT, reader.getBlockState(pos.below()).instrument());
         }
 
@@ -397,7 +397,7 @@ public class SchematicConversionFixers
 
         if (tag != null && tag.contains("SkullType", Constants.NBT.TAG_BYTE))
         {
-            int id = Mth.clamp(tag.getByteOrDefault("SkullType", (byte) 0), 0, 5);
+            int id = MathUtils.clamp(tag.getByteOrDefault("SkullType", (byte) 0), 0, 5);
 
             SkullBlock.Type typeOrig = ((AbstractSkullBlock) state.getBlock()).getType();
             // SkullBlock.Type enum has a different order now ;_; >_> <_< these are 1.12.2 ids
@@ -426,7 +426,7 @@ public class SchematicConversionFixers
                 };
             }
 
-            state = state.setValue(BannerBlock.ROTATION, Mth.clamp(tag.getByteOrDefault("Rot", (byte) 0), 0, 15));
+            state = state.setValue(BannerBlock.ROTATION, MathUtils.clamp(tag.getByteOrDefault("Rot", (byte) 0), 0, 15));
         }
 
         return state;
@@ -438,7 +438,7 @@ public class SchematicConversionFixers
 
         if (tag != null && tag.contains("SkullType", Constants.NBT.TAG_BYTE))
         {
-            int id = Mth.clamp(tag.getByteOrDefault("SkullType", (byte) 0), 0, 5);
+            int id = MathUtils.clamp(tag.getByteOrDefault("SkullType", (byte) 0), 0, 5);
 
             SkullBlock.Type typeOrig = ((AbstractSkullBlock) state.getBlock()).getType();
             // SkullBlock.Type enum has a different order now ;_; >_> <_< these are 1.12.2 ids

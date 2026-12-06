@@ -18,10 +18,7 @@ import fi.dy.masa.malilib.gui.GuiConfirmAction;
 import fi.dy.masa.malilib.gui.GuiConfirmFileDrop;
 import fi.dy.masa.malilib.gui.GuiTextInputFeedback;
 import fi.dy.masa.malilib.gui.Message.MessageType;
-import fi.dy.masa.malilib.gui.button.ButtonBase;
-import fi.dy.masa.malilib.gui.button.ButtonGeneric;
-import fi.dy.masa.malilib.gui.button.ConfigButtonOptionList;
-import fi.dy.masa.malilib.gui.button.IButtonActionListener;
+import fi.dy.masa.malilib.gui.button.*;
 import fi.dy.masa.malilib.gui.interfaces.ISelectionListener;
 import fi.dy.masa.malilib.gui.widgets.WidgetFileBrowserBase.DirectoryEntry;
 import fi.dy.masa.malilib.interfaces.IStringConsumerFeedback;
@@ -31,6 +28,7 @@ import fi.dy.masa.malilib.util.file_ops.FileCopier;
 import fi.dy.masa.malilib.util.file_ops.FileCopierMulti;
 import fi.dy.masa.malilib.util.file_ops.FileDeleter;
 import fi.dy.masa.malilib.util.file_ops.FileRenamer;
+import fi.dy.masa.malilib.util.input.InputUtils;
 import fi.dy.masa.malilib.util.input.ScanCodes;
 import fi.dy.masa.litematica.Litematica;
 import fi.dy.masa.litematica.config.Configs;
@@ -64,7 +62,7 @@ public class GuiSchematicManager extends GuiSchematicBrowserBase implements ISel
     @Override
     public Path getDefaultDirectory()
     {
-        return DataManager.getSchematicsBaseDirectory();
+        return DataManager.getInstance().getSchematicsBaseDirectory();
     }
 
     @Override
@@ -110,7 +108,7 @@ public class GuiSchematicManager extends GuiSchematicBrowserBase implements ISel
 	            x = this.createButton(x, y, ButtonListener.Type.FILE_OPS);
 	            x = this.createButton(x, y, ButtonListener.Type.FILE_OPS_TYPE);
             }
-			else if (type == FileType.TEXT || type == FileType.JSON)
+			else if (type == FileType.JSON)
             {
 	            x = this.createButton(x, y, ButtonListener.Type.MATERIAL_LIST);
 	            x = this.createButton(x, y, ButtonListener.Type.FILE_OPS);
@@ -121,13 +119,17 @@ public class GuiSchematicManager extends GuiSchematicBrowserBase implements ISel
         ButtonListenerChangeMenu.ButtonType type = ButtonListenerChangeMenu.ButtonType.MAIN_MENU;
         String label = StringUtils.translate(type.getLabelKey());
         int buttonWidth = this.getStringWidth(label) + 20;
-        this.addButton(new ButtonGeneric(this.getScreenWidth() - buttonWidth - 10, y, buttonWidth, 20, label), new ButtonListenerChangeMenu(type, null));
+
+		ButtonGeneric button = new ButtonGeneric(this.getScreenWidth() - buttonWidth - 10, y, buttonWidth, 20, label);
+        this.addButton(button, new ButtonListenerChangeMenu(type, null));
+		this.addCachedButton(button);
     }
 
     @Override
     public void onSelectionChange(@Nullable DirectoryEntry entry)
     {
-        this.clearButtons();
+//        this.clearButtons();
+	    this.clearCachedButtons();
         this.createButtons();
     }
 
@@ -178,6 +180,7 @@ public class GuiSchematicManager extends GuiSchematicBrowserBase implements ISel
         }
 
         this.addButton(button, new ButtonListener(type, this));
+		this.addCachedButton(button);
 
         return x + buttonWidth + 4;
     }
@@ -255,7 +258,7 @@ public class GuiSchematicManager extends GuiSchematicBrowserBase implements ISel
         public void setOptionListValue(IConfigOptionListEntry value)
         {
             GuiSchematicManager.this.exportType = (ExportType) value;
-            GuiSchematicManager.this.clearButtons();
+            GuiSchematicManager.this.clearCachedButtons();
             GuiSchematicManager.this.createButtons();
         }
     }
@@ -278,7 +281,7 @@ public class GuiSchematicManager extends GuiSchematicBrowserBase implements ISel
 		public void setOptionListValue(IConfigOptionListEntry value)
 		{
 			GuiSchematicManager.this.editType = (EditType) value;
-			GuiSchematicManager.this.clearButtons();
+			GuiSchematicManager.this.clearCachedButtons();
 			GuiSchematicManager.this.createButtons();
 		}
 	}
@@ -301,15 +304,15 @@ public class GuiSchematicManager extends GuiSchematicBrowserBase implements ISel
 		public void setOptionListValue(IConfigOptionListEntry value)
 		{
 			GuiSchematicManager.this.fileOpType = (FileOpType) value;
-			GuiSchematicManager.this.clearButtons();
+			GuiSchematicManager.this.clearCachedButtons();
 			GuiSchematicManager.this.createButtons();
 		}
 	}
 
-	private record ButtonListener(Type type, GuiSchematicManager gui) implements IButtonActionListener
+	private record ButtonListener(Type type, GuiSchematicManager gui) implements IButtonActionHandler
 	{
 		@Override
-		public void actionPerformedWithButton(ButtonBase button, int mouseButton)
+		public boolean handleAction(ButtonBase button, int mouseButton)
 		{
 			if (this.type == Type.EDIT_SCHEMATIC && this.gui.editType == EditType.SET_PREVIEW &&
 				mouseButton == ScanCodes.OFFSET_MOUSE_RIGHT)
@@ -320,7 +323,7 @@ public class GuiSchematicManager extends GuiSchematicBrowserBase implements ISel
 					this.gui.addMessage(MessageType.SUCCESS, "litematica.message.schematic_preview_cancelled");
 				}
 
-				return;
+				return true;
 			}
 
 			DirectoryEntry entry = this.gui.getListWidget().getLastSelectedEntry();
@@ -328,7 +331,7 @@ public class GuiSchematicManager extends GuiSchematicBrowserBase implements ISel
 			if (entry == null)
 			{
 				this.gui.addMessage(MessageType.ERROR, "litematica.error.schematic_load.no_schematic_selected");
-				return;
+				return true;
 			}
 
 			Path file = entry.getFullPath();
@@ -336,7 +339,7 @@ public class GuiSchematicManager extends GuiSchematicBrowserBase implements ISel
 			if (!Files.exists(file) || !Files.isRegularFile(file) || !Files.isReadable(file))
 			{
 				this.gui.addMessage(MessageType.ERROR, "litematica.error.schematic_load.cant_read_file", file.getFileName());
-				return;
+				return true;
 			}
 
 			FileType fileType = FileType.fromFile(entry.getFullPath());
@@ -350,16 +353,18 @@ public class GuiSchematicManager extends GuiSchematicBrowserBase implements ISel
 						LitematicaSchematic schematic = LitematicaSchematic.createFromFile(entry.getDirectory(), entry.name());
 						String oldName = schematic != null ? schematic.getMetadata().getName() : "";
 						GuiBase.openGui(new GuiTextInputFeedback(256, "litematica.gui.title.rename_schematic", oldName, this.gui, new SchematicRenamer(entry.getDirectory(), entry.name(), this.gui)));
+						return true;
 					}
 					else if (this.gui.editType == EditType.CHANGE_AUTHOR)
 					{
 						LitematicaSchematic schematic = LitematicaSchematic.createFromFile(entry.getDirectory(), entry.name());
 						String oldName = schematic != null ? schematic.getMetadata().getAuthor() : "";
 						GuiBase.openGui(new GuiTextInputFeedback(128, "litematica.gui.title.schematic_change_author", oldName, this.gui, new SchematicChangeAuthor(entry.getDirectory(), entry.name(), this.gui)));
+						return true;
 					}
 					else if (this.gui.editType == EditType.SET_PREVIEW)
 					{
-						if (GuiBase.isShiftDown() && GuiBase.isCtrlDown() && GuiBase.isAltDown())
+						if (InputUtils.isShiftDown() && InputUtils.isCtrlDown() && InputUtils.isAltDown())
 						{
 							Path imageFile = entry.getDirectory().resolve("thumb.png");
 
@@ -392,30 +397,32 @@ public class GuiSchematicManager extends GuiSchematicBrowserBase implements ISel
 											InfoUtils.showGuiAndInGameMessage(MessageType.SUCCESS, "Custom preview image set");
 										}
 
-										return;
+										return true;
 									}
-									catch (Exception ignore)
-									{
-									}
+									catch (Exception ignore) {}
 								}
 							}
 							else
 							{
 								InfoUtils.showGuiAndInGameMessage(MessageType.ERROR, "Image 'thumb.png' not found");
-								return;
+								return true;
 							}
 							InfoUtils.showGuiAndInGameMessage(MessageType.ERROR, "Failed to set custom preview image");
-							return;
+							return true;
 						}
+
 						previewGenerator = new PreviewGenerator(entry.getDirectory(), entry.name());
 						GuiBase.openGui(null);
 						InfoUtils.showGuiAndInGameMessage(MessageType.INFO, "litematica.info.schematic_manager.preview.set_preview_by_taking_a_screenshot");
+						return true;
 					}
 				}
 				else
 				{
 					this.gui.addMessage(MessageType.ERROR, "litematica.error.schematic_manager.schematic_edit.unsupported_type", file.getFileName());
 				}
+
+				return false;
 			}
 			if (this.type == Type.EXPORT_SCHEMATIC)
 			{
@@ -429,6 +436,8 @@ public class GuiSchematicManager extends GuiSchematicBrowserBase implements ISel
 				{
 					this.gui.addMessage(MessageType.ERROR, "litematica.error.schematic_manager.schematic_export.unsupported_type", file.getFileName());
 				}
+
+				return true;
 			}
 			else if (this.type == Type.IMPORT_SCHEMATIC)
 			{
@@ -445,14 +454,16 @@ public class GuiSchematicManager extends GuiSchematicBrowserBase implements ISel
 				{
 					this.gui.addMessage(MessageType.ERROR, "litematica.error.schematic_manager.schematic_import.unsupported_type", file.getFileName());
 				}
+
+				return true;
 			}
-			else if (this.type == Type.MATERIAL_LIST && (fileType == FileType.JSON || fileType == FileType.TEXT))
+			else if (this.type == Type.MATERIAL_LIST && fileType == FileType.JSON)
 			{
 				MaterialListCustom customList = MaterialListCustom.fromFile(file);
 
 				if (customList != null)
 				{
-					DataManager.setMaterialList(customList);
+					DataManager.getInstance().setMaterialList(customList);
 					GuiBase.openGui(new GuiMaterialList(customList));
 					this.gui.addMessage(MessageType.SUCCESS, "litematica.info.material_list.custom_loaded", file.getFileName());
 				}
@@ -460,6 +471,8 @@ public class GuiSchematicManager extends GuiSchematicBrowserBase implements ISel
 				{
 					this.gui.addMessage(MessageType.ERROR, "litematica.error.material_list.custom_load_failed", file.getFileName());
 				}
+
+				return true;
 			}
 			else if (this.type == Type.FILE_OPS)
 			{
@@ -467,18 +480,23 @@ public class GuiSchematicManager extends GuiSchematicBrowserBase implements ISel
 				{
 					FileRenamer renamer = new FileRenamer(file, this.gui.getListWidget(), Configs.Generic.DISPLAY_FILE_OPS_FEEDBACK.getBooleanValue());
 					GuiBase.openGui(new GuiTextInputFeedback(256, "litematica.gui.title.rename_file", entry.name(), this.gui, renamer));
+					return true;
 				}
 				else if (this.gui.fileOpType == FileOpType.COPY_FILE)
 				{
 					FileCopier copier = new FileCopier(file, this.gui.getListWidget(), Configs.Generic.DISPLAY_FILE_OPS_FEEDBACK.getBooleanValue());
 					GuiBase.openGui(new GuiTextInputFeedback(256, "litematica.gui.title.copy_file", entry.name(), this.gui, copier));
+					return true;
 				}
 				else if (this.gui.fileOpType == FileOpType.DELETE_FILE)
 				{
 					FileDeleter deleter = new FileDeleter(entry.getFullPath(), this.gui.getListWidget(), Configs.Generic.DISPLAY_FILE_OPS_FEEDBACK.getBooleanValue());
 					GuiBase.openGui(new GuiConfirmAction(400, "litematica.gui.title.confirm_file_deletion", deleter, this.gui, "litematica.gui.message.confirm_file_deletion", entry.name()));
+					return true;
 				}
 			}
+
+			return false;
 		}
 
 		public enum Type
@@ -521,8 +539,7 @@ public class GuiSchematicManager extends GuiSchematicBrowserBase implements ISel
 		}
 	}
 
-	private record SchematicRenamer(Path dir, String fileName, GuiSchematicManager gui)
-			implements IStringConsumerFeedback
+	private record SchematicRenamer(Path dir, String fileName, GuiSchematicManager gui) implements IStringConsumerFeedback
 	{
 		@Override
 		public boolean setString(String string)
@@ -549,8 +566,7 @@ public class GuiSchematicManager extends GuiSchematicBrowserBase implements ISel
 		}
 	}
 
-	private record SchematicChangeAuthor(Path dir, String fileName, GuiSchematicManager gui)
-			implements IStringConsumerFeedback
+	private record SchematicChangeAuthor(Path dir, String fileName, GuiSchematicManager gui) implements IStringConsumerFeedback
 	{
 		@Override
 		public boolean setString(String string)

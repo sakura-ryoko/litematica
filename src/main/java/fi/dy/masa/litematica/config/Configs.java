@@ -10,14 +10,17 @@ import com.google.gson.JsonObject;
 
 import net.minecraft.client.Minecraft;
 
+import fi.dy.masa.malilib.MaLiLibReference;
 import fi.dy.masa.malilib.config.ConfigUtils;
 import fi.dy.masa.malilib.config.HudAlignment;
 import fi.dy.masa.malilib.config.IConfigBase;
 import fi.dy.masa.malilib.config.IConfigHandler;
 import fi.dy.masa.malilib.config.options.*;
+import fi.dy.masa.malilib.gui.Message;
 import fi.dy.masa.malilib.hotkeys.IHotkey;
 import fi.dy.masa.malilib.registry.Registry;
 import fi.dy.masa.malilib.util.FileUtils;
+import fi.dy.masa.malilib.util.InfoUtils;
 import fi.dy.masa.malilib.util.MathUtils;
 import fi.dy.masa.malilib.util.MessageOutputType;
 import fi.dy.masa.malilib.util.data.json.JsonUtils;
@@ -54,7 +57,7 @@ public class Configs implements IConfigHandler
         public static final ConfigOptionList    SELECTION_CORNERS_MODE      = new ConfigOptionList("selectionCornersMode", CornerSelectionMode.CORNERS).apply(GENERIC_KEY);
 
         public static final ConfigBoolean       CUSTOM_SCHEMATIC_BASE_DIRECTORY_ENABLED = new ConfigBoolean("customSchematicBaseDirectoryEnabled", false).apply(GENERIC_KEY);
-        public static final ConfigString        CUSTOM_SCHEMATIC_BASE_DIRECTORY         = new ConfigString( "customSchematicBaseDirectory", DataManager.getDefaultBaseSchematicDirectory().toAbsolutePath().toString()).apply(GENERIC_KEY);
+        public static final ConfigString        CUSTOM_SCHEMATIC_BASE_DIRECTORY         = new ConfigString( "customSchematicBaseDirectory", DataManager.getInstance().getDefaultBaseSchematicDirectory().toAbsolutePath().toString()).apply(GENERIC_KEY);
 
         public static final ConfigBoolean       AREAS_PER_WORLD             = new ConfigBoolean("areaSelectionsPerWorld", true).apply(GENERIC_KEY);
         public static final ConfigBoolean       CHANGE_SELECTED_CORNER      = new ConfigBoolean("changeSelectedCornerOnMove", true).apply(GENERIC_KEY);
@@ -100,9 +103,6 @@ public class Configs implements IConfigHandler
         public static final ConfigBoolean       ITEM_USE_PACKET_CHECK_BYPASS= new ConfigBoolean("itemUsePacketCheckBypass", true).apply(GENERIC_KEY);
         public static final ConfigBoolean       LAYER_MODE_DYNAMIC          = new ConfigBoolean("layerModeFollowsPlayer", false).apply(GENERIC_KEY);
         public static final ConfigBoolean       LOAD_ENTIRE_SCHEMATICS      = new ConfigBoolean("loadEntireSchematics", false).apply(GENERIC_KEY);
-//        public static final ConfigBoolean       MATERIAL_LIST_CONTAINER_SCAN          = new ConfigBoolean("materialListContainerScan", false).apply(GENERIC_KEY);
-//        public static final ConfigBoolean       MATERIAL_LIST_CONTAINER_SCAN_SHULKERS = new ConfigBoolean("materialListContainerScanShulkers", false).apply(GENERIC_KEY);
-//        public static final ConfigBoolean       MATERIAL_LIST_CONTAINER_SCAN_BUNDLES  = new ConfigBoolean("materialListContainerScanBundles", false).apply(GENERIC_KEY);
         public static final ConfigBoolean       MATERIAL_LIST_COUNT_ENDER_CACHE       = new ConfigBoolean("materialListCountEnderCache", false).apply(GENERIC_KEY);
         public static final ConfigBoolean       MATERIAL_LIST_IGNORE_ITEM_FRAME_ITEMS= new ConfigBoolean("materialListIgnoreItemFrameItems", false).apply(GENERIC_KEY);
         public static final ConfigBoolean       MATERIAL_LIST_IGNORE_STATE  = new ConfigBoolean("materialListIgnoreState", false).apply(GENERIC_KEY);
@@ -181,10 +181,7 @@ public class Configs implements IConfigHandler
                 HIGHLIGHT_BLOCK_IN_INV,
                 ITEM_USE_PACKET_CHECK_BYPASS,
                 LAYER_MODE_DYNAMIC,
-                //LOAD_ENTIRE_SCHEMATICS,
-//                MATERIAL_LIST_CONTAINER_SCAN,
-//                MATERIAL_LIST_CONTAINER_SCAN_SHULKERS,
-//                MATERIAL_LIST_CONTAINER_SCAN_BUNDLES,
+//                LOAD_ENTIRE_SCHEMATICS,
                 MATERIAL_LIST_COUNT_ENDER_CACHE,
                 MATERIAL_LIST_IGNORE_ITEM_FRAME_ITEMS,
                 MATERIAL_LIST_IGNORE_STATE,
@@ -423,9 +420,8 @@ public class Configs implements IConfigHandler
         public static final ConfigInteger       TOOL_HUD_OFFSET_X                   = new ConfigInteger("toolHudOffsetX", 1, 0, 32000).apply(INFO_OVERLAYS_KEY);
         public static final ConfigInteger       TOOL_HUD_OFFSET_Y                   = new ConfigInteger("toolHudOffsetY", 1, 0, 32000).apply(INFO_OVERLAYS_KEY);
         public static final ConfigDouble        TOOL_HUD_SCALE                      = new ConfigDouble( "toolHudScale", 1, 0.1, 4).apply(INFO_OVERLAYS_KEY);
-        // FIXME 26.4 (Spell correctly)
-        public static final ConfigDouble        VERIFIER_ERROR_HIGHLIGHT_ALPHA      = new ConfigDouble("verifierErrorHilightAlpha", 0.2, 0, 1).apply(INFO_OVERLAYS_KEY);
-        public static final ConfigInteger       VERIFIER_ERROR_HIGHLIGHT_MAX_POSITIONS = new ConfigInteger("verifierErrorHilightMaxPositions", 1000, 1, 1000000).apply(INFO_OVERLAYS_KEY);
+        public static final ConfigDouble        VERIFIER_ERROR_HIGHLIGHT_ALPHA      = new ConfigDouble("verifierErrorHighlightAlpha", 0.2, 0, 1).apply(INFO_OVERLAYS_KEY);
+        public static final ConfigInteger       VERIFIER_ERROR_HIGHLIGHT_MAX_POSITIONS = new ConfigInteger("verifierErrorHighlightMaxPositions", 1000, 1, 1000000).apply(INFO_OVERLAYS_KEY);
         public static final ConfigBoolean       VERIFIER_OVERLAY_ENABLED            = new ConfigBoolean("verifierOverlayEnabled", true).apply(INFO_OVERLAYS_KEY);
         public static final ConfigBoolean       WARN_DISABLED_RENDERING             = new ConfigBoolean("warnDisabledRendering", true).apply(INFO_OVERLAYS_KEY);
 
@@ -467,8 +463,7 @@ public class Configs implements IConfigHandler
     public static class Colors
     {
         public static final ConfigColor AREA_SELECTION_BOX_SIDE_COLOR       = new ConfigColor("areaSelectionBoxSideColor",          "#30FFFFFF").apply(COLORS_KEY);
-        // FIXME 26.4 (Spell Correctly)
-        public static final ConfigColor HIGHLIGHT_BLOCK_IN_INV_COLOR        = new ConfigColor("hightlightBlockInInventoryColor", "#30FF30FF").apply(COLORS_KEY);
+        public static final ConfigColor HIGHLIGHT_BLOCK_IN_INV_COLOR        = new ConfigColor("highlightBlockInInventoryColor", "#30FF30FF").apply(COLORS_KEY);
         public static final ConfigColor MATERIAL_LIST_HUD_ITEM_COUNTS       = new ConfigColor("materialListHudItemCountsColor",     "#FFFFAA00").apply(COLORS_KEY);
         public static final ConfigColor REBUILD_BREAK_OVERLAY_COLOR         = new ConfigColor("schematicRebuildBreakPlaceOverlayColor", "#4C33CC33").apply(COLORS_KEY);
         public static final ConfigColor REBUILD_BREAK_EXCEPT_OVERLAY_COLOR  = new ConfigColor("schematicRebuildBreakExceptPlaceOverlayColor", "#4CF03030").apply(COLORS_KEY);
@@ -524,13 +519,21 @@ public class Configs implements IConfigHandler
         if (Minecraft.getInstance().level != null)
         {
             PlacementManagerDaemonHandler.INSTANCE.checkThreadCount(true);
-            DataManager.setToolItem(Generic.TOOL_ITEM.getStringValue());
+            DataManager.getInstance().setToolItem(Generic.TOOL_ITEM.getStringValue());
             DataManager.getInstance().setToolItemComponents(Generic.TOOL_ITEM_COMPONENTS.getStringValue(), Minecraft.getInstance().level.registryAccess());
+
+            if (Generic.CUSTOM_SCHEMATIC_BASE_DIRECTORY_ENABLED.getBooleanValue() &&
+                !DataManager.getInstance().getSchematicsBaseDirectory().startsWith(FileUtils.getMinecraftDirectory()) &&
+                MaLiLibReference.IS_SANDBOXED && !DataManager.getInstance().hasSandboxWarning())
+            {
+                InfoUtils.showGuiOrInGameMessage(Message.MessageType.WARNING, "litematica.message.warn.sandbox_enabled");
+                DataManager.getInstance().setSandboxWarning(true);
+            }
         }
 
         VoxyCompat.checkConfig();
         InventoryUtils.setPickBlockableSlots(Generic.PICK_BLOCKABLE_SLOTS.getStringValue());
-        DataManager.getSelectionManager().checkSelectionModeConfig();
+        DataManager.getInstance().getSelectionManager().checkSelectionModeConfig();
 	    LitematicaDebugHud.INSTANCE.checkConfig();
     }
 

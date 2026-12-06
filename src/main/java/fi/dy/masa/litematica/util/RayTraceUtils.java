@@ -85,12 +85,12 @@ public class RayTraceUtils
         HitResult result = getRayTraceFromEntity(world, entity, false, range);
         double closestVanilla = result.getType() != HitResult.Type.MISS ? result.getLocation().distanceTo(eyesPos) : -1D;
 
-        AreaSelection area = DataManager.getSelectionManager().getCurrentSelection();
+        AreaSelection area = DataManager.getInstance().getSelectionManager().getCurrentSelection();
         RayTraceWrapper wrapper = null;
 
         clearTraceVars();
 
-        if (DataManager.getToolMode().getUsesSchematic() == false && area != null)
+        if (DataManager.getInstance().getToolMode().getUsesSchematic() == false && area != null)
         {
             for (Box box : area.getAllSubRegionBoxes())
             {
@@ -112,9 +112,9 @@ public class RayTraceUtils
             }
         }
 
-        if (DataManager.getToolMode().getUsesSchematic())
+        if (DataManager.getInstance().getToolMode().getUsesSchematic())
         {
-            for (SchematicPlacement placement : DataManager.getSchematicPlacementManager().getAllSchematicsPlacements())
+            for (SchematicPlacement placement : DataManager.getInstance().getSchematicPlacementManager().getAllSchematicsPlacements())
             {
                 if (placement.isEnabled())
                 {
@@ -404,7 +404,7 @@ public class RayTraceUtils
             }
         }
 
-        SchematicPlacement placement = DataManager.getSchematicPlacementManager().getSelectedSchematicPlacement();
+        SchematicPlacement placement = DataManager.getInstance().getSchematicPlacementManager().getSelectedSchematicPlacement();
 
         if (includeVerifier && placement != null && placement.hasVerifier())
         {
@@ -532,7 +532,7 @@ public class RayTraceUtils
         if (furthestTrace == null && side != null && closestVanillaPos != null)
         {
             BlockPos pos = closestVanillaPos.relative(side);
-            LayerRange layerRange = DataManager.getRenderLayerRange();
+            LayerRange layerRange = DataManager.getInstance().getRenderLayerRange();
 
             if (layerRange.isPositionWithinRange(pos) &&
                 worldSchematic.getBlockState(pos).isAir() == false &&
@@ -664,7 +664,7 @@ public class RayTraceUtils
             return null;
         }
 
-        LayerRange range = DataManager.getRenderLayerRange();
+        LayerRange range = DataManager.getInstance().getRenderLayerRange();
         RayTraceCalcsData data = new RayTraceCalcsData(start, end, range, fluidMode);
 
         BlockState blockState = world.getBlockState(data.blockPos);
@@ -787,7 +787,7 @@ public class RayTraceUtils
             return ImmutableList.of();
         }
 
-        LayerRange range = DataManager.getRenderLayerRange();
+        LayerRange range = DataManager.getInstance().getRenderLayerRange();
         RayTraceCalcsData data = new RayTraceCalcsData(start, end, range, fluidMode);
 
         BlockState blockState = world.getBlockState(data.blockPos);
@@ -1176,7 +1176,7 @@ public class RayTraceUtils
         if (furthestTrace == null)
         {
             BlockPos pos = closestVanillaPos.relative(entityTrace.getEntity().getNearestViewDirection());
-            LayerRange layerRange = DataManager.getRenderLayerRange();
+            LayerRange layerRange = DataManager.getInstance().getRenderLayerRange();
 
             if (layerRange.isPositionWithinRange(pos) &&
                 worldSchematic.getBlockState(pos) != Blocks.AIR.defaultBlockState() &&
@@ -1221,7 +1221,7 @@ public class RayTraceUtils
         }
 
         fi.dy.masa.malilib.util.game.RayTraceUtils.RayTraceCalculationData data = new fi.dy.masa.malilib.util.game.RayTraceUtils.RayTraceCalculationData(start, end, fi.dy.masa.malilib.util.game.RayTraceUtils.RayTraceFluidHandling.SOURCE_ONLY,
-                                                                                                                                                         fi.dy.masa.malilib.util.game.RayTraceUtils.BLOCK_FILTER_NON_AIR, DataManager.getRenderLayerRange());
+                                                                                                                                                         fi.dy.masa.malilib.util.game.RayTraceUtils.BLOCK_FILTER_NON_AIR, DataManager.getInstance().getRenderLayerRange());
         List<BlockHitResult> hits = new ArrayList<>();
 
         while (--maxSteps >= 0)

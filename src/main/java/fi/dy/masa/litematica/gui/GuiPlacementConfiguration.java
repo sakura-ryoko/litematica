@@ -10,10 +10,7 @@ import fi.dy.masa.malilib.gui.GuiListBase;
 import fi.dy.masa.malilib.gui.GuiTextFieldGeneric;
 import fi.dy.masa.malilib.gui.GuiTextFieldInteger;
 import fi.dy.masa.malilib.gui.Message.MessageType;
-import fi.dy.masa.malilib.gui.button.ButtonBase;
-import fi.dy.masa.malilib.gui.button.ButtonGeneric;
-import fi.dy.masa.malilib.gui.button.ButtonOnOff;
-import fi.dy.masa.malilib.gui.button.IButtonActionListener;
+import fi.dy.masa.malilib.gui.button.*;
 import fi.dy.masa.malilib.gui.interfaces.ISelectionListener;
 import fi.dy.masa.malilib.gui.interfaces.ITextFieldListener;
 import fi.dy.masa.malilib.gui.widgets.WidgetCheckBox;
@@ -21,6 +18,7 @@ import fi.dy.masa.malilib.gui.wrappers.TextFieldType;
 import fi.dy.masa.malilib.util.GuiUtils;
 import fi.dy.masa.malilib.util.StringUtils;
 import fi.dy.masa.malilib.util.gui.GuiObfuscatedUtils;
+import fi.dy.masa.malilib.util.input.InputUtils;
 import fi.dy.masa.malilib.util.input.ScanCodes;
 import fi.dy.masa.malilib.util.position.PositionUtils.CoordinateType;
 import fi.dy.masa.litematica.config.Configs;
@@ -337,26 +335,20 @@ public class GuiPlacementConfiguration  extends GuiListBase<SubRegionPlacement, 
         return new WidgetListPlacementSubRegions(listX, listY, this.getBrowserWidth(), this.getBrowserHeight(), this);
     }
 
-    public record ButtonListener(Type type, SchematicPlacement placement, GuiPlacementConfiguration parent)
-            implements IButtonActionListener
+    public record ButtonListener(Type type, SchematicPlacement placement, GuiPlacementConfiguration parent) implements IButtonActionHandler
     {
         @Override
-        public void actionPerformedWithButton(ButtonBase button, int mouseButton)
+        public boolean handleAction(ButtonBase button, int mouseButton)
         {
             Minecraft mc = Minecraft.getInstance();
-
-            if (mc.player == null)
-            {
-                return;
-            }
-
+            if (mc.player == null) { return false; }
             int amount = mouseButton == ScanCodes.OFFSET_MOUSE_RIGHT ? -1 : 1;
 
-            if (GuiBase.isShiftDown())
+            if (InputUtils.isShiftDown())
             {
                 amount *= 8;
             }
-            if (GuiBase.isAltDown())
+            if (InputUtils.isAltDown())
             {
                 amount *= 4;
             }
@@ -450,7 +442,7 @@ public class GuiPlacementConfiguration  extends GuiListBase<SubRegionPlacement, 
                     MaterialListBase materialList = this.placement.getMaterialList();
                     materialList.reCreateMaterialList();
                     GuiMaterialList gui = new GuiMaterialList(materialList);
-                    DataManager.setMaterialList(materialList); // Remember the last opened material list for the hotkey to (re-) open it
+                    DataManager.getInstance().setMaterialList(materialList); // Remember the last opened material list for the hotkey to (re-) open it
                     gui.setParent(this.parent);
                     GuiBase.openGui(gui);
                     break;
@@ -458,6 +450,7 @@ public class GuiPlacementConfiguration  extends GuiListBase<SubRegionPlacement, 
             }
 
             this.parent.initGui(); // Re-create buttons/text fields
+            return true;
         }
 
         public enum Type
@@ -554,10 +547,7 @@ public class GuiPlacementConfiguration  extends GuiListBase<SubRegionPlacement, 
         @Override
         public void onSelectionChange(WidgetCheckBox entry)
         {
-            if (entry == null)
-            {
-                return;
-            }
+            if (entry == null) { return; }
             this.placement.setCoordinateLocked(this.type, entry.isChecked());
         }
     }

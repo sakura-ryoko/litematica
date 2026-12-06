@@ -466,8 +466,9 @@ public class WorldUtils
 
         StructureTemplate template = new StructureTemplate();
         template.fillFromWorld(holder.world(), BlockPos.ZERO, size, ignoreEntities == false, List.of(Blocks.STRUCTURE_VOID));
+        template.author = Minecraft.getInstance().player.getName().getString();
 
-//        world.clearEntities();
+        //        world.clearEntities();
         TemporaryWorldManager.INSTANCE.removeTemporaryWorld("litematic_to_structure");
         return template;
     }
@@ -694,7 +695,7 @@ public class WorldUtils
     @Deprecated
     public static void easyPlaceOnUseTick(Minecraft mc)
     {
-        if (mc.player != null && DataManager.getToolMode() != ToolMode.REBUILD &&
+        if (mc.player != null && DataManager.getInstance().getToolMode() != ToolMode.REBUILD &&
             Configs.Generic.EASY_PLACE_MODE.getBooleanValue() &&
             Configs.Generic.EASY_PLACE_HOLD_ENABLED.getBooleanValue() &&
             Hotkeys.EASY_PLACE_ACTIVATION.getKeybind().isKeybindHeld() &&
@@ -712,7 +713,7 @@ public class WorldUtils
     {
         if (Configs.Generic.EASY_PLACE_MODE.getBooleanValue() &&
             Configs.Generic.EASY_PLACE_POST_REWRITE.getBooleanValue() == false &&
-            DataManager.getToolMode() != ToolMode.REBUILD)
+            DataManager.getInstance().getToolMode() != ToolMode.REBUILD)
         {
             InteractionResult result = doEasyPlaceAction(mc);
 
@@ -916,7 +917,7 @@ public class WorldUtils
 
     public static boolean isPositionWithinRangeOfSchematicRegions(BlockPos pos, int range)
     {
-        SchematicPlacementManager manager = DataManager.getSchematicPlacementManager();
+        SchematicPlacementManager manager = DataManager.getInstance().getSchematicPlacementManager();
         final int x = pos.getX();
         final int y = pos.getY();
         final int z = pos.getZ();

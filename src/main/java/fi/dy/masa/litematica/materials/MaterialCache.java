@@ -31,6 +31,8 @@ public class MaterialCache
 
     protected final IdentityHashMap<BlockState, ItemStack> buildItemsForStates = new IdentityHashMap<>();
     protected final IdentityHashMap<BlockState, ItemStack> displayItemsForStates = new IdentityHashMap<>();
+    protected final IdentityHashMap<MaterialListBlockEntityInfo, ItemStack> buildItemsForTiles = new IdentityHashMap<>();
+    protected final IdentityHashMap<MaterialListBlockEntityInfo, ItemStack> displayItemsForTiles = new IdentityHashMap<>();
     protected final IdentityHashMap<MaterialListEntityInfo, ItemStack> buildItemsForEntities = new IdentityHashMap<>();
     protected final IdentityHashMap<MaterialListEntityInfo, ItemStack> displayItemsForEntities = new IdentityHashMap<>();
 
@@ -45,6 +47,8 @@ public class MaterialCache
     {
         this.buildItemsForStates.clear();
         this.displayItemsForStates.clear();
+        this.buildItemsForTiles.clear();
+        this.displayItemsForTiles.clear();
         this.buildItemsForEntities.clear();
         this.displayItemsForEntities.clear();
     }
@@ -73,6 +77,47 @@ public class MaterialCache
         return stack;
     }
 
+    public ItemStack getItemForDisplayNameForState(BlockState state)
+    {
+        ItemStack stack = this.displayItemsForStates.get(state);
+
+        if (stack == null || ItemUtils.isStale(stack))
+        {
+            stack = this.getItemForStateFromWorld(state, false);
+        }
+
+        return stack;
+    }
+
+    public ItemStack getRequiredBuildItemForTile(MaterialListBlockEntityInfo info)
+    {
+        return this.getRequiredBuildItemForTile(info, null);
+    }
+
+    public ItemStack getRequiredBuildItemForTile(MaterialListBlockEntityInfo info, @Nullable Level world)
+    {
+        ItemStack stack = this.buildItemsForTiles.get(info);
+
+        if (stack == null || ItemUtils.isStale(stack))
+        {
+            stack = this.getItemForTileFromWorld(info, world, true);
+        }
+
+        return stack;
+    }
+
+    public ItemStack getItemForDisplayNameForTile(MaterialListBlockEntityInfo info)
+    {
+        ItemStack stack = this.displayItemsForTiles.get(info);
+
+        if (stack == null || ItemUtils.isStale(stack))
+        {
+            stack = this.getItemForTileFromWorld(info, false);
+        }
+
+        return stack;
+    }
+
     public ItemStack getRequiredBuildItemForEntity(MaterialListEntityInfo info)
     {
         return this.getRequiredBuildItemForEntity(info, null);
@@ -85,18 +130,6 @@ public class MaterialCache
         if (stack == null || ItemUtils.isStale(stack))
         {
             stack = this.getItemForEntityFromWorld(info, world, true);
-        }
-
-        return stack;
-    }
-
-    public ItemStack getItemForDisplayNameForState(BlockState state)
-    {
-        ItemStack stack = this.displayItemsForStates.get(state);
-
-        if (stack == null || ItemUtils.isStale(stack))
-        {
-            stack = this.getItemForStateFromWorld(state, false);
         }
 
         return stack;
@@ -151,6 +184,54 @@ public class MaterialCache
         else
         {
             this.displayItemsForStates.put(state, stack);
+        }
+
+        return stack;
+    }
+
+    protected ItemStack getItemForTileFromWorld(MaterialListBlockEntityInfo info, boolean isBuildItem)
+    {
+        return this.getItemForTileFromWorld(info, null, isBuildItem);
+    }
+
+    protected ItemStack getItemForTileFromWorld(MaterialListBlockEntityInfo info, @Nullable Level world, boolean isBuildItem)
+    {
+        ItemStack stack = null;
+
+        if (world == null)
+        {
+            stack = info.pickStack().copy();
+        }
+        else
+        {
+            // FIXME (Tile Entity)
+            NbtView view = NbtView.getReader(info.data(), world.registryAccess());
+            Optional<Entity> opt = EntityType.create(view.getReader(), world, new EntitySpawnRequest(EntitySpawnReason.LOAD, true));
+
+            if (opt.isPresent())
+            {
+                Entity entity = opt.get();
+                stack = entity.getPickResult();
+
+                if (stack != null && !stack.isEmpty())
+                {
+                    info = new MaterialListBlockEntityInfo(info.pos(), info.state(), info.data(), stack.copy());
+                }
+            }
+        }
+
+        if (stack == null || stack.isEmpty())
+        {
+            stack = ItemStack.EMPTY;
+        }
+
+        if (isBuildItem)
+        {
+            this.buildItemsForTiles.put(info, stack);
+        }
+        else
+        {
+            this.displayItemsForTiles.put(info, stack);
         }
 
         return stack;

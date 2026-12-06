@@ -62,9 +62,9 @@ public class SelectionManager
 
     public SelectionMode getSelectionMode()
     {
-        if (DataManager.getSchematicProjectsManager().hasProjectOpen())
+        if (DataManager.getInstance().getSchematicProjectsManager().hasProjectOpen())
         {
-            SchematicProject project = DataManager.getSchematicProjectsManager().getCurrentProject();
+            SchematicProject project = DataManager.getInstance().getSchematicProjectsManager().getCurrentProject();
             return project != null ? project.getSelectionMode() : SelectionMode.SIMPLE;
         }
 
@@ -82,9 +82,9 @@ public class SelectionManager
 
     public void switchSelectionMode()
     {
-        if (DataManager.getSchematicProjectsManager().hasProjectOpen())
+        if (DataManager.getInstance().getSchematicProjectsManager().hasProjectOpen())
         {
-            SchematicProject project = DataManager.getSchematicProjectsManager().getCurrentProject();
+            SchematicProject project = DataManager.getInstance().getSchematicProjectsManager().getCurrentProject();
 
             if (project != null)
             {
@@ -115,7 +115,7 @@ public class SelectionManager
 
     public boolean hasNormalSelection()
     {
-        if (DataManager.getSchematicProjectsManager().hasProjectOpen())
+        if (DataManager.getInstance().getSchematicProjectsManager().hasProjectOpen())
         {
             return true;
         }
@@ -126,9 +126,9 @@ public class SelectionManager
     @Nullable
     public AreaSelection getCurrentSelection()
     {
-        if (DataManager.getSchematicProjectsManager().hasProjectOpen())
+        if (DataManager.getInstance().getSchematicProjectsManager().hasProjectOpen())
         {
-            SchematicProject project = DataManager.getSchematicProjectsManager().getCurrentProject();
+            SchematicProject project = DataManager.getInstance().getSchematicProjectsManager().getCurrentProject();
 
             if (project != null)
             {
@@ -152,7 +152,7 @@ public class SelectionManager
 
     public AreaSelectionSimple getSimpleSelection()
     {
-        return DataManager.getSimpleArea();
+        return DataManager.getInstance().getSimpleArea();
     }
 
     @Nullable
@@ -366,7 +366,7 @@ public class SelectionManager
 
     public boolean createNewSubRegion(Minecraft mc, boolean printMessage)
     {
-        SelectionManager sm = DataManager.getSelectionManager();
+        SelectionManager sm = DataManager.getInstance().getSelectionManager();
         AreaSelection selection = sm.getCurrentSelection();
 
         if (selection != null && mc.player != null)
@@ -400,7 +400,7 @@ public class SelectionManager
 
     public boolean createNewSubRegionIfDoesntExist(String name, Minecraft mc, IMessageConsumer feedback)
     {
-        SelectionManager sm = DataManager.getSelectionManager();
+        SelectionManager sm = DataManager.getInstance().getSelectionManager();
         AreaSelection selection = sm.getCurrentSelection();
 
         if (selection != null && mc.player != null)

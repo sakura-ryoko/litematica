@@ -2,6 +2,7 @@ package fi.dy.masa.litematica.gui.widgets;
 
 import java.util.List;
 import javax.annotation.Nullable;
+
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -10,10 +11,11 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
+
 import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.gui.button.ButtonBase;
 import fi.dy.masa.malilib.gui.button.ButtonGeneric;
-import fi.dy.masa.malilib.gui.button.IButtonActionListener;
+import fi.dy.masa.malilib.gui.button.IButtonActionHandler;
 import fi.dy.masa.malilib.gui.widgets.WidgetListEntrySortable;
 import fi.dy.masa.malilib.render.GuiContext;
 import fi.dy.masa.malilib.render.RenderUtils;
@@ -65,19 +67,19 @@ public class WidgetSchematicVerificationResult extends WidgetListEntrySortable<B
         this.isOdd = isOdd;
 
         // Main header
-        if (entry.header1 != null && entry.header2 != null)
+        if (entry.header1() != null && entry.header2() != null)
         {
-            this.header1 = entry.header1;
-            this.header2 = entry.header2;
+            this.header1 = entry.header1();
+            this.header2 = entry.header2();
             this.header3 = GuiBase.TXT_BOLD + StringUtils.translate(HEADER_COUNT) + GuiBase.TXT_RST;
             this.mismatchInfo = null;
             this.count = 0;
             this.buttonIgnore = null;
         }
         // Category title
-        else if (entry.header1 != null)
+        else if (entry.header1() != null)
         {
-            this.header1 = entry.header1;
+            this.header1 = entry.header1();
             this.header2 = null;
             this.header3 = null;
             this.mismatchInfo = null;
@@ -90,10 +92,10 @@ public class WidgetSchematicVerificationResult extends WidgetListEntrySortable<B
             this.header1 = null;
             this.header2 = null;
             this.header3 = null;
-            this.mismatchInfo = new BlockMismatchInfo(entry.blockMismatch.stateExpected(), entry.blockMismatch.stateFound());
-            this.count = entry.blockMismatch.count();
+            this.mismatchInfo = new BlockMismatchInfo(entry.blockMismatch().stateExpected(), entry.blockMismatch().stateFound());
+            this.count = entry.blockMismatch().count();
 
-            if (entry.mismatchType != MismatchType.CORRECT_STATE)
+            if (entry.mismatchType() != MismatchType.CORRECT_STATE)
             {
                 this.buttonIgnore = this.createButton(this.x + this.width, y + 1, ButtonListener.ButtonType.IGNORE_MISMATCH);
             }
@@ -167,7 +169,7 @@ public class WidgetSchematicVerificationResult extends WidgetListEntrySortable<B
             return true;
         }
 
-        if (this.mismatchEntry.type != BlockMismatchEntry.Type.HEADER)
+        if (this.mismatchEntry.type() != BlockMismatchEntry.Type.HEADER)
         {
             return false;
         }
@@ -203,20 +205,20 @@ public class WidgetSchematicVerificationResult extends WidgetListEntrySortable<B
 
     protected boolean shouldRenderAsSelected()
     {
-        if (this.mismatchEntry.type == BlockMismatchEntry.Type.CATEGORY_TITLE)
+        if (this.mismatchEntry.type() == BlockMismatchEntry.Type.CATEGORY_TITLE)
         {
-            return this.verifier.isMismatchCategorySelected(this.mismatchEntry.mismatchType);
+            return this.verifier.isMismatchCategorySelected(this.mismatchEntry.mismatchType());
         }
-        else if (this.mismatchEntry.type == BlockMismatchEntry.Type.DATA)
+        else if (this.mismatchEntry.type() == BlockMismatchEntry.Type.DATA)
         {
-            return this.verifier.isMismatchEntrySelected(this.mismatchEntry.blockMismatch);
+            return this.verifier.isMismatchEntrySelected(this.mismatchEntry.blockMismatch());
         }
 
         return false;
     }
 
     @Override
-    public void render(GuiContext ctx, int mouseX, int mouseY, boolean selected)
+    public void render(GuiContext ctx, boolean selected)
     {
         selected = this.shouldRenderAsSelected();
 
@@ -224,11 +226,11 @@ public class WidgetSchematicVerificationResult extends WidgetListEntrySortable<B
         int color = 0xA0303030;
 
         // Draw a lighter background for the hovered and the selected entry
-        if (selected)
+        if (selected || this.isSelected())
         {
             color = 0xA0707070;
         }
-        else if (this.isMouseOver(mouseX, mouseY))
+        else if (this.isMouseOver(ctx.mouseX(), ctx.mouseY()))
         {
             color = 0xA0505050;
         }
@@ -238,11 +240,13 @@ public class WidgetSchematicVerificationResult extends WidgetListEntrySortable<B
             color = 0xA0101010;
         }
 
-        RenderUtils.drawRect(ctx, this.x, this.y, this.width, this.height, color);
+//        RenderUtils.drawRect(ctx, this.x, this.y, this.width, this.height, color);
+        ctx.drawRect(this.x, this.y, this.width, this.height, color);
 
-        if (selected)
+        if (selected || this.isSelected())
         {
-            RenderUtils.drawOutline(ctx, this.x, this.y, this.width, this.height, 0xFFE0E0E0);
+//            RenderUtils.drawOutline(ctx, this.x, this.y, this.width, this.height, 0xFFE0E0E0);
+            ctx.drawOutline(this.x, this.y, this.width, this.height, 0xFFE0E0E0);
         }
 
         int x1 = this.getColumnPosX(0);
@@ -257,19 +261,19 @@ public class WidgetSchematicVerificationResult extends WidgetListEntrySortable<B
             this.drawString(ctx, x2, y, color, this.header2);
             this.drawString(ctx, x3, y, color, this.header3);
 
-            this.renderColumnHeader(ctx, mouseX, mouseY, Icons.ARROW_DOWN, Icons.ARROW_UP);
+            this.renderColumnHeader(ctx, ctx.mouseX(), ctx.mouseY(), Icons.ARROW_DOWN, Icons.ARROW_UP);
         }
         else if (this.header1 != null)
         {
             this.drawString(ctx, this.x + 4, this.y + 7, color, this.header1);
         }
         else if (this.mismatchInfo != null &&
-                (this.mismatchEntry.mismatchType != MismatchType.CORRECT_STATE ||
-                 this.mismatchEntry.blockMismatch.stateExpected().isAir() == false))
+                (this.mismatchEntry.mismatchType() != MismatchType.CORRECT_STATE ||
+                 this.mismatchEntry.blockMismatch().stateExpected().isAir() == false))
         {
             this.drawString(ctx, x1 + 20, y, color, this.mismatchInfo.nameExpected);
 
-            if (this.mismatchEntry.mismatchType != MismatchType.CORRECT_STATE)
+            if (this.mismatchEntry.mismatchType() != MismatchType.CORRECT_STATE)
             {
                 this.drawString(ctx, x2 + 20, y, color, this.mismatchInfo.nameFound);
             }
@@ -277,7 +281,8 @@ public class WidgetSchematicVerificationResult extends WidgetListEntrySortable<B
             this.drawString(ctx, x3, y, color, String.valueOf(this.count));
 
             y = this.y + 3;
-            RenderUtils.drawRect(ctx, x1, y, 16, 16, 0x20FFFFFF); // light background for the item
+//            RenderUtils.drawRect(ctx, x1, y, 16, 16, 0x20FFFFFF); // light background for the item
+            ctx.drawRect(x1, y, 16, 16, 0x20FFFFFF); // light background for the item
 
 //            boolean useBlockModelConfig = Configs.Visuals.SCHEMATIC_VERIFIER_BLOCK_MODELS.getBooleanValue();
             boolean useBlockModelConfig = false;
@@ -300,9 +305,10 @@ public class WidgetSchematicVerificationResult extends WidgetListEntrySortable<B
 	            ctx.renderItemDecorations(this.textRenderer, this.mismatchInfo.stackExpected, x1, y);
             }
 
-            if (this.mismatchEntry.mismatchType != MismatchType.CORRECT_STATE)
+            if (this.mismatchEntry.mismatchType() != MismatchType.CORRECT_STATE)
             {
-                RenderUtils.drawRect(ctx, x2, y, 16, 16, 0x20FFFFFF); // light background for the item
+//                RenderUtils.drawRect(ctx, x2, y, 16, 16, 0x20FFFFFF); // light background for the item
+                ctx.drawRect(x2, y, 16, 16, 0x20FFFFFF); // light background for the item
 
                 if (useBlockModelFound && RenderUtils.stateModelHasQuads(this.mismatchInfo.stateFound))
                 {
@@ -317,30 +323,30 @@ public class WidgetSchematicVerificationResult extends WidgetListEntrySortable<B
             }
         }
 
-        super.render(ctx, mouseX, mouseY, selected);
+        super.render(ctx, selected);
     }
 
     @Override
-    public void postRenderHovered(GuiContext ctx, int mouseX, int mouseY, boolean selected)
+    public void postRenderHovered(GuiContext ctx, boolean selected)
     {
-        if (this.mismatchInfo != null && this.buttonIgnore != null && mouseX < this.buttonIgnore.getX())
+        if (this.mismatchInfo != null && this.buttonIgnore != null && ctx.mouseX() < this.buttonIgnore.getX())
         {
 	        ctx.pose().pushMatrix();
 	        ctx.pose().translate(0, 0);    // 200
 
-            int x = mouseX + 10;
-            int y = mouseY;
+            int x = ctx.mouseX() + 10;
+            int y = ctx.mouseY();
             int width = this.mismatchInfo.getTotalWidth();
             int height = this.mismatchInfo.getTotalHeight();
 
             if (x + width > GuiUtils.getCurrentScreenWidth())
             {
-                x = mouseX - width - 10;
+                x = ctx.mouseX() - width - 10;
             }
 
             if (y + height > GuiUtils.getCurrentScreenHeight())
             {
-                y = mouseY - height - 2;
+                y = ctx.mouseY() - height - 2;
             }
 
             this.mismatchInfo.toggleUseBackgroundMask(true);
@@ -431,7 +437,8 @@ public class WidgetSchematicVerificationResult extends WidgetListEntrySortable<B
                     fi.dy.masa.litematica.render.RenderUtils.renderBackgroundMask(ctx, x + 1, y + 1, this.totalWidth - 1, this.totalHeight - 1);
                 }
 
-                RenderUtils.drawOutlinedBox(ctx, x, y, this.totalWidth, this.totalHeight, 0xFF000000, GuiBase.COLOR_HORIZONTAL_BAR);
+//                RenderUtils.drawOutlinedBox(ctx, x, y, this.totalWidth, this.totalHeight, 0xFF000000, GuiBase.COLOR_HORIZONTAL_BAR);
+                ctx.drawOutlinedBox(x, y, this.totalWidth, this.totalHeight, 0xFF000000, GuiBase.COLOR_HORIZONTAL_BAR);
 
                 int x1 = x + 10;
                 int x2 = x + this.columnWidthExpected + 30;
@@ -455,8 +462,10 @@ public class WidgetSchematicVerificationResult extends WidgetListEntrySortable<B
 //                BlockRenderManager blockModelShapes = mc.getBlockRenderManager();
 
                 //mc.getRenderItem().zLevel += 100;
-                RenderUtils.drawRect(ctx, x1, y, 16, 16, 0x50C0C0C0); // light background for the item
-                RenderUtils.drawRect(ctx, x2, y, 16, 16, 0x50C0C0C0); // light background for the item
+//                RenderUtils.drawRect(ctx, x1, y, 16, 16, 0x50C0C0C0); // light background for the item
+//                RenderUtils.drawRect(ctx, x2, y, 16, 16, 0x50C0C0C0); // light background for the item
+                ctx.drawRect(x1, y, 16, 16, 0x50C0C0C0); // light background for the item
+                ctx.drawRect(x2, y, 16, 16, 0x50C0C0C0); // light background for the item
 
                 int iconY = y;
 
@@ -470,8 +479,10 @@ public class WidgetSchematicVerificationResult extends WidgetListEntrySortable<B
 
                 List<String> propsExpected = BlockUtils.getFormattedBlockStateProperties(this.stateExpected, " = ");
                 List<String> propsFound = BlockUtils.getFormattedBlockStateProperties(this.stateFound, " = ");
-                RenderUtils.renderText(ctx, x1, y, 0xFFB0B0B0, propsExpected);
-                RenderUtils.renderText(ctx, x2, y, 0xFFB0B0B0, propsFound);
+//                RenderUtils.renderText(ctx, x1, y, 0xFFB0B0B0, propsExpected);
+//                RenderUtils.renderText(ctx, x2, y, 0xFFB0B0B0, propsFound);
+                ctx.renderText(x1, y, 0xFFB0B0B0, propsExpected);
+                ctx.renderText(x2, y, 0xFFB0B0B0, propsFound);
 
 //                BlockStateModel model;
 
@@ -511,17 +522,18 @@ public class WidgetSchematicVerificationResult extends WidgetListEntrySortable<B
         }
     }
 
-	private record ButtonListener(ButtonType type, BlockMismatchEntry mismatchEntry,
-	                              GuiSchematicVerifier guiSchematicVerifier) implements IButtonActionListener
+	private record ButtonListener(ButtonType type, BlockMismatchEntry mismatchEntry, GuiSchematicVerifier guiSchematicVerifier) implements IButtonActionHandler
 	{
 		@Override
-		public void actionPerformedWithButton(ButtonBase button, int mouseButton)
+		public boolean handleAction(ButtonBase button, int mouseButton)
 		{
 			if (this.type == ButtonType.IGNORE_MISMATCH)
 			{
-				this.guiSchematicVerifier.getPlacement().getSchematicVerifier().ignoreStateMismatch(this.mismatchEntry.blockMismatch);
+				this.guiSchematicVerifier.getPlacement().getSchematicVerifier().ignoreStateMismatch(this.mismatchEntry.blockMismatch());
 				this.guiSchematicVerifier.initGui();
 			}
+
+            return true;
 		}
 
 		public enum ButtonType

@@ -4,14 +4,14 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import javax.annotation.Nonnull;
 
-import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.gui.Message.MessageType;
 import fi.dy.masa.malilib.gui.button.ButtonBase;
-import fi.dy.masa.malilib.gui.button.IButtonActionListener;
+import fi.dy.masa.malilib.gui.button.IButtonActionHandler;
 import fi.dy.masa.malilib.interfaces.ICompletionListener;
 import fi.dy.masa.malilib.util.FileUtils;
 import fi.dy.masa.malilib.util.GuiUtils;
 import fi.dy.masa.malilib.util.StringUtils;
+import fi.dy.masa.malilib.util.input.InputUtils;
 import fi.dy.masa.litematica.data.DataManager;
 import fi.dy.masa.litematica.materials.MaterialListCustom;
 
@@ -34,11 +34,11 @@ public class GuiMaterialListSave extends GuiMaterialListSaveBase implements ICom
     @Override
     public Path getDefaultDirectory()
     {
-        return DataManager.getSchematicsBaseDirectory();
+        return DataManager.getInstance().getSchematicsBaseDirectory();
     }
 
     @Override
-    protected IButtonActionListener createButtonListener(ButtonType type)
+    protected IButtonActionHandler createButtonListener(ButtonType type)
     {
         return new ButtonListener(type, this);
     }
@@ -65,10 +65,10 @@ public class GuiMaterialListSave extends GuiMaterialListSaveBase implements ICom
         }
     }
 
-    private record ButtonListener(ButtonType type, GuiMaterialListSave gui) implements IButtonActionListener
+    private record ButtonListener(ButtonType type, GuiMaterialListSave gui) implements IButtonActionHandler
     {
         @Override
-        public void actionPerformedWithButton(ButtonBase button, int mouseButton)
+        public boolean handleAction(ButtonBase button, int mouseButton)
         {
             if (this.type == ButtonType.SAVE)
             {
@@ -78,20 +78,20 @@ public class GuiMaterialListSave extends GuiMaterialListSaveBase implements ICom
                 if (!Files.isDirectory(dir))
                 {
                     this.gui.addMessage(MessageType.ERROR, "litematica.error.schematic_save.invalid_directory", dir.toAbsolutePath());
-                    return;
+                    return true;
                 }
 
                 if (fileName.isEmpty())
                 {
                     this.gui.addMessage(MessageType.ERROR, "litematica.error.material_list_save.invalid_name", fileName);
-                    return;
+                    return true;
                 }
 
                 // Saving a schematic from memory
                 if (this.gui.materialList != null)
                 {
                     String customFileName = fileName;
-                    boolean shiftDown = GuiBase.isShiftDown();
+                    boolean shiftDown = InputUtils.isShiftDown();
 
                     if (!customFileName.endsWith(MaterialListCustom.JSON_FILE_EXTENSION))
                     {
@@ -101,7 +101,7 @@ public class GuiMaterialListSave extends GuiMaterialListSaveBase implements ICom
                     if (FileUtils.canWriteToFileAsPath(dir, customFileName, shiftDown) == false)
                     {
                         this.gui.addMessage(MessageType.ERROR, "litematica.error.material_list_write_to_file_failed.exists", fileName);
-                        return;
+                        return true;
                     }
 
                     Path customFile = dir.resolve(customFileName);
@@ -122,7 +122,11 @@ public class GuiMaterialListSave extends GuiMaterialListSaveBase implements ICom
                 {
                     this.gui.addMessage(MessageType.ERROR, "litematica.message.error.material_list_save");
                 }
+
+                return true;
             }
+
+            return false;
         }
     }
 }

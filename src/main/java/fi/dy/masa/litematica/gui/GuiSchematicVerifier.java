@@ -1,6 +1,18 @@
 package fi.dy.masa.litematica.gui;
 
 import javax.annotation.Nullable;
+
+import fi.dy.masa.malilib.gui.GuiListBase;
+import fi.dy.masa.malilib.gui.Message.MessageType;
+import fi.dy.masa.malilib.gui.button.ButtonBase;
+import fi.dy.masa.malilib.gui.button.ButtonGeneric;
+import fi.dy.masa.malilib.gui.button.IButtonActionHandler;
+import fi.dy.masa.malilib.gui.interfaces.ISelectionListener;
+import fi.dy.masa.malilib.interfaces.ICompletionListener;
+import fi.dy.masa.malilib.util.GuiUtils;
+import fi.dy.masa.malilib.util.InfoUtils;
+import fi.dy.masa.malilib.util.StringUtils;
+import fi.dy.masa.malilib.util.input.ScanCodes;
 import fi.dy.masa.litematica.config.Configs;
 import fi.dy.masa.litematica.config.Hotkeys;
 import fi.dy.masa.litematica.gui.GuiMainMenu.ButtonListenerChangeMenu;
@@ -16,17 +28,6 @@ import fi.dy.masa.litematica.schematic.verifier.SchematicVerifier.MismatchType;
 import fi.dy.masa.litematica.util.BlockInfoListType;
 import fi.dy.masa.litematica.world.SchematicWorldHandler;
 import fi.dy.masa.litematica.world.WorldSchematic;
-import fi.dy.masa.malilib.gui.GuiListBase;
-import fi.dy.masa.malilib.gui.Message.MessageType;
-import fi.dy.masa.malilib.gui.button.ButtonBase;
-import fi.dy.masa.malilib.gui.button.ButtonGeneric;
-import fi.dy.masa.malilib.gui.button.IButtonActionListener;
-import fi.dy.masa.malilib.gui.interfaces.ISelectionListener;
-import fi.dy.masa.malilib.interfaces.ICompletionListener;
-import fi.dy.masa.malilib.util.GuiUtils;
-import fi.dy.masa.malilib.util.InfoUtils;
-import fi.dy.masa.malilib.util.StringUtils;
-import fi.dy.masa.malilib.util.input.ScanCodes;
 
 public class GuiSchematicVerifier   extends GuiListBase<BlockMismatchEntry, WidgetSchematicVerificationResult, WidgetListSchematicVerificationResults>
                                     implements ISelectionListener<BlockMismatchEntry>, ICompletionListener
@@ -313,56 +314,23 @@ public class GuiSchematicVerifier   extends GuiListBase<BlockMismatchEntry, Widg
         return new WidgetListSchematicVerificationResults(listX, listY, this.getBrowserWidth(), this.getBrowserHeight(), this);
     }
 
-    public static class BlockMismatchEntry
+    public record BlockMismatchEntry(Type type, @Nullable MismatchType mismatchType,
+                                     @Nullable BlockMismatch blockMismatch, @Nullable String header1,
+                                     @Nullable String header2)
     {
-        public final Type type;
-        @Nullable
-        public final MismatchType mismatchType;
-        @Nullable
-        public final BlockMismatch blockMismatch;
-        @Nullable
-        public final String header1;
-        @Nullable
-        public final String header2;
-
         public BlockMismatchEntry(@Nullable MismatchType mismatchType, @Nullable String title)
         {
-            this.type = Type.CATEGORY_TITLE;
-            this.mismatchType = mismatchType;
-            this.blockMismatch = null;
-            this.header1 = title;
-            this.header2 = null;
+            this(Type.CATEGORY_TITLE, mismatchType, null, title, null);
         }
 
         public BlockMismatchEntry(@Nullable String header1, @Nullable String header2)
         {
-            this.type = Type.HEADER;
-            this.mismatchType = null;
-            this.blockMismatch = null;
-            this.header1 = header1;
-            this.header2 = header2;
+            this(Type.HEADER, null, null, header1, header2);
         }
 
         public BlockMismatchEntry(@Nullable MismatchType mismatchType, @Nullable BlockMismatch blockMismatch)
         {
-            this.type = Type.DATA;
-            this.mismatchType = mismatchType;
-            this.blockMismatch = blockMismatch;
-            this.header1 = null;
-            this.header2 = null;
-        }
-
-        @Override
-        public int hashCode()
-        {
-            final int prime = 31;
-            int result = 1;
-            result = prime * result + ((blockMismatch == null) ? 0 : blockMismatch.hashCode());
-            result = prime * result + ((header1 == null) ? 0 : header1.hashCode());
-            result = prime * result + ((header2 == null) ? 0 : header2.hashCode());
-            result = prime * result + ((mismatchType == null) ? 0 : mismatchType.hashCode());
-            result = prime * result + ((type == null) ? 0 : type.hashCode());
-            return result;
+            this(Type.DATA, mismatchType, blockMismatch, null, null);
         }
 
         @Override
@@ -376,22 +344,43 @@ public class GuiSchematicVerifier   extends GuiListBase<BlockMismatchEntry, Widg
 
             if (blockMismatch == null)
             {
-                if (other.blockMismatch != null) { return false; }
+                if (other.blockMismatch != null)
+                {
+                    return false;
+                }
             }
-            else if (!blockMismatch.equals(other.blockMismatch)) { return false; }
+            else if (!blockMismatch.equals(other.blockMismatch))
+            {
+                return false;
+            }
             if (header1 == null)
             {
-                if (other.header1 != null) { return false; }
+                if (other.header1 != null)
+                {
+                    return false;
+                }
             }
-            else if (!header1.equals(other.header1)) { return false; }
+            else if (!header1.equals(other.header1))
+            {
+                return false;
+            }
             if (header2 == null)
             {
-                if (other.header2 != null) { return false; }
+                if (other.header2 != null)
+                {
+                    return false;
+                }
             }
-            else if (!header2.equals(other.header2)) { return false; }
-            if (mismatchType != other.mismatchType) { return false; }
+            else if (!header2.equals(other.header2))
+            {
+                return false;
+            }
+            if (mismatchType != other.mismatchType)
+            {
+                return false;
+            }
 
-	        return type == other.type;
+            return type == other.type;
         }
 
         public enum Type
@@ -402,7 +391,7 @@ public class GuiSchematicVerifier   extends GuiListBase<BlockMismatchEntry, Widg
         }
     }
 
-    private static class ButtonListener implements IButtonActionListener
+    private static class ButtonListener implements IButtonActionHandler
     {
         private final GuiSchematicVerifier parent;
         private final Type type;
@@ -414,7 +403,7 @@ public class GuiSchematicVerifier   extends GuiListBase<BlockMismatchEntry, Widg
         }
 
         @Override
-        public void actionPerformedWithButton(ButtonBase button, int mouseButton)
+        public boolean handleAction(ButtonBase button, int mouseButton)
         {
             switch (this.type)
             {
@@ -505,6 +494,7 @@ public class GuiSchematicVerifier   extends GuiListBase<BlockMismatchEntry, Widg
             }
 
             this.parent.initGui(); // Re-create buttons/text fields
+            return true;
         }
 
         public enum Type

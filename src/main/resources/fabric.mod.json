@@ -35,10 +35,10 @@
     "accessWidener": "litematica.accesswidener",
 
     "depends": {
-        "minecraft": ">=26.3 <26.4",
-        "malilib": ">=0.30.3- <0.31.0-"
+        "minecraft": "26.4-rc.1",
+        "malilib": ">=0.30.99- <0.31.0-"
     },
     "breaks": {
-        "malilib": "<0.30.3-"
+        "malilib": "<0.30.99-"
     }
 }

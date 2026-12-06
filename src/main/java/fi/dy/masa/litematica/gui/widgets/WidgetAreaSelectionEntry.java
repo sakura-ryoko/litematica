@@ -2,28 +2,30 @@ package fi.dy.masa.litematica.gui.widgets;
 
 import java.util.ArrayList;
 import java.util.List;
+
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.core.BlockPos;
-import fi.dy.masa.malilib.render.GuiContext;
-import fi.dy.masa.litematica.config.Configs;
-import fi.dy.masa.litematica.gui.GuiAreaSelectionEditorNormal;
-import fi.dy.masa.litematica.selection.AreaSelection;
-import fi.dy.masa.litematica.selection.SelectionManager;
-import fi.dy.masa.litematica.util.FileType;
+
 import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.gui.GuiTextInputFeedback;
 import fi.dy.masa.malilib.gui.Message.MessageType;
 import fi.dy.masa.malilib.gui.button.ButtonBase;
 import fi.dy.masa.malilib.gui.button.ButtonGeneric;
-import fi.dy.masa.malilib.gui.button.IButtonActionListener;
+import fi.dy.masa.malilib.gui.button.IButtonActionHandler;
 import fi.dy.masa.malilib.gui.interfaces.IFileBrowserIconProvider;
 import fi.dy.masa.malilib.gui.widgets.WidgetDirectoryEntry;
 import fi.dy.masa.malilib.gui.widgets.WidgetFileBrowserBase.DirectoryEntry;
 import fi.dy.masa.malilib.gui.widgets.WidgetFileBrowserBase.DirectoryEntryType;
 import fi.dy.masa.malilib.interfaces.IStringConsumerFeedback;
+import fi.dy.masa.malilib.render.GuiContext;
 import fi.dy.masa.malilib.render.RenderUtils;
 import fi.dy.masa.malilib.util.GuiUtils;
 import fi.dy.masa.malilib.util.StringUtils;
+import fi.dy.masa.litematica.config.Configs;
+import fi.dy.masa.litematica.gui.GuiAreaSelectionEditorNormal;
+import fi.dy.masa.litematica.selection.AreaSelection;
+import fi.dy.masa.litematica.selection.SelectionManager;
+import fi.dy.masa.litematica.util.FileType;
 
 public class WidgetAreaSelectionEntry extends WidgetDirectoryEntry
 {
@@ -73,16 +75,16 @@ public class WidgetAreaSelectionEntry extends WidgetDirectoryEntry
     }
 
     @Override
-    public void render(GuiContext ctx, int mouseX, int mouseY, boolean selected)
+    public void render(GuiContext ctx, boolean selected)
     {
         if (this.entry.type() == DirectoryEntryType.FILE && FileType.fromFile(this.entry.getFullPath()) == FileType.JSON)
         {
             selected = this.entry.getFullPath().toAbsolutePath().toString().equals(this.selectionManager.getCurrentNormalSelectionId());
-            super.render(ctx, mouseX, mouseY, selected);
+            super.render(ctx, selected);
         }
         else
         {
-            super.render(ctx, mouseX, mouseY, selected);
+            super.render(ctx, selected);
         }
     }
 
@@ -100,7 +102,7 @@ public class WidgetAreaSelectionEntry extends WidgetDirectoryEntry
     }
 
     @Override
-    public void postRenderHovered(GuiContext ctx, int mouseX, int mouseY, boolean selected)
+    public void postRenderHovered(GuiContext ctx, boolean selected)
     {
         List<String> text = new ArrayList<>();
         AreaSelection selection = this.selectionManager.getOrLoadSelectionReadOnly(this.getDirectoryEntry().getFullPath().toAbsolutePath().toString());
@@ -139,17 +141,16 @@ public class WidgetAreaSelectionEntry extends WidgetDirectoryEntry
 
         int offset = 12;
 
-        if (GuiBase.isMouseOver(mouseX, mouseY, this.x, this.y, this.buttonsStartX - offset, this.height))
+        if (GuiBase.isMouseOver(ctx.mouseX(), ctx.mouseY(), this.x, this.y, this.buttonsStartX - offset, this.height))
         {
-            RenderUtils.drawHoverText(ctx, mouseX, mouseY, text);
+            RenderUtils.drawHoverText(ctx, ctx.mouseX(), ctx.mouseY(), text);
         }
     }
 
-	private record ButtonListener(ButtonType type, SelectionManager selectionManager, WidgetAreaSelectionEntry widget)
-			implements IButtonActionListener
+	private record ButtonListener(ButtonType type, SelectionManager selectionManager, WidgetAreaSelectionEntry widget) implements IButtonActionHandler
 	{
 		@Override
-		public void actionPerformedWithButton(ButtonBase button, int mouseButton)
+		public boolean handleAction(ButtonBase button, int mouseButton)
 		{
 			String selectionId = this.widget.getDirectoryEntry().getFullPath().toAbsolutePath().toString();
 
@@ -194,14 +195,15 @@ public class WidgetAreaSelectionEntry extends WidgetDirectoryEntry
 			}
 
 			this.widget.parent.refreshEntries();
+			return true;
 		}
 
 		public enum ButtonType
 		{
-			RENAME("litematica.gui.button.rename"),
-			COPY("litematica.gui.button.copy"),
-			CONFIGURE("litematica.gui.button.configure"),
-			REMOVE(GuiBase.TXT_RED + "-");
+			RENAME          ("litematica.gui.button.rename"),
+			COPY            ("litematica.gui.button.copy"),
+			CONFIGURE       ("litematica.gui.button.configure"),
+			REMOVE          (GuiBase.TXT_RED + "-");
 
 			private final String labelKey;
 

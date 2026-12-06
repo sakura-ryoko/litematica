@@ -79,7 +79,7 @@ public class EntityUtils
         }
 
         // Standard toolItem Code
-        ItemStack toolItem = DataManager.getToolItem();
+        ItemStack toolItem = DataManager.getInstance().getToolItem();
 
         if (toolItem.isEmpty())
         {

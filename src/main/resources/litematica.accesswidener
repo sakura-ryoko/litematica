@@ -9,3 +9,6 @@ accessible method net/minecraft/client/renderer/block/FluidRenderer addWeightedH
 accessible method net/minecraft/client/renderer/block/FluidRenderer getHeight (Lnet/minecraft/client/renderer/block/BlockAndTintGetter;Lnet/minecraft/world/level/material/Fluid;Lnet/minecraft/core/BlockPos;)F
 accessible method net/minecraft/client/renderer/block/FluidRenderer getHeight (Lnet/minecraft/client/renderer/block/BlockAndTintGetter;Lnet/minecraft/world/level/material/Fluid;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/material/FluidState;)F
 accessible method net/minecraft/client/renderer/block/FluidRenderer getLightCoords (Lnet/minecraft/client/renderer/block/BlockAndTintGetter;Lnet/minecraft/core/BlockPos;)I
+accessible method net/minecraft/world/level/levelgen/structure/templatesystem/StructureTemplate <init> ()V
+accessible field net/minecraft/world/level/levelgen/structure/templatesystem/StructureTemplate author Ljava/lang/String;
+accessible method net/minecraft/world/level/levelgen/structure/templatesystem/StructureTemplate fillFromWorld (Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Vec3i;ZLjava/util/List;)V

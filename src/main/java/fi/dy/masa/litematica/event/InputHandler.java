@@ -132,14 +132,14 @@ public class InputHandler implements IKeybindProvider, IKeyboardInputHandler, IM
         }
 
         final int amount = dWheel > 0 ? 1 : -1;
-        ToolMode mode = DataManager.getToolMode();
+        ToolMode mode = DataManager.getInstance().getToolMode();
         Entity entity = fi.dy.masa.malilib.util.EntityUtils.getCameraEntity();
 
         if (Hotkeys.SELECTION_GRAB_MODIFIER.getKeybind().isKeybindHeld() && entity != null)
         {
             if (mode.getUsesAreaSelection())
             {
-                SelectionManager sm = DataManager.getSelectionManager();
+                SelectionManager sm = DataManager.getInstance().getSelectionManager();
 
                 if (sm.hasGrabbedElement())
                 {
@@ -181,15 +181,15 @@ public class InputHandler implements IKeybindProvider, IKeyboardInputHandler, IM
                 forward = !forward;
             }
 
-            DataManager.setToolMode(DataManager.getToolMode().cycle(mc.player, forward));
+            DataManager.getInstance().setToolMode(DataManager.getInstance().getToolMode().cycle(mc.player, forward));
             return true;
         }
 
         if (Hotkeys.SCHEMATIC_VERSION_CYCLE_MODIFIER.getKeybind().isKeybindHeld())
         {
-            if (DataManager.getSchematicProjectsManager().hasProjectOpen())
+            if (DataManager.getInstance().getSchematicProjectsManager().hasProjectOpen())
             {
-                DataManager.getSchematicProjectsManager().cycleVersion(amount * -1);
+                DataManager.getInstance().getSchematicProjectsManager().cycleVersion(amount * -1);
             }
             return true;
         }
@@ -201,7 +201,7 @@ public class InputHandler implements IKeybindProvider, IKeyboardInputHandler, IM
     {
         if (mode.getUsesAreaSelection())
         {
-            SelectionManager sm = DataManager.getSelectionManager();
+            SelectionManager sm = DataManager.getInstance().getSelectionManager();
 
             if (sm.hasSelectedElement())
             {
@@ -212,7 +212,7 @@ public class InputHandler implements IKeybindProvider, IKeyboardInputHandler, IM
         else if (mode.getUsesSchematic())
         {
             Direction direction = EntityUtils.getClosestLookingDirection(entity);
-            DataManager.getSchematicPlacementManager().nudgePositionOfCurrentSelection(direction, amount);
+            DataManager.getInstance().getSchematicPlacementManager().nudgePositionOfCurrentSelection(direction, amount);
             return true;
         }
 
@@ -223,7 +223,7 @@ public class InputHandler implements IKeybindProvider, IKeyboardInputHandler, IM
     {
         if (mode.getUsesAreaSelection())
         {
-            SelectionManager sm = DataManager.getSelectionManager();
+            SelectionManager sm = DataManager.getInstance().getSelectionManager();
             AreaSelection area = sm.getCurrentSelection();
 
             if (area != null)
@@ -252,7 +252,7 @@ public class InputHandler implements IKeybindProvider, IKeyboardInputHandler, IM
 
     private boolean handleAttackKey(Minecraft mc)
     {
-        if (mc.player != null && DataManager.getToolMode() == ToolMode.REBUILD && KeybindMulti.getTriggeredCount() == 0)
+        if (mc.player != null && DataManager.getInstance().getToolMode() == ToolMode.REBUILD && KeybindMulti.getTriggeredCount() == 0)
         {
             if (Hotkeys.SCHEMATIC_EDIT_BREAK_DIRECTION.getKeybind().isKeybindHeld())
             {
@@ -279,7 +279,7 @@ public class InputHandler implements IKeybindProvider, IKeyboardInputHandler, IM
     {
         if (mc.player != null)
         {
-            if (DataManager.getToolMode() == ToolMode.REBUILD)
+            if (DataManager.getInstance().getToolMode() == ToolMode.REBUILD)
             {
                 if (Hotkeys.SCHEMATIC_EDIT_REPLACE_DIRECTION.getKeybind().isKeybindHeld())
                 {

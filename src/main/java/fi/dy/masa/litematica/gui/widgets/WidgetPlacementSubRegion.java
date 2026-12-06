@@ -6,13 +6,11 @@ import java.util.List;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
+
+import fi.dy.masa.malilib.gui.button.*;
 import fi.dy.masa.malilib.render.GuiContext;
 import com.google.common.collect.ImmutableList;
 import fi.dy.masa.malilib.gui.GuiBase;
-import fi.dy.masa.malilib.gui.button.ButtonBase;
-import fi.dy.masa.malilib.gui.button.ButtonGeneric;
-import fi.dy.masa.malilib.gui.button.ButtonOnOff;
-import fi.dy.masa.malilib.gui.button.IButtonActionListener;
 import fi.dy.masa.malilib.gui.widgets.WidgetListEntryBase;
 import fi.dy.masa.malilib.render.RenderUtils;
 import fi.dy.masa.malilib.util.StringUtils;
@@ -79,28 +77,32 @@ public class WidgetPlacementSubRegion extends WidgetListEntryBase<SubRegionPlace
     }
 
     @Override
-    public void render(GuiContext ctx, int mouseX, int mouseY, boolean selected)
+    public void render(GuiContext ctx, boolean selected)
     {
         boolean placementSelected = this.schematicPlacement.getSelectedSubRegionPlacement() == this.placement;
 
         // Draw a lighter background for the hovered and the selected entry
-        if (selected || placementSelected || this.isMouseOver(mouseX, mouseY))
+        if (selected || placementSelected || this.isSelected() || this.isMouseOver(ctx.mouseX(), ctx.mouseY()))
         {
-            RenderUtils.drawRect(ctx, this.x, this.y, this.width, this.height, 0xA0707070);
+//            RenderUtils.drawRect(ctx, this.x, this.y, this.width, this.height, 0xA0707070);
+            ctx.drawRect(this.x, this.y, this.width, this.height, 0xA0707070);
         }
         else if (this.isOdd)
         {
-            RenderUtils.drawRect(ctx, this.x, this.y, this.width, this.height, 0xA0101010);
+//            RenderUtils.drawRect(ctx, this.x, this.y, this.width, this.height, 0xA0101010);
+            ctx.drawRect(this.x, this.y, this.width, this.height, 0xA0101010);
         }
         // Draw a slightly lighter background for even entries
         else
         {
-            RenderUtils.drawRect(ctx, this.x, this.y, this.width, this.height, 0xA0303030);
+//            RenderUtils.drawRect(ctx, this.x, this.y, this.width, this.height, 0xA0303030);
+            ctx.drawRect(this.x, this.y, this.width, this.height, 0xA0303030);
         }
 
         if (placementSelected)
         {
-            RenderUtils.drawOutline(ctx, this.x, this.y, this.width, this.height, 0xFFE0E0E0);
+//            RenderUtils.drawOutline(ctx, this.x, this.y, this.width, this.height, 0xFFE0E0E0);
+            ctx.drawOutline(this.x, this.y, this.width, this.height, 0xFFE0E0E0);
         }
 
         String name = this.placement.getName();
@@ -118,31 +120,31 @@ public class WidgetPlacementSubRegion extends WidgetListEntryBase<SubRegionPlace
             icon = Icons.SCHEMATIC_TYPE_MEMORY;
         }
 
-        icon.renderAt(ctx, this.x + 2, this.y + 5, this.zLevel, false, false);
+        icon.renderAt(ctx, this.x + 2, this.y + 5, false, false);
 
         if (this.placement.isRegionPlacementModifiedFromDefault())
         {
             icon = Icons.NOTICE_EXCLAMATION_11;
-            icon.renderAt(ctx, this.buttonsStartX - icon.getWidth() - 2, this.y + 6, this.zLevel, false, false);
+            icon.renderAt(ctx, this.buttonsStartX - icon.getWidth() - 2, this.y + 6, false, false);
         }
 
-        super.render(ctx, mouseX, mouseY, placementSelected);
+        super.render(ctx, placementSelected);
     }
 
     @Override
-    public void postRenderHovered(GuiContext ctx, int mouseX, int mouseY, boolean selected)
+    public void postRenderHovered(GuiContext ctx, boolean selected)
     {
         LitematicaSchematic schematic = this.schematicPlacement.getSchematic();
         Path schematicFile = schematic.getFile();
         String fileName = schematicFile != null ? schematicFile.getFileName().toString() : StringUtils.translate("litematica.gui.label.schematic_placement.in_memory");
 
         if (this.placement.isRegionPlacementModifiedFromDefault() &&
-            GuiBase.isMouseOver(mouseX, mouseY, this.x + this.buttonsStartX - 25, this.y + 6, 11, 11))
+            GuiBase.isMouseOver(ctx.mouseX(), ctx.mouseY(), this.x + this.buttonsStartX - 25, this.y + 6, 11, 11))
         {
             String str = StringUtils.translate("litematica.hud.schematic_placement.hover_info.placement_sub_region_modified");
-            RenderUtils.drawHoverText(ctx, mouseX, mouseY, ImmutableList.of(str));
+            RenderUtils.drawHoverText(ctx, ctx.mouseX(), ctx.mouseY(), ImmutableList.of(str));
         }
-        else if (GuiBase.isMouseOver(mouseX, mouseY, this.x, this.y, this.buttonsStartX - 14, this.height))
+        else if (GuiBase.isMouseOver(ctx.mouseX(), ctx.mouseY(), this.x, this.y, this.buttonsStartX - 14, this.height))
         {
             List<String> text = new ArrayList<>();
             text.add(StringUtils.translate("litematica.gui.label.schematic_placement.schematic_name", schematic.getMetadata().getName()));
@@ -172,20 +174,18 @@ public class WidgetPlacementSubRegion extends WidgetListEntryBase<SubRegionPlace
                 text.add(StringUtils.translate("litematica.gui.label.placement_sub.region_size", strSize));
             }
 
-            RenderUtils.drawHoverText(ctx, mouseX, mouseY, text);
+            RenderUtils.drawHoverText(ctx, ctx.mouseX(), ctx.mouseY(), text);
         }
     }
 
-	private record ButtonListener(WidgetSchematicPlacement.ButtonListener.ButtonType type, WidgetPlacementSubRegion widget)
-            implements IButtonActionListener
+	private record ButtonListener(WidgetSchematicPlacement.ButtonListener.ButtonType type, WidgetPlacementSubRegion widget) implements IButtonActionHandler
 	{
 		@Override
-		public void actionPerformedWithButton(ButtonBase button, int mouseButton)
+		public boolean handleAction(ButtonBase button, int mouseButton)
 		{
 			if (this.type == WidgetSchematicPlacement.ButtonListener.ButtonType.CONFIGURE)
 			{
-				GuiSubRegionConfiguration gui
-						= new GuiSubRegionConfiguration(this.widget.schematicPlacement, this.widget.placement);
+				GuiSubRegionConfiguration gui = new GuiSubRegionConfiguration(this.widget.schematicPlacement, this.widget.placement);
 				gui.setParent(this.widget.parent.getParentGui());
 				GuiBase.openGui(gui);
 			}
@@ -194,6 +194,8 @@ public class WidgetPlacementSubRegion extends WidgetListEntryBase<SubRegionPlace
 				this.widget.schematicPlacement.toggleSubRegionEnabled(this.widget.placement.getName(), this.widget.parent.getParentGui());
 				this.widget.parent.refreshEntries();
 			}
+
+            return true;
 		}
 	}
 }

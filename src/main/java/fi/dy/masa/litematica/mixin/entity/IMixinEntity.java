@@ -1,6 +1,7 @@
 package fi.dy.masa.litematica.mixin.entity;
 
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityFluidInteraction;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
 import org.spongepowered.asm.mixin.Mixin;
@@ -16,6 +17,6 @@ public interface IMixinEntity
     @Invoker("readAdditionalSaveData")
     void litematica_readCustomData(ValueInput view);
 
-    @Accessor("wasTouchingWater")
-    boolean litematica_isTouchingWater();
+    @Accessor("fluidInteraction")
+    EntityFluidInteraction litematica_fluidInteraction();
 }

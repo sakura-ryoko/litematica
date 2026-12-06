@@ -57,7 +57,6 @@ public class KeyCallbacks
         Configs.Visuals.ENABLE_SCHEMATIC_OVERLAY.setValueChangeCallback(renderChangeCallback);
         Configs.Visuals.ENABLE_SCHEMATIC_OVERLAY_CULLING.setValueChangeCallback(renderChangeCallback);
         Configs.Visuals.ENABLE_SCHEMATIC_RENDERING.setValueChangeCallback(renderChangeCallback);
-//        Configs.Visuals.ENABLE_SCHEMATIC_ENTITY_HITBOXES.setValueChangeCallback(renderChangeCallback); // Not needed
         Configs.Visuals.ENABLE_SCHEMATIC_FAKE_LIGHTING.setValueChangeCallback(renderChangeCallback);
         Configs.Visuals.IGNORE_CROP_AGE.setValueChangeCallback(renderChangeCallback);
         Configs.Visuals.OVERLAY_REDUCED_INNER_SIDES.setValueChangeCallback(renderChangeCallback);
@@ -190,7 +189,7 @@ public class KeyCallbacks
 
             if (this.isMainToggle)
             {
-                DataManager.getSchematicPlacementManager().onToggleMainRendering(this.config.getBooleanValue());
+                DataManager.getInstance().getSchematicPlacementManager().onToggleMainRendering(this.config.getBooleanValue());
             }
 
             if (this.config.getBooleanValue())
@@ -212,7 +211,7 @@ public class KeyCallbacks
                 return false;
             }
 
-            ToolMode mode = DataManager.getToolMode();
+            ToolMode mode = DataManager.getInstance().getToolMode();
 
             boolean toolEnabled = Configs.Visuals.ENABLE_RENDERING.getBooleanValue() && Configs.Generic.TOOL_ITEM_ENABLED.getBooleanValue();
             boolean hasTool = EntityUtils.hasToolItem(this.mc.player);
@@ -237,13 +236,13 @@ public class KeyCallbacks
             if (toolEnabled && hasTool)
             {
                 int maxDistance = 200;
-                boolean projectMode = DataManager.getSchematicProjectsManager().hasProjectOpen();
+                boolean projectMode = DataManager.getInstance().getSchematicProjectsManager().hasProjectOpen();
 
                 if (isToolPrimary || isToolSecondary)
                 {
                     if (mode.getUsesAreaSelection() || projectMode)
                     {
-                        SelectionManager sm = DataManager.getSelectionManager();
+                        SelectionManager sm = DataManager.getInstance().getSelectionManager();
                         boolean grabModifier = Hotkeys.SELECTION_GRAB_MODIFIER.getKeybind().isKeybindHeld();
                         boolean moveEverything = grabModifier;
 
@@ -269,7 +268,7 @@ public class KeyCallbacks
                     }
                     else if (mode.getUsesSchematic())
                     {
-                        DataManager.getSchematicPlacementManager().setPositionOfCurrentSelectionToRayTrace(this.mc, maxDistance);
+                        DataManager.getInstance().getSchematicPlacementManager().setPositionOfCurrentSelectionToRayTrace(this.mc, maxDistance);
                     }
 
                     return true;
@@ -278,7 +277,7 @@ public class KeyCallbacks
                 {
                     if (mode.getUsesAreaSelection() || projectMode)
                     {
-                        SelectionManager sm = DataManager.getSelectionManager();
+                        SelectionManager sm = DataManager.getInstance().getSelectionManager();
 
                         if (Hotkeys.SELECTION_GRAB_MODIFIER.getKeybind().isKeybindHeld())
                         {
@@ -300,7 +299,7 @@ public class KeyCallbacks
                     else if (mode.getUsesSchematic())
                     {
                         Entity entity = fi.dy.masa.malilib.util.EntityUtils.getCameraEntity();
-                        DataManager.getSchematicPlacementManager().changeSelection(this.mc.level, entity, maxDistance);
+                        DataManager.getInstance().getSchematicPlacementManager().changeSelection(this.mc.level, entity, maxDistance);
                     }
 
                     return true;
@@ -330,7 +329,7 @@ public class KeyCallbacks
             }
             else if (key == Hotkeys.OPEN_GUI_SELECTION_MANAGER.getKeybind())
             {
-                if (DataManager.getSchematicProjectsManager().hasProjectOpen() == false)
+                if (DataManager.getInstance().getSchematicProjectsManager().hasProjectOpen() == false)
                 {
                     GuiBase.openGui(new GuiAreaSelectionManager());
                 }
@@ -348,12 +347,12 @@ public class KeyCallbacks
             }
             else if (key == Hotkeys.OPEN_GUI_SCHEMATIC_PROJECTS.getKeybind())
             {
-                DataManager.getSchematicProjectsManager().openSchematicProjectsGui();
+                DataManager.getInstance().getSchematicProjectsManager().openSchematicProjectsGui();
                 return true;
             }
             else if (key == Hotkeys.OPEN_GUI_SETTINGS.getKeybind())
             {
-                if (DataManager.getConfigGuiTab() == ConfigGuiTab.RENDER_LAYERS)
+                if (DataManager.getInstance().getConfigGuiTab() == ConfigGuiTab.RENDER_LAYERS)
                 {
                     GuiBase.openGui(new GuiRenderLayer());
                 }
@@ -366,7 +365,7 @@ public class KeyCallbacks
             }
             else if (key == Hotkeys.OPEN_GUI_PLACEMENT_SETTINGS.getKeybind())
             {
-                SchematicPlacement schematicPlacement = DataManager.getSchematicPlacementManager().getSelectedSchematicPlacement();
+                SchematicPlacement schematicPlacement = DataManager.getInstance().getSchematicPlacementManager().getSelectedSchematicPlacement();
 
                 if (schematicPlacement != null)
                 {
@@ -390,7 +389,7 @@ public class KeyCallbacks
             }
             else if (key == Hotkeys.OPEN_GUI_SCHEMATIC_VERIFIER.getKeybind())
             {
-                SchematicPlacement schematicPlacement = DataManager.getSchematicPlacementManager().getSelectedSchematicPlacement();
+                SchematicPlacement schematicPlacement = DataManager.getInstance().getSchematicPlacementManager().getSelectedSchematicPlacement();
 
                 if (schematicPlacement != null)
                 {
@@ -405,12 +404,12 @@ public class KeyCallbacks
             }
             else if (key == Hotkeys.OPEN_GUI_MATERIAL_LIST.getKeybind())
             {
-                MaterialListBase materialList = DataManager.getMaterialList();
+                MaterialListBase materialList = DataManager.getInstance().getMaterialList();
 
                 // No last-viewed material list currently stored, try to get one for the currently selected placement, if any
                 if (materialList == null)
                 {
-                    SchematicPlacement schematicPlacement = DataManager.getSchematicPlacementManager().getSelectedSchematicPlacement();
+                    SchematicPlacement schematicPlacement = DataManager.getInstance().getSchematicPlacementManager().getSelectedSchematicPlacement();
 
                     if (schematicPlacement != null)
                     {
@@ -432,7 +431,7 @@ public class KeyCallbacks
             }
             else if (key == Hotkeys.OPEN_GUI_AREA_SETTINGS.getKeybind())
             {
-                SelectionManager manager = DataManager.getSelectionManager();
+                SelectionManager manager = DataManager.getInstance().getSelectionManager();
 
                 if (manager.getCurrentSelection() != null)
                 {
@@ -453,27 +452,27 @@ public class KeyCallbacks
             }
             else if (key == Hotkeys.LAYER_NEXT.getKeybind())
             {
-                DataManager.getRenderLayerRange().moveLayer(1);
+                DataManager.getInstance().getRenderLayerRange().moveLayer(1);
                 return true;
             }
             else if (key == Hotkeys.LAYER_PREVIOUS.getKeybind())
             {
-                DataManager.getRenderLayerRange().moveLayer(-1);
+                DataManager.getInstance().getRenderLayerRange().moveLayer(-1);
                 return true;
             }
             else if (key == Hotkeys.LAYER_SET_HERE.getKeybind())
             {
-                DataManager.getRenderLayerRange().setSingleBoundaryToPosition(fi.dy.masa.malilib.util.EntityUtils.getCameraEntity());
+                DataManager.getInstance().getRenderLayerRange().setSingleBoundaryToPosition(fi.dy.masa.malilib.util.EntityUtils.getCameraEntity());
                 return true;
             }
             else if (key == Hotkeys.LAYER_MODE_NEXT.getKeybind())
             {
-                DataManager.getRenderLayerRange().setLayerMode((LayerMode) DataManager.getRenderLayerRange().getLayerMode().cycle(true));
+                DataManager.getInstance().getRenderLayerRange().setLayerMode((LayerMode) DataManager.getInstance().getRenderLayerRange().getLayerMode().cycle(true));
                 return true;
             }
             else if (key == Hotkeys.LAYER_MODE_PREVIOUS.getKeybind())
             {
-                DataManager.getRenderLayerRange().setLayerMode((LayerMode) DataManager.getRenderLayerRange().getLayerMode().cycle(false));
+                DataManager.getInstance().getRenderLayerRange().setLayerMode((LayerMode) DataManager.getInstance().getRenderLayerRange().getLayerMode().cycle(false));
                 return true;
             }
             else if (key == Hotkeys.PICK_BLOCK_FIRST.getKeybind())
@@ -509,17 +508,17 @@ public class KeyCallbacks
             }
             else if (key == Hotkeys.SCHEMATIC_VERSION_CYCLE_NEXT.getKeybind())
             {
-                if (DataManager.getSchematicProjectsManager().hasProjectOpen())
+                if (DataManager.getInstance().getSchematicProjectsManager().hasProjectOpen())
                 {
-                    DataManager.getSchematicProjectsManager().cycleVersion(1);
+                    DataManager.getInstance().getSchematicProjectsManager().cycleVersion(1);
                 }
                 return true;
             }
             else if (key == Hotkeys.SCHEMATIC_VERSION_CYCLE_PREVIOUS.getKeybind())
             {
-                if (DataManager.getSchematicProjectsManager().hasProjectOpen())
+                if (DataManager.getInstance().getSchematicProjectsManager().hasProjectOpen())
                 {
-                    DataManager.getSchematicProjectsManager().cycleVersion(-1);
+                    DataManager.getInstance().getSchematicProjectsManager().cycleVersion(-1);
                 }
                 return true;
             }
@@ -530,14 +529,14 @@ public class KeyCallbacks
             }
             else if (key == Hotkeys.EXECUTE_OPERATION.getKeybind() && ((hasTool && toolEnabled) || Configs.Generic.EXECUTE_REQUIRE_TOOL.getBooleanValue() == false))
             {
-                if (DataManager.getSchematicProjectsManager().hasProjectOpen())
+                if (DataManager.getInstance().getSchematicProjectsManager().hasProjectOpen())
                 {
-                    DataManager.getSchematicProjectsManager().pasteCurrentVersionToWorld();
+                    DataManager.getInstance().getSchematicProjectsManager().pasteCurrentVersionToWorld();
                     return true;
                 }
                 else if (mode == ToolMode.PASTE_SCHEMATIC)
                 {
-                    DataManager.getSchematicPlacementManager().pasteCurrentPlacementToWorld(this.mc);
+                    DataManager.getInstance().getSchematicPlacementManager().pasteCurrentPlacementToWorld(this.mc);
                     return true;
                 }
                 else if (mode == ToolMode.FILL && mode.getPrimaryBlock() != null)
@@ -559,9 +558,9 @@ public class KeyCallbacks
             }
             else if (key == Hotkeys.SCHEMATIC_VCS_DELETE_BY_PLACEMENT.getKeybind())
             {
-                if (DataManager.getSchematicProjectsManager().hasProjectOpen())
+                if (DataManager.getInstance().getSchematicProjectsManager().hasProjectOpen())
                 {
-                    DataManager.getSchematicProjectsManager().deleteBlocksByPlacement();
+                    DataManager.getInstance().getSchematicProjectsManager().deleteBlocksByPlacement();
                     return true;
                 }
             }
@@ -603,20 +602,20 @@ public class KeyCallbacks
         @Override
         public boolean onKeyAction(KeyAction action, IKeybind key)
         {
-            ToolMode mode = DataManager.getToolMode();
+            ToolMode mode = DataManager.getInstance().getToolMode();
 
             if (key == Hotkeys.ADD_SELECTION_BOX.getKeybind())
             {
                 if (mode.getUsesAreaSelection())
                 {
-                    return DataManager.getSelectionManager().createNewSubRegion(this.mc, true);
+                    return DataManager.getInstance().getSelectionManager().createNewSubRegion(this.mc, true);
                 }
             }
             else if (key == Hotkeys.DELETE_SELECTION_BOX.getKeybind())
             {
                 if (mode.getUsesAreaSelection())
                 {
-                    SelectionManager sm = DataManager.getSelectionManager();
+                    SelectionManager sm = DataManager.getInstance().getSelectionManager();
                     AreaSelection selection = sm.getCurrentSelection();
 
                     if (selection != null)
@@ -649,7 +648,7 @@ public class KeyCallbacks
 
                 if (mode.getUsesAreaSelection())
                 {
-                    SelectionManager sm = DataManager.getSelectionManager();
+                    SelectionManager sm = DataManager.getInstance().getSelectionManager();
                     AreaSelection selection = sm.getCurrentSelection();
 
                     if (selection != null)
@@ -671,13 +670,13 @@ public class KeyCallbacks
                 else if (mode.getUsesSchematic())
                 {
                     BlockPos pos = BlockPos.containing(this.mc.player.position());
-                    DataManager.getSchematicPlacementManager().setPositionOfCurrentSelectionTo(pos, this.mc);
+                    DataManager.getInstance().getSchematicPlacementManager().setPositionOfCurrentSelectionTo(pos, this.mc);
                     return true;
                 }
             }
             else if (key == Hotkeys.SCHEMATIC_PLACEMENT_ROTATION.getKeybind())
             {
-                SchematicPlacement placement = DataManager.getSchematicPlacementManager().getSelectedSchematicPlacement();
+                SchematicPlacement placement = DataManager.getInstance().getSchematicPlacementManager().getSelectedSchematicPlacement();
 
                 if (placement != null)
                 {
@@ -696,7 +695,7 @@ public class KeyCallbacks
             }
             else if (key == Hotkeys.SCHEMATIC_PLACEMENT_MIRROR.getKeybind())
             {
-                SchematicPlacement placement = DataManager.getSchematicPlacementManager().getSelectedSchematicPlacement();
+                SchematicPlacement placement = DataManager.getInstance().getSchematicPlacementManager().getSelectedSchematicPlacement();
 
                 if (placement != null)
                 {
@@ -734,7 +733,7 @@ public class KeyCallbacks
             {
                 if (mode.getUsesAreaSelection() && this.mc.player != null)
                 {
-                    SelectionManager sm = DataManager.getSelectionManager();
+                    SelectionManager sm = DataManager.getInstance().getSelectionManager();
                     AreaSelection area = sm.getCurrentSelection();
 
                     if (area != null)
@@ -762,7 +761,7 @@ public class KeyCallbacks
             {
                 if (mode.getUsesAreaSelection() && this.mc.player != null)
                 {
-                    SelectionManager sm = DataManager.getSelectionManager();
+                    SelectionManager sm = DataManager.getInstance().getSelectionManager();
                     AreaSelection area = sm.getCurrentSelection();
 
                     if (area != null && area.getSelectedSubRegionBox() != null)
@@ -790,7 +789,7 @@ public class KeyCallbacks
             // Requested to be added by Earthcomputer; from Litemoretica
             else if (key == Hotkeys.SCHEMATIC_EDIT_REPLACE_SELECTION.getKeybind())
             {
-                AreaSelection selection = DataManager.getSelectionManager().getCurrentSelection();
+                AreaSelection selection = DataManager.getInstance().getSelectionManager().getCurrentSelection();
 
                 if (SchematicUtils.saveAreaSelectionToSchematic(selection, this.mc.level))
                 {

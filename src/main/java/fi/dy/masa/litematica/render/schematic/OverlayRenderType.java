@@ -1,8 +1,8 @@
 package fi.dy.masa.litematica.render.schematic;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
-import com.mojang.renderpearl.api.vertex.VertexFormat;
 
 import fi.dy.masa.malilib.render.MaLiLibPipelines;
 
@@ -17,7 +17,7 @@ public enum OverlayRenderType
                  PrimitiveTopology.LINES, 0, false
     ),      // Allows us to set the lineWidth
     QUAD        (MaLiLibPipelines.POSITION_COLOR_TRANSLUCENT_LEQUAL_DEPTH_OFFSET_2,
-                 MaLiLibPipelines.POSITION_COLOR_TRANSLUCENT_NO_DEPTH_NO_CULL,
+                 MaLiLibPipelines.POSITION_COLOR_TRANSLUCENT_NO_DEPTH,
                  PrimitiveTopology.QUADS, 0, true
     ),
     ;

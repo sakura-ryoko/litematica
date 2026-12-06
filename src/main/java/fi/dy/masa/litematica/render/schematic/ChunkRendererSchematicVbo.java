@@ -9,10 +9,7 @@ import org.apache.logging.log4j.Logger;
 
 import com.mojang.authlib.minecraft.client.MinecraftClient;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.ByteBufferBuilder;
-import com.mojang.blaze3d.vertex.MeshData;
-import com.mojang.blaze3d.vertex.VertexSorting;
+import com.mojang.blaze3d.vertex.*;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -361,7 +358,7 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 		pack.builderCache().clearAll();
 
 		BlockPos posChunk = this.position;
-		LayerRange range = DataManager.getRenderLayerRange();
+		LayerRange range = DataManager.getInstance().getRenderLayerRange();
 		ChunkMeshDataSchematic chunkMeshData = new ChunkMeshDataSchematic();
 
 		if (!pack.allocatorCache().isClear())
@@ -403,7 +400,7 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 					boolean translucent = Configs.Visuals.RENDER_BLOCKS_AS_TRANSLUCENT.getBooleanValue();
 					ChunkSectionLayer layer = translucent ? ChunkSectionLayer.TRANSLUCENT : quad.materialInfo().layer();
 //					LOGGER.error("blockOutput: layer: {}", layer.label());
-					BufferBuilder builder = this.preRenderBlocks(pack, layer);
+					SectionBufferBuilder builder = this.preRenderBlocks(pack, layer);
 
 					if (!data.isBlockLayerStarted(layer))
 					{
@@ -427,7 +424,7 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 //                        builder.putBlockBakedQuad(bx, by, bz, quad, inst);
 //                    }
 
-					builder.putBlockBakedQuad(bx, by, bz, quad, inst);
+					builder.addQuad(bx, by, bz, quad, inst);
 				};
 				VisGraph visGraph = new VisGraph();
 				BlockModelRendererSchematic blockRenderer = new BlockModelRendererSchematic();
@@ -590,7 +587,7 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 				int offsetY = ((pos.getY() >> 4) << 4) - this.position.getY();
 				FluidRenderer.Output fluidOutput = fluidLayer ->
 				{
-					BufferBuilder builder = this.preRenderBlocks(pack, fluidLayer);
+					SectionBufferBuilder builder = this.preRenderBlocks(pack, fluidLayer);
 
 					if (!data.isBlockLayerStarted(fluidLayer))
 					{
@@ -659,7 +656,7 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 
 			for (Direction side : fi.dy.masa.malilib.util.position.PositionUtils.ALL_DIRECTIONS)
 			{
-				if (DataManager.getRenderLayerRange().isPositionAtRenderEdgeOnSide(posIn, side) ||
+				if (DataManager.getInstance().getRenderLayerRange().isPositionAtRenderEdgeOnSide(posIn, side) ||
 					Block.shouldRenderFace(stateSchematic, this.schematicWorldView.getBlockState(posIn.relative(side)), side))
 				{
 					count++;
@@ -1191,7 +1188,7 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 //		}
 	}
 
-	private BufferBuilder preRenderBlocks(ChunkRenderDispatcherBuffers pack, ChunkSectionLayer layer)
+	private SectionBufferBuilder preRenderBlocks(ChunkRenderDispatcherBuffers pack, ChunkSectionLayer layer)
 	{
 		return pack.getBuilder(layer);
 	}
@@ -1227,7 +1224,7 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 
 			if (pack.builderCache().hasBuilder(layer))
 			{
-				BufferBuilder builder = pack.getBuilder(layer);
+				SectionBufferBuilder builder = pack.getBuilder(layer);
 				meshData = builder.build();
 
 				if (meshData == null)
@@ -1376,7 +1373,7 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 
 				if (!chunkMeshData.hasTransparentSortingDataForBlockLayer(layer))
 				{
-					sortingData = meshData.sortQuads(allocator, sorter);
+					sortingData = meshData.sortQuads(allocator, sorter, layer);
 
 					if (sortingData == null)
 					{
@@ -1440,7 +1437,7 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 
                 if (!chunkMeshData.hasTransparentSortingDataForOverlay(type))
                 {
-                    sortingData = meshData.sortQuads(allocator, sorter);
+                    sortingData = meshData.sortQuads(allocator, sorter, ChunkSectionLayer.TRANSLUCENT);
 
                     if (sortingData == null)
                     {
@@ -1609,7 +1606,7 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 		int chunkX = this.position.getX() / 16;
 		int chunkZ = this.position.getZ() / 16;
 
-		return DataManager.getSchematicPlacementManager().getPlacementPartsInChunkCount(chunkX, chunkZ);
+		return DataManager.getInstance().getSchematicPlacementManager().getPlacementPartsInChunkCount(chunkX, chunkZ);
 	}
 
 	private void rebuildWorldView()
@@ -1628,7 +1625,7 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 			int chunkX = this.position.getX() / 16;
 			int chunkZ = this.position.getZ() / 16;
 
-			for (PlacementPart part : DataManager.getSchematicPlacementManager().getPlacementPartsInChunk(chunkX, chunkZ))
+			for (PlacementPart part : DataManager.getInstance().getSchematicPlacementManager().getPlacementPartsInChunk(chunkX, chunkZ))
 			{
 				this.boxes.add(part.bb);
 			}

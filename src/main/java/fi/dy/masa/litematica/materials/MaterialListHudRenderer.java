@@ -285,15 +285,11 @@ public class MaterialListHudRenderer implements IInfoHudRenderer
     public static void renderOutlinedBox(GuiContext ctx, int x, int y, int width, int height, int colorBg, int colorBorder)
     {
         // Draw the background
-        RenderUtils.drawRect(ctx, x + 1, y + 1, width - 2, height - 2, colorBg);    // zLevel
+//        RenderUtils.drawRect(ctx, x + 1, y + 1, width - 2, height - 2, colorBg);    // zLevel
+        ctx.drawRect(x + 1, y + 1, width - 2, height - 2, colorBg);    // zLevel
 
         // Draw the border
-        RenderUtils.drawOutline(ctx, x, y, width, height, 1, colorBorder);    // zLevel
-    }
-
-    @Deprecated(forRemoval = true)
-    public static void renderOutlinedBox(GuiContext ctx, int x, int y, int width, int height, int colorBg, int colorBorder, float zLevel)
-    {
-        renderOutlinedBox(ctx, x, y, width, height, colorBg, colorBorder);
+//        RenderUtils.drawOutline(ctx, x, y, width, height, 1, colorBorder);    // zLevel
+        ctx.drawOutline(x, y, width, height, 1, colorBorder);    // zLevel
     }
 }

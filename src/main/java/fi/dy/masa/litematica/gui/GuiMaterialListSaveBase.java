@@ -10,7 +10,7 @@ import net.minecraft.client.input.MouseButtonEvent;
 import fi.dy.masa.malilib.gui.GuiTextFieldGeneric;
 import fi.dy.masa.malilib.gui.Message.MessageType;
 import fi.dy.masa.malilib.gui.button.ButtonGeneric;
-import fi.dy.masa.malilib.gui.button.IButtonActionListener;
+import fi.dy.masa.malilib.gui.button.IButtonActionHandler;
 import fi.dy.masa.malilib.gui.interfaces.ISelectionListener;
 import fi.dy.masa.malilib.gui.widgets.WidgetFileBrowserBase.DirectoryEntry;
 import fi.dy.masa.malilib.gui.widgets.WidgetFileBrowserBase.DirectoryEntryType;
@@ -50,9 +50,9 @@ public abstract class GuiMaterialListSaveBase extends GuiMaterialListBrowserBase
         super.initGui();
 
         boolean focused = this.textField.isFocusedWrapper();
-        String text = this.textField.getTextWrapper();
+        String text = this.textField.getValueWrapper();
         this.textField = new GuiTextFieldGeneric(10, 32, this.getScreenWidth() - 260, 18, this.font);
-        this.textField.setTextWrapper(text);
+        this.textField.setValueWrapper(text);
         this.textField.setFocusedWrapper(focused);
 
         DirectoryEntry entry = this.getListWidget().getLastSelectedEntry();
@@ -84,15 +84,15 @@ public abstract class GuiMaterialListSaveBase extends GuiMaterialListBrowserBase
     protected void setTextFieldText(String text)
     {
         this.lastText = text;
-        this.textField.setTextWrapper(text);
+        this.textField.setValueWrapper(text);
     }
 
     protected String getTextFieldText()
     {
-        return this.textField.getTextWrapper();
+        return this.textField.getValueWrapper();
     }
 
-    protected abstract IButtonActionListener createButtonListener(ButtonType type);
+    protected abstract IButtonActionHandler createButtonListener(ButtonType type);
 
     private int createButton(int x, int y, ButtonType type)
     {
@@ -123,11 +123,11 @@ public abstract class GuiMaterialListSaveBase extends GuiMaterialListBrowserBase
     }
 
     @Override
-    public void drawContents(GuiContext ctx, int mouseX, int mouseY, float partialTicks)
+    public void drawContents(GuiContext ctx)
     {
-        super.drawContents(ctx, mouseX, mouseY, partialTicks);
+        super.drawContents(ctx);
 
-        this.textField.renderWrapper(ctx, mouseX, mouseY, partialTicks);
+        this.textField.renderWrapper(ctx);
     }
 
     @Override

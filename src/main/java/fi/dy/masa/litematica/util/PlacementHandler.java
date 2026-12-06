@@ -99,12 +99,12 @@ public class PlacementHandler
         {
             if (Minecraft.getInstance().isLocalServer() ||
                 EntityDataManager.getInstance().hasServuxServer() ||
-                DataManager.hasServuxServer())
+                DataManager.getInstance().hasServuxServer())
             {
                 return EasyPlaceProtocol.V3;
             }
 
-            if (DataManager.isCarpetServer())
+            if (DataManager.getInstance().isCarpetServer())
             {
                 return EasyPlaceProtocol.V2;
             }
@@ -336,7 +336,7 @@ public class PlacementHandler
 
         if (state.hasProperty(BlockStateProperties.WATERLOGGED) && (
             oldState.hasProperty(BlockStateProperties.WATERLOGGED) && oldState.getValue(BlockStateProperties.WATERLOGGED) ||
-            (oldState.getFluidState() != null && oldState.getFluidState().getType().isSame(Fluids.WATER))
+            (oldState.getFluidState() != null && oldState.getFluidState().isSourceOfType(Fluids.WATER))
         ))
         {
             // Revert only if original state was waterlogged / Still Water already

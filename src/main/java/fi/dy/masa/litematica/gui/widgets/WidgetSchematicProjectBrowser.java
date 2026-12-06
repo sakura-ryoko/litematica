@@ -2,13 +2,14 @@ package fi.dy.masa.litematica.gui.widgets;
 
 import java.nio.file.Path;
 import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
+
 import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.gui.interfaces.ISelectionListener;
 import fi.dy.masa.malilib.gui.widgets.WidgetFileBrowserBase;
 import fi.dy.masa.malilib.gui.widgets.WidgetFileBrowserBase.DirectoryEntry;
 import fi.dy.masa.malilib.render.GuiContext;
-import fi.dy.masa.malilib.render.RenderUtils;
 import fi.dy.masa.malilib.util.StringUtils;
 import fi.dy.masa.litematica.config.Configs;
 import fi.dy.masa.litematica.data.DataManager;
@@ -25,7 +26,7 @@ public class WidgetSchematicProjectBrowser extends WidgetFileBrowserBase impleme
     public WidgetSchematicProjectBrowser(int x, int y, int width, int height, ISelectionListener<DirectoryEntry> selectionListener)
     {
         super(x, y, width, height, DataManager.getDirectoryCache(), "version_control",
-                DataManager.getSchematicsBaseDirectory(), null, Icons.DUMMY);
+                DataManager.getInstance().getSchematicsBaseDirectory(), null, Icons.DUMMY);
 
         this.selectionListener = selectionListener;
         this.browserEntryHeight = 14;
@@ -36,7 +37,7 @@ public class WidgetSchematicProjectBrowser extends WidgetFileBrowserBase impleme
     @Override
     protected Path getRootDirectory()
     {
-        return DataManager.getSchematicsBaseDirectory();
+        return DataManager.getInstance().getSchematicsBaseDirectory();
     }
 
     @Override
@@ -58,7 +59,7 @@ public class WidgetSchematicProjectBrowser extends WidgetFileBrowserBase impleme
         {
             if (entry.type() == DirectoryEntryType.FILE)
             {
-                this.selectedProject = DataManager.getSchematicProjectsManager().loadProjectFromFile(entry.getFullPath(), false);
+                this.selectedProject = DataManager.getInstance().getSchematicProjectsManager().loadProjectFromFile(entry.getFullPath(), false);
             }
             else
             {
@@ -70,7 +71,7 @@ public class WidgetSchematicProjectBrowser extends WidgetFileBrowserBase impleme
     }
 
     @Override
-    protected void drawAdditionalContents(GuiContext ctx, int mouseX, int mouseY)
+    protected void drawAdditionalContents(GuiContext ctx)
     {
         this.drawSelectedProjectInfo(ctx, this.selectedProject);
     }
@@ -80,7 +81,9 @@ public class WidgetSchematicProjectBrowser extends WidgetFileBrowserBase impleme
         int x = this.posX + this.totalWidth - this.infoWidth + 4;
         int y = this.posY + 4;
         int infoHeight = 100;
-        RenderUtils.drawOutlinedBox(ctx,x - 4, y - 4, this.infoWidth, infoHeight, 0xA0000000, COLOR_HORIZONTAL_BAR);
+
+//        RenderUtils.drawOutlinedBox(ctx,x - 4, y - 4, this.infoWidth, infoHeight, 0xA0000000, COLOR_HORIZONTAL_BAR);
+        ctx.drawOutlinedBox(x - 4, y - 4, this.infoWidth, infoHeight, 0xA0000000, COLOR_HORIZONTAL_BAR);
 
         if (project != null)
         {

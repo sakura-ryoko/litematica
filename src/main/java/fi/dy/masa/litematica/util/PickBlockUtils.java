@@ -13,10 +13,10 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.registry.Registry;
 import fi.dy.masa.malilib.util.game.BlockUtils;
 import fi.dy.masa.malilib.util.game.PlacementUtils;
+import fi.dy.masa.malilib.util.input.InputUtils;
 import fi.dy.masa.litematica.world.SchematicWorldHandler;
 
 /**
@@ -119,7 +119,7 @@ public class PickBlockUtils
 
             if (hand == null)
             {
-                if (player.isCreative() && GuiBase.isCtrlDown())
+                if (player.isCreative() && InputUtils.isCtrlDown())
                 {
                     BlockEntity te = world.getBlockEntity(pos);
 

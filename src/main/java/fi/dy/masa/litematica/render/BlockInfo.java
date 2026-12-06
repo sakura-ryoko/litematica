@@ -9,7 +9,6 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.render.GuiContext;
-import fi.dy.masa.malilib.render.RenderUtils;
 import fi.dy.masa.malilib.util.StringUtils;
 import fi.dy.masa.malilib.util.game.BlockUtils;
 import fi.dy.masa.litematica.util.ItemUtils;
@@ -67,10 +66,12 @@ public class BlockInfo
         {
             if (this.useBackgroundMask)
             {
-                fi.dy.masa.litematica.render.RenderUtils.renderBackgroundMask(ctx, x + 1, y + 1, this.totalWidth - 1, this.totalHeight - 1);
+//                fi.dy.masa.litematica.render.RenderUtils.renderBackgroundMask(ctx, x + 1, y + 1, this.totalWidth - 1, this.totalHeight - 1);
+                RenderUtils.renderBackgroundMask(ctx, x + 1, y + 1, this.totalWidth - 1, this.totalHeight - 1);
             }
 
-            RenderUtils.drawOutlinedBox(ctx, x, y, this.totalWidth, this.totalHeight, 0xFF000000, GuiBase.COLOR_HORIZONTAL_BAR);
+//            RenderUtils.drawOutlinedBox(ctx, x, y, this.totalWidth, this.totalHeight, 0xFF000000, GuiBase.COLOR_HORIZONTAL_BAR);
+            ctx.drawOutlinedBox(x, y, this.totalWidth, this.totalHeight, 0xFF000000, GuiBase.COLOR_HORIZONTAL_BAR);
 
             int x1 = x + 10;
             y += 4;
@@ -79,7 +80,8 @@ public class BlockInfo
             y += 12;
 
             //mc.getRenderItem().zLevel += 100;
-            RenderUtils.drawRect(ctx, x1, y, 16, 16, 0x20FFFFFF); // light background for the item
+//            RenderUtils.drawRect(ctx, x1, y, 16, 16, 0x20FFFFFF); // light background for the item
+            ctx.drawRect(x1, y, 16, 16, 0x20FFFFFF); // light background for the item
 	        ctx.renderItem(this.stack, x1, y);
 	        ctx.renderItemDecorations(ctx.fontRenderer(), this.stack, x1, y);
             //mc.getRenderItem().zLevel -= 100;
@@ -90,7 +92,8 @@ public class BlockInfo
 	        ctx.drawString(ctx.fontRenderer(), this.blockRegistryName, x1, y, 0xFF4060FF, false);
             y += ctx.fontRenderer().lineHeight + 4;
 
-            RenderUtils.renderText(ctx, x1, y, 0xFFB0B0B0, this.props);
+//            RenderUtils.renderText(ctx, x1, y, 0xFFB0B0B0, this.props);
+            ctx.renderText(x1, y, 0xFFB0B0B0, this.props);
         }
     }
 }

@@ -11,7 +11,7 @@ import fi.dy.masa.malilib.gui.GuiTextInput;
 import fi.dy.masa.malilib.gui.Message.MessageType;
 import fi.dy.masa.malilib.gui.button.ButtonBase;
 import fi.dy.masa.malilib.gui.button.ButtonGeneric;
-import fi.dy.masa.malilib.gui.button.IButtonActionListener;
+import fi.dy.masa.malilib.gui.button.IButtonActionHandler;
 import fi.dy.masa.malilib.gui.interfaces.ISelectionListener;
 import fi.dy.masa.malilib.gui.widgets.WidgetDirectoryEntry;
 import fi.dy.masa.malilib.gui.widgets.WidgetFileBrowserBase.DirectoryEntry;
@@ -64,7 +64,7 @@ public class GuiSchematicProjectsBrowser extends GuiListBase<DirectoryEntry, Wid
         int x = 10;
         int y = this.getScreenHeight() - 24;
 
-        SchematicProject project = DataManager.getSchematicProjectsManager().getCurrentProject();
+        SchematicProject project = DataManager.getInstance().getSchematicProjectsManager().getCurrentProject();
 
         if (project != null)
         {
@@ -109,8 +109,8 @@ public class GuiSchematicProjectsBrowser extends GuiListBase<DirectoryEntry, Wid
 
     private void reCreateGuiElements()
     {
-        this.clearButtons();
-	    this.clearWidgets();    // todo check
+//        this.clearButtons();      // Should be fine because we cleared all Widgets
+	    this.clearWidgets();
 
         this.createElements();
     }
@@ -135,21 +135,21 @@ public class GuiSchematicProjectsBrowser extends GuiListBase<DirectoryEntry, Wid
         return new WidgetSchematicProjectBrowser(listX, listY, 100, 100, this.getSelectionListener());
     }
 
-    private record ButtonListener(Type type, GuiSchematicProjectsBrowser gui) implements IButtonActionListener
+    private record ButtonListener(Type type, GuiSchematicProjectsBrowser gui) implements IButtonActionHandler
     {
         @Override
-        public void actionPerformedWithButton(ButtonBase button, int mouseButton)
+        public boolean handleAction(ButtonBase button, int mouseButton)
         {
-            if (this.gui.getListWidget() == null) return;
+            if (this.gui.getListWidget() == null) { return false; }
             if (this.type == Type.LOAD_PROJECT)
             {
                 DirectoryEntry entry = this.gui.getListWidget().getLastSelectedEntry();
 
                 if (entry != null && entry.type() == DirectoryEntryType.FILE)
                 {
-                    if (DataManager.getSchematicProjectsManager().openProject(entry.getFullPath()))
+                    if (DataManager.getInstance().getSchematicProjectsManager().openProject(entry.getFullPath()))
                     {
-                        SchematicProject project = DataManager.getSchematicProjectsManager().getCurrentProject();
+                        SchematicProject project = DataManager.getInstance().getSchematicProjectsManager().getCurrentProject();
 
                         if (project != null)
                         {
@@ -162,6 +162,8 @@ public class GuiSchematicProjectsBrowser extends GuiListBase<DirectoryEntry, Wid
                         {
                             InfoUtils.showGuiOrInGameMessage(MessageType.ERROR, "litematica.error.schematic_projects.failed_to_load_project");
                         }
+
+                        return true;
                     }
                 }
             }
@@ -173,6 +175,7 @@ public class GuiSchematicProjectsBrowser extends GuiListBase<DirectoryEntry, Wid
                 {
                     FileDeleter deleter = new FileDeleter(entry.getFullPath(), this.gui.getListWidget(), Configs.Generic.DISPLAY_FILE_OPS_FEEDBACK.getBooleanValue());
                     GuiBase.openGui(new GuiConfirmAction(400, "litematica.gui.title.confirm_file_deletion", deleter, this.gui, "litematica.gui.message.confirm_file_deletion", entry.name()));
+                    return true;
                 }
             }
             else if (this.type == Type.CREATE_PROJECT)
@@ -180,22 +183,27 @@ public class GuiSchematicProjectsBrowser extends GuiListBase<DirectoryEntry, Wid
                 ProjectCreator creator = new ProjectCreator(this.gui.getListWidget().getCurrentDirectory(), this.gui);
                 GuiTextInput gui = new GuiTextInput(256, "litematica.gui.title.create_schematic_project", "", GuiUtils.getCurrentScreen(), creator);
                 GuiBase.openGui(gui);
+                return true;
             }
             else if (this.type == Type.CLOSE_PROJECT)
             {
-                DataManager.getSchematicProjectsManager().closeCurrentProject();
+                DataManager.getInstance().getSchematicProjectsManager().closeCurrentProject();
                 this.gui.reCreateGuiElements();
+                return true;
             }
             else if (this.type == Type.OPEN_MANAGER_GUI)
             {
-                SchematicProject project = DataManager.getSchematicProjectsManager().getCurrentProject();
+                SchematicProject project = DataManager.getInstance().getSchematicProjectsManager().getCurrentProject();
 
                 if (project != null)
                 {
                     GuiSchematicProjectManager gui = new GuiSchematicProjectManager(project);
                     GuiBase.openGui(gui);
+                    return true;
                 }
             }
+
+            return false;
         }
 
         public enum Type
@@ -251,7 +259,7 @@ public class GuiSchematicProjectsBrowser extends GuiListBase<DirectoryEntry, Wid
 
 			if (Files.exists(file) == false)
 			{
-				DataManager.getSchematicProjectsManager().createNewProject(this.dir, projectName);
+				DataManager.getInstance().getSchematicProjectsManager().createNewProject(this.dir, projectName);
 				// In here we need to add the message to the manager GUI, because InfoUtils.showGuiOrInGameMessage()
 				// would add it to the current GUI, which here is the text input GUI, which will close immediately
 				// after this method returns true.

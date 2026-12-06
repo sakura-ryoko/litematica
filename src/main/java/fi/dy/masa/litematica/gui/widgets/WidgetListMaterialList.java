@@ -32,15 +32,15 @@ public class WidgetListMaterialList extends WidgetListBase<MaterialListEntry, Wi
         this.browserEntryHeight = 22;
         this.gui = parent;
         this.widgetSearchBar = new WidgetSearchBar(x + 2, y + 8, width - 16, 14, 0, Icons.FILE_ICON_SEARCH, LeftRight.RIGHT);
-        this.widgetSearchBar.setZLevel(1);
+//        this.widgetSearchBar.setZLevel(1);
         this.sorter = new MaterialListSorter(parent.getMaterialList());
         this.shouldSortList = true;
     }
 
     @Override
-    public void drawContents(GuiContext ctx, int mouseX, int mouseY, float partialTicks)
+    public void drawContents(GuiContext ctx)
     {
-        super.drawContents(ctx, mouseX, mouseY, partialTicks);
+        super.drawContents(ctx);
         lastScrollbarPosition = this.scrollBar.getValue();
     }
 

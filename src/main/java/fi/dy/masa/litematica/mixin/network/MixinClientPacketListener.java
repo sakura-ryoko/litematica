@@ -32,7 +32,7 @@ public abstract class MixinClientPacketListener
             SchematicWorldRefresher.INSTANCE.markSchematicChunksForRenderUpdate(chunkX, chunkZ);
         }
 
-        DataManager.getSchematicPlacementManager().onClientChunkLoad(chunkX, chunkZ);
+        DataManager.getInstance().getSchematicPlacementManager().onClientChunkLoad(chunkX, chunkZ);
         // TODO verifier updates?
     }
 
@@ -42,7 +42,7 @@ public abstract class MixinClientPacketListener
         if (Configs.Generic.LOAD_ENTIRE_SCHEMATICS.getBooleanValue() == false)
         {
             //Litematica.debugLog("MixinClientPlayNetworkHandler#litematica_onChunkUnload({}, {})", packet.pos().x, packet.pos().z);
-            DataManager.getSchematicPlacementManager().onClientChunkUnload(packet.pos().x(), packet.pos().z());
+            DataManager.getInstance().getSchematicPlacementManager().onClientChunkUnload(packet.pos().x(), packet.pos().z());
         }
     }
 
@@ -50,7 +50,7 @@ public abstract class MixinClientPacketListener
             target = "Lnet/minecraft/client/multiplayer/chat/ChatListener;handleSystemMessage(Lnet/minecraft/network/chat/Component;Z)V"))
     private void litematica_onGameMessage(ClientboundSystemChatPacket packet, CallbackInfo ci)
     {
-        if (DataManager.onChatMessage(packet.content()))
+        if (DataManager.getInstance().onChatMessage(packet.content()))
         {
             ci.cancel();
         }
@@ -65,11 +65,11 @@ public abstract class MixinClientPacketListener
         if (payload.type().id().equals(DataManager.CARPET_HELLO))
         {
             Litematica.debugLog("MixinClientPlayNetworkHandler#litematica_onCustomPayload(): received carpet hello packet");
-            DataManager.setIsCarpetServer(true);
+            DataManager.getInstance().setIsCarpetServer(true);
         }
         else if (payload.type().id().getNamespace().equals("servux"))
         {
-            DataManager.setHasServuxServer(true);
+            DataManager.getInstance().setHasServuxServer(true);
         }
     }
 
@@ -79,16 +79,6 @@ public abstract class MixinClientPacketListener
         if (Configs.Generic.ENTITY_DATA_SYNC_BACKUP.getBooleanValue())
         {
             EntityDataManager.getInstance().handleVanillaQueryNbt(packet.getTransactionId(), packet.getTag());
-        }
-    }
-
-    @Inject(method = "handleCommands", at = @At("RETURN"))
-    private void minihud_onCommandTree(CallbackInfo ci)
-    {
-        if (Configs.Generic.ENTITY_DATA_SYNC_BACKUP.getBooleanValue())
-        {
-            // when the player becomes OP, the server sends the command tree to the client
-            EntityDataManager.getInstance().resetOpCheck();
         }
     }
 }

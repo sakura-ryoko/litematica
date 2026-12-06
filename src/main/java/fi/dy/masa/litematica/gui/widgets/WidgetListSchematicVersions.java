@@ -3,14 +3,15 @@ package fi.dy.masa.litematica.gui.widgets;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
-import net.minecraft.core.BlockPos;
 import com.google.common.collect.ImmutableList;
+
+import net.minecraft.core.BlockPos;
+
 import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.gui.LeftRight;
 import fi.dy.masa.malilib.gui.widgets.WidgetListBase;
 import fi.dy.masa.malilib.gui.widgets.WidgetSearchBar;
 import fi.dy.masa.malilib.render.GuiContext;
-import fi.dy.masa.malilib.render.RenderUtils;
 import fi.dy.masa.malilib.util.StringUtils;
 import fi.dy.masa.litematica.config.Configs;
 import fi.dy.masa.litematica.gui.GuiSchematicProjectManager;
@@ -36,17 +37,18 @@ public class WidgetListSchematicVersions extends WidgetListBase<SchematicVersion
     }
 
     @Override
-    public void drawContents(GuiContext ctx, int mouseX, int mouseY, float partialTicks)
+    public void drawContents(GuiContext ctx)
     {
         // Draw an outline around the entire entry list
-        RenderUtils.drawOutlinedBox(ctx, this.posX, this.posY, this.browserWidth, this.browserHeight, 0xB0000000, COLOR_HORIZONTAL_BAR);
+//        RenderUtils.drawOutlinedBox(ctx, this.posX, this.posY, this.browserWidth, this.browserHeight, 0xB0000000, COLOR_HORIZONTAL_BAR);
+        ctx.drawOutlinedBox(this.posX, this.posY, this.browserWidth, this.browserHeight, 0xB0000000, COLOR_HORIZONTAL_BAR);
 
-        super.drawContents(ctx, mouseX, mouseY, partialTicks);
+        super.drawContents(ctx);
 
-        this.drawAdditionalContents(ctx, mouseX, mouseY);
+        this.drawAdditionalContents(ctx);
     }
 
-    protected void drawAdditionalContents(GuiContext ctx, int mouseX, int mouseY)
+    protected void drawAdditionalContents(GuiContext ctx)
     {
         int x = this.posX + this.totalWidth - this.infoWidth + 4;
         int y = this.posY + 4;
@@ -56,7 +58,8 @@ public class WidgetListSchematicVersions extends WidgetListBase<SchematicVersion
         String r = GuiBase.TXT_RST;
         int color = 0xFFB0B0B0;
 
-        RenderUtils.drawOutlinedBox(ctx, x - 4, y - 4, this.infoWidth, infoHeight, 0xA0000000, COLOR_HORIZONTAL_BAR);
+//        RenderUtils.drawOutlinedBox(ctx, x - 4, y - 4, this.infoWidth, infoHeight, 0xA0000000, COLOR_HORIZONTAL_BAR);
+        ctx.drawOutlinedBox(x - 4, y - 4, this.infoWidth, infoHeight, 0xA0000000, COLOR_HORIZONTAL_BAR);
 
         str = StringUtils.translate("litematica.gui.label.schematic_projects.project");
         this.drawString(ctx, str, x, y, color);

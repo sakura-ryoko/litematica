@@ -91,7 +91,7 @@ public class WorldSchematic extends Level
                           Holder<DimensionType> dimension,
                           @Nullable IWorldSchematicRenderer worldRenderer)
     {
-        super(properties, REGISTRY_KEY, !registryManager.equals(RegistryAccess.EMPTY) ? registryManager : SchematicWorldHandler.INSTANCE.getRegistryManager(), dimension, true, false, 0L, 0);
+        super(properties, REGISTRY_KEY, !registryManager.equals(RegistryAccess.EMPTY) ? registryManager : SchematicWorldHandler.INSTANCE.getRegistryManager(), dimension, true, 0);
 
         this.mc = Minecraft.getInstance();
 
@@ -212,7 +212,7 @@ public class WorldSchematic extends Level
     }
 
     @Override
-    public @Nonnull Holder<Biome> getUncachedNoiseBiome(int biomeX, int biomeY, int biomeZ)
+    public @NonNull Holder<Biome> getUncachedBiome(int x, int y, int z)
     {
         return this.biome;
     }
@@ -590,8 +590,8 @@ public class WorldSchematic extends Level
 	@Override
 	public void explode(@Nullable Entity entity, @Nullable DamageSource damageSource, @Nullable ExplosionDamageCalculator behavior,
 	                    double x, double y, double z, float power, boolean createFire,
-	                    @Nonnull ExplosionInteraction explosionSourceType, @Nonnull ParticleOptions smallParticle, @Nonnull ParticleOptions largeParticle,
-	                    @Nonnull WeightedList<ExplosionParticleInfo> blockParticles, @Nonnull Holder<SoundEvent> soundEvent)
+	                    @Nonnull ExplosionInteraction explosionSourceType, ParticleOptions smallParticle, ParticleOptions largeParticle,
+	                    @Nonnull WeightedList<ExplosionParticleInfo> blockParticles, Holder<SoundEvent> soundEvent)
 	{
 		// NO-OP
 	}
@@ -793,7 +793,7 @@ public class WorldSchematic extends Level
         }
     }
 
-    @Override
+//    @Override
     public @Nonnull String gatherChunkSourceStats()
     {
         // +"/"+ this.entityMap.size()

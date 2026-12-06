@@ -15,7 +15,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.Entity;
@@ -854,8 +853,8 @@ public class EntityDataManager implements IClientTickHandler, IDataSyncer
         this.pendingChunks.add(chunkPos);
         this.pendingChunkTimeout.put(chunkPos, System.currentTimeMillis());
 
-        minY = Mth.clamp(minY, -60, 319);
-        maxY = Mth.clamp(maxY, -60, 319);
+        minY = MathUtils.clamp(minY, -64, 320);
+        maxY = MathUtils.clamp(maxY, -64, 320);
 
         req.putString("Task", "BulkEntityRequest");
         req.putInt("minY", minY);
@@ -873,8 +872,8 @@ public class EntityDataManager implements IClientTickHandler, IDataSyncer
         }
 
         this.completedChunks.remove(chunkPos);
-        minY = Mth.clamp(minY, -60, 319);
-        maxY = Mth.clamp(maxY, -60, 319);
+        minY = MathUtils.clamp(minY, -64, 320);
+        maxY = MathUtils.clamp(maxY, -64, 320);
 
         ClientLevel world = this.getClientWorld();
         ChunkAccess chunk = world != null ? world.getChunk(chunkPos.x(), chunkPos.z(), ChunkStatus.FULL, false) : null;

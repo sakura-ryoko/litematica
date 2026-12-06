@@ -277,7 +277,7 @@ public class TaskFillArea extends TaskProcessChunkMultiPhase
         this.printCompletionMessage();
         this.sendTaskEndCommands();
 
-        DataManager.removeChatListener(this.gameRuleListener);
+        DataManager.getInstance().removeChatListener(this.gameRuleListener);
         InfoHud.getInstance().removeInfoHudRenderer(this, false);
 
         super.onStop();

@@ -6,16 +6,17 @@ import javax.annotation.Nullable;
 import org.jspecify.annotations.NonNull;
 
 import net.minecraft.client.Minecraft;
-import fi.dy.masa.malilib.gui.GuiBase;
+
 import fi.dy.masa.malilib.gui.Message.MessageType;
 import fi.dy.masa.malilib.gui.button.ButtonBase;
-import fi.dy.masa.malilib.gui.button.IButtonActionListener;
+import fi.dy.masa.malilib.gui.button.IButtonActionHandler;
 import fi.dy.masa.malilib.interfaces.ICompletionListener;
 import fi.dy.masa.malilib.interfaces.IStringConsumer;
 import fi.dy.masa.malilib.util.FileNameUtils;
 import fi.dy.masa.malilib.util.FileUtils;
 import fi.dy.masa.malilib.util.GuiUtils;
 import fi.dy.masa.malilib.util.StringUtils;
+import fi.dy.masa.malilib.util.input.InputUtils;
 import fi.dy.masa.litematica.config.Configs;
 import fi.dy.masa.litematica.data.DataManager;
 import fi.dy.masa.litematica.scheduler.TaskScheduler;
@@ -46,7 +47,7 @@ public class GuiSchematicSave extends GuiSchematicSaveBase implements ICompletio
             this.title = StringUtils.translate("litematica.gui.title.create_schematic_from_selection");
         }
 
-        this.selectionManager = DataManager.getSelectionManager();
+        this.selectionManager = DataManager.getInstance().getSelectionManager();
 
         AreaSelection area = this.selectionManager.getCurrentSelection();
 
@@ -70,11 +71,11 @@ public class GuiSchematicSave extends GuiSchematicSaveBase implements ICompletio
     @Override
     public Path getDefaultDirectory()
     {
-        return DataManager.getSchematicsBaseDirectory();
+        return DataManager.getInstance().getSchematicsBaseDirectory();
     }
 
     @Override
-    protected IButtonActionListener createButtonListener(ButtonType type)
+    protected IButtonActionHandler createButtonListener(ButtonType type)
     {
         return new ButtonListener(type, this.selectionManager, this);
     }
@@ -101,15 +102,14 @@ public class GuiSchematicSave extends GuiSchematicSaveBase implements ICompletio
         }
     }
 
-    private record ButtonListener(ButtonType type, SelectionManager selectionManager, GuiSchematicSave gui)
-            implements IButtonActionListener
+    private record ButtonListener(ButtonType type, SelectionManager selectionManager, GuiSchematicSave gui) implements IButtonActionHandler
     {
         @Override
-        public void actionPerformedWithButton(ButtonBase button, int mouseButton)
+        public boolean handleAction(ButtonBase button, int mouseButton)
         {
             if (this.gui.getListWidget() == null)
             {
-                return;
+                return false;
             }
             if (this.type == ButtonType.SAVE)
             {
@@ -124,13 +124,13 @@ public class GuiSchematicSave extends GuiSchematicSaveBase implements ICompletio
                 if (!Files.isDirectory(dir))
                 {
                     this.gui.addMessage(MessageType.ERROR, "litematica.error.schematic_save.invalid_directory", dir.toAbsolutePath());
-                    return;
+                    return true;
                 }
 
                 if (fileName.isEmpty())
                 {
                     this.gui.addMessage(MessageType.ERROR, "litematica.error.schematic_save.invalid_schematic_name", fileName);
-                    return;
+                    return true;
                 }
 
                 // Saving a schematic from memory
@@ -138,7 +138,7 @@ public class GuiSchematicSave extends GuiSchematicSaveBase implements ICompletio
                 {
                     LitematicaSchematic schematic = this.gui.schematic;
 
-                    if (schematic.writeToFile(dir, fileName, GuiBase.isShiftDown()))
+                    if (schematic.writeToFile(dir, fileName, InputUtils.isShiftDown()))
                     {
                         schematic.getMetadata().clearModifiedSinceSaved();
                         this.gui.getListWidget().refreshEntries();
@@ -151,7 +151,7 @@ public class GuiSchematicSave extends GuiSchematicSaveBase implements ICompletio
 
                     if (area != null)
                     {
-                        boolean overwrite = GuiBase.isShiftDown();
+                        boolean overwrite = InputUtils.isShiftDown();
                         String fileNameTmp = fileName;
 
                         // The file name extension gets added in the schematic write method, so need to add it here for the check
@@ -163,7 +163,7 @@ public class GuiSchematicSave extends GuiSchematicSaveBase implements ICompletio
                         if (FileUtils.canWriteToFileAsPath(dir, fileNameTmp, overwrite) == false)
                         {
                             this.gui.addMessage(MessageType.ERROR, "litematica.error.schematic_write_to_file_failed.exists", fileNameTmp);
-                            return;
+                            return true;
                         }
 
                         String author = this.gui.mc.player.getName().getString();
@@ -180,6 +180,8 @@ public class GuiSchematicSave extends GuiSchematicSaveBase implements ICompletio
                     }
                 }
             }
+
+            return false;
         }
 
         private LitematicaSchematic.@NonNull SchematicSaveInfo getSchematicSaveInfo()

@@ -25,6 +25,7 @@ import fi.dy.masa.malilib.util.FileUtils;
 import fi.dy.masa.malilib.util.GuiUtils;
 import fi.dy.masa.malilib.util.StringUtils;
 import fi.dy.masa.malilib.util.data.ItemType;
+import fi.dy.masa.malilib.util.input.InputUtils;
 import fi.dy.masa.malilib.util.input.ScanCodes;
 import fi.dy.masa.malilib.util.time.TimeFormat;
 import fi.dy.masa.litematica.Reference;
@@ -42,6 +43,7 @@ import fi.dy.masa.litematica.util.BlockInfoListType;
 public class GuiMaterialList extends GuiListBase<MaterialListEntry, WidgetMaterialListEntry, WidgetListMaterialList>
                              implements ICompletionListener
 {
+    private List<ButtonBase> cachedButtons;
     private final MaterialListBase materialList;
     private ExportType exportType = ExportType.WRITE_TO_FILE;
     private boolean isNarrow;
@@ -59,10 +61,12 @@ public class GuiMaterialList extends GuiListBase<MaterialListEntry, WidgetMateri
         WidgetMaterialListEntry.setMaxNameLength(materialList.getMaterialsAll(), materialList.getMultiplier());
 
         // Remember the last opened material list, for the hotkey
-        if (DataManager.getMaterialList() == null)
+        if (DataManager.getInstance().getMaterialList() == null)
         {
-            DataManager.setMaterialList(materialList);
+            DataManager.getInstance().setMaterialList(materialList);
         }
+
+        this.cachedButtons = new ArrayList<>();
     }
 
     @Override
@@ -85,6 +89,17 @@ public class GuiMaterialList extends GuiListBase<MaterialListEntry, WidgetMateri
         this.createMultiplier();
         this.createButtons();
         this.createCounts();
+    }
+
+    private void addCachedButton(ButtonBase button)
+    {
+        this.cachedButtons.add(button);
+    }
+
+    private void clearCachedButtons()
+    {
+        this.widgets.removeAll(this.cachedButtons);
+        this.cachedButtons.clear();
     }
 
     private void createMultiplier()
@@ -221,6 +236,7 @@ public class GuiMaterialList extends GuiListBase<MaterialListEntry, WidgetMateri
         }
 
         this.addButton(button, new ButtonListener(type, this));
+        this.addCachedButton(button);
 
         return button.getWidth();
     }
@@ -290,15 +306,15 @@ public class GuiMaterialList extends GuiListBase<MaterialListEntry, WidgetMateri
         public void setOptionListValue(IConfigOptionListEntry value)
         {
             GuiMaterialList.this.exportType = (GuiMaterialList.ExportType) value;
-            GuiMaterialList.this.clearButtons();
+            GuiMaterialList.this.clearCachedButtons();
             GuiMaterialList.this.createButtons();
         }
     }
 
-    private record ButtonListener(Type type, GuiMaterialList parent) implements IButtonActionListener
+    private record ButtonListener(Type type, GuiMaterialList parent) implements IButtonActionHandler
     {
         @Override
-        public void actionPerformedWithButton(ButtonBase button, int mouseButton)
+        public boolean handleAction(ButtonBase button, int mouseButton)
         {
             MaterialListBase materialList = this.parent.materialList;
 
@@ -348,8 +364,8 @@ public class GuiMaterialList extends GuiListBase<MaterialListEntry, WidgetMateri
                     if (this.parent.exportType == ExportType.WRITE_TO_FILE)
                     {
                         Path dir = FileUtils.getConfigDirectory().resolve(Reference.MOD_ID);
-                        boolean csv = GuiBase.isShiftDown();
-                        boolean json = GuiBase.isAltDown();
+                        boolean csv = InputUtils.isShiftDown();
+                        boolean json = InputUtils.isAltDown();
                         Path file;
 
                         if (json)
@@ -387,8 +403,8 @@ public class GuiMaterialList extends GuiListBase<MaterialListEntry, WidgetMateri
                     {
                         Minecraft mc = Minecraft.getInstance();
                         Path jsonDir = FileUtils.getConfigDirectory().resolve(Reference.MOD_ID);
-                        boolean missingOnly = GuiBase.isShiftDown();
-                        boolean craftingOnly = GuiBase.isAltDown();
+                        boolean missingOnly = InputUtils.isShiftDown();
+                        boolean craftingOnly = InputUtils.isAltDown();
                         final String dateExt = "_" + TimeFormat.REGULAR.formatNow();
                         String fileName = "raw_material_list_recipe_details" + (missingOnly ? "_missing_only" : "") + dateExt;
                         MaterialListJson jsonWriter = new MaterialListJson();
@@ -459,6 +475,7 @@ public class GuiMaterialList extends GuiListBase<MaterialListEntry, WidgetMateri
             }
 
             this.parent.initGui(); // Re-create buttons/text fields
+            return true;
         }
 
         private MaterialListCustom getMaterialListCustom(MaterialListBase materialList)

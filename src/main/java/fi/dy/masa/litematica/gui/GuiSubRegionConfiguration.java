@@ -8,10 +8,7 @@ import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.gui.GuiTextFieldGeneric;
 import fi.dy.masa.malilib.gui.GuiTextFieldInteger;
 import fi.dy.masa.malilib.gui.Message.MessageType;
-import fi.dy.masa.malilib.gui.button.ButtonBase;
-import fi.dy.masa.malilib.gui.button.ButtonGeneric;
-import fi.dy.masa.malilib.gui.button.ButtonOnOff;
-import fi.dy.masa.malilib.gui.button.IButtonActionListener;
+import fi.dy.masa.malilib.gui.button.*;
 import fi.dy.masa.malilib.gui.interfaces.ISelectionListener;
 import fi.dy.masa.malilib.gui.interfaces.ITextFieldListener;
 import fi.dy.masa.malilib.gui.widgets.WidgetCheckBox;
@@ -19,6 +16,7 @@ import fi.dy.masa.malilib.gui.wrappers.TextFieldType;
 import fi.dy.masa.malilib.util.GuiUtils;
 import fi.dy.masa.malilib.util.StringUtils;
 import fi.dy.masa.malilib.util.gui.GuiObfuscatedUtils;
+import fi.dy.masa.malilib.util.input.InputUtils;
 import fi.dy.masa.malilib.util.input.ScanCodes;
 import fi.dy.masa.malilib.util.position.PositionUtils.CoordinateType;
 import fi.dy.masa.litematica.config.Configs;
@@ -227,7 +225,7 @@ public class GuiSubRegionConfiguration extends GuiBase
         this.buttonResetPlacement.setEnabled(enabled);
     }
 
-    private static class ButtonListener implements IButtonActionListener
+    private static class ButtonListener implements IButtonActionHandler
     {
         private final GuiBase parent;
         private final SchematicPlacement schematicPlacement;
@@ -245,12 +243,12 @@ public class GuiSubRegionConfiguration extends GuiBase
         }
 
         @Override
-        public void actionPerformedWithButton(ButtonBase button, int mouseButton)
+        public boolean handleAction(ButtonBase button, int mouseButton)
         {
-            if (this.parent.mc.player == null) return;
+            if (this.parent.mc.player == null) { return false; }
             int amount = mouseButton == ScanCodes.OFFSET_MOUSE_RIGHT ? -1 : 1;
-            if (GuiBase.isShiftDown()) { amount *= 8; }
-            if (GuiBase.isAltDown()) { amount *= 4; }
+            if (InputUtils.isShiftDown()) {amount *= 8; }
+            if (InputUtils.isAltDown()) { amount *= 4; }
 
             // The sub-region placements are relative (but the setter below uses the
             // absolute position and subtracts the placement origin internally)
@@ -318,6 +316,7 @@ public class GuiSubRegionConfiguration extends GuiBase
             }
 
             this.parent.initGui(); // Re-create buttons/text fields
+            return true;
         }
 
         public enum Type

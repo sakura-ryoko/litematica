@@ -2,24 +2,26 @@ package fi.dy.masa.litematica.gui.widgets;
 
 import java.util.ArrayList;
 import java.util.List;
+
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.core.BlockPos;
+
+import fi.dy.masa.malilib.gui.GuiBase;
+import fi.dy.masa.malilib.gui.GuiTextInputFeedback;
+import fi.dy.masa.malilib.gui.button.ButtonBase;
+import fi.dy.masa.malilib.gui.button.ButtonGeneric;
+import fi.dy.masa.malilib.gui.button.IButtonActionHandler;
+import fi.dy.masa.malilib.gui.widgets.WidgetListEntryBase;
+import fi.dy.masa.malilib.interfaces.IStringConsumerFeedback;
 import fi.dy.masa.malilib.render.GuiContext;
+import fi.dy.masa.malilib.render.RenderUtils;
+import fi.dy.masa.malilib.util.GuiUtils;
+import fi.dy.masa.malilib.util.StringUtils;
 import fi.dy.masa.litematica.config.Configs;
 import fi.dy.masa.litematica.gui.GuiAreaSelectionEditorSubRegion;
 import fi.dy.masa.litematica.selection.AreaSelection;
 import fi.dy.masa.litematica.selection.Box;
 import fi.dy.masa.litematica.util.PositionUtils;
-import fi.dy.masa.malilib.gui.GuiBase;
-import fi.dy.masa.malilib.gui.GuiTextInputFeedback;
-import fi.dy.masa.malilib.gui.button.ButtonBase;
-import fi.dy.masa.malilib.gui.button.ButtonGeneric;
-import fi.dy.masa.malilib.gui.button.IButtonActionListener;
-import fi.dy.masa.malilib.gui.widgets.WidgetListEntryBase;
-import fi.dy.masa.malilib.interfaces.IStringConsumerFeedback;
-import fi.dy.masa.malilib.render.RenderUtils;
-import fi.dy.masa.malilib.util.GuiUtils;
-import fi.dy.masa.malilib.util.StringUtils;
 
 public class WidgetSelectionSubRegion extends WidgetListEntryBase<String>
 {
@@ -61,37 +63,41 @@ public class WidgetSelectionSubRegion extends WidgetListEntryBase<String>
     }
 
     @Override
-    public void render(GuiContext ctx, int mouseX, int mouseY, boolean selected)
+    public void render(GuiContext ctx, boolean selected)
     {
         selected = this.entry.equals(this.selection.getCurrentSubRegionBoxName());
 
         // Draw a lighter background for the hovered and the selected entry
-        if (selected || this.isMouseOver(mouseX, mouseY))
+        if (selected || this.isSelected() || this.isMouseOver(ctx.mouseX(), ctx.mouseY()))
         {
-            RenderUtils.drawRect(ctx, this.x, this.y, this.width, this.height, 0xA0707070);
+//	        RenderUtils.drawRect(ctx, this.x, this.y, this.width, this.height, 0xA0707070);
+	        ctx.drawRect(this.x, this.y, this.width, this.height, 0xA0707070);
         }
         else if (this.isOdd)
         {
-            RenderUtils.drawRect(ctx, this.x, this.y, this.width, this.height, 0xA0101010);
+//	        RenderUtils.drawRect(ctx, this.x, this.y, this.width, this.height, 0xA0101010);
+	        ctx.drawRect(this.x, this.y, this.width, this.height, 0xA0101010);
         }
         // Draw a slightly lighter background for even entries
         else
         {
-            RenderUtils.drawRect(ctx, this.x, this.y, this.width, this.height, 0xA0303030);
+//	        RenderUtils.drawRect(ctx, this.x, this.y, this.width, this.height, 0xA0303030);
+	        ctx.drawRect(this.x, this.y, this.width, this.height, 0xA0303030);
         }
 
-        if (selected)
+        if (selected || this.isSelected())
         {
-            RenderUtils.drawOutline(ctx, this.x, this.y, this.width, this.height, 0xFFE0E0E0); // 0.001f (zLevel), false (depthMask)
+//	        RenderUtils.drawOutline(ctx, this.x, this.y, this.width, this.height, 0xFFE0E0E0); // 0.001f (zLevel), false (depthMask)
+	        ctx.drawOutline(this.x, this.y, this.width, this.height, 0xFFE0E0E0); // 0.001f (zLevel), false (depthMask)
         }
 
         this.drawString(ctx, this.x + 2, this.y + 7, 0xFFFFFFFF, this.entry);
 
-        super.render(ctx, mouseX, mouseY, selected);
+        super.render(ctx, selected);
     }
 
     @Override
-    public void postRenderHovered(GuiContext ctx, int mouseX, int mouseY, boolean selected)
+    public void postRenderHovered(GuiContext ctx, boolean selected)
     {
         List<String> text = new ArrayList<>();
 
@@ -138,17 +144,16 @@ public class WidgetSelectionSubRegion extends WidgetListEntryBase<String>
 
         int offset = 12;
 
-        if (GuiBase.isMouseOver(mouseX, mouseY, this.x, this.y, this.buttonsStartX - offset, this.height))
+        if (GuiBase.isMouseOver(ctx.mouseX(), ctx.mouseY(), this.x, this.y, this.buttonsStartX - offset, this.height))
         {
-            RenderUtils.drawHoverText(ctx, mouseX, mouseY, text);
+            RenderUtils.drawHoverText(ctx, ctx.mouseX(), ctx.mouseY(), text);
         }
     }
 
-	private record ButtonListener(ButtonType type, WidgetSelectionSubRegion widget)
-			implements IButtonActionListener
+	private record ButtonListener(ButtonType type, WidgetSelectionSubRegion widget) implements IButtonActionHandler
 	{
 		@Override
-		public void actionPerformedWithButton(ButtonBase button, int mouseButton)
+		public boolean handleAction(ButtonBase button, int mouseButton)
 		{
 			if (this.type == ButtonType.RENAME)
 			{
@@ -164,11 +169,12 @@ public class WidgetSelectionSubRegion extends WidgetListEntryBase<String>
 			}
 			else if (this.type == ButtonType.CONFIGURE)
 			{
-				GuiAreaSelectionEditorSubRegion gui
-						= new GuiAreaSelectionEditorSubRegion(this.widget.selection, this.widget.box);
+				GuiAreaSelectionEditorSubRegion gui = new GuiAreaSelectionEditorSubRegion(this.widget.selection, this.widget.box);
 				gui.setParent(GuiUtils.getCurrentScreen());
 				GuiBase.openGui(gui);
 			}
+
+			return true;
 		}
 
 		public enum ButtonType
@@ -191,8 +197,7 @@ public class WidgetSelectionSubRegion extends WidgetListEntryBase<String>
 		}
 	}
 
-	private record BoxRenamer(AreaSelection selection, WidgetSelectionSubRegion widget)
-			implements IStringConsumerFeedback
+	private record BoxRenamer(AreaSelection selection, WidgetSelectionSubRegion widget) implements IStringConsumerFeedback
 	{
 		@Override
 		public boolean setString(String string)

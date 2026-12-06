@@ -8,9 +8,12 @@ import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.core.registries.ClientRegistries;
+import net.minecraft.client.gui.components.debug.DebugGroup;
 import net.minecraft.client.gui.components.debug.DebugScreenDisplayer;
 import net.minecraft.client.gui.components.debug.DebugScreenEntry;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
 
@@ -29,14 +32,11 @@ import fi.dy.masa.litematica.world.WorldSchematic;
 public class LitematicaDebugHud implements DebugScreenEntry
 {
 	public static final Identifier LITEMATICA_DEBUG = Identifier.fromNamespaceAndPath(Reference.MOD_ID, "litematica_renderer");
-	public static final Identifier SECTION_ID = Identifier.withDefaultNamespace(Reference.MOD_ID);
+	public static final ResourceKey<DebugScreenEntry> LITEMATICA_KEY = ResourceKey.create(ClientRegistries.DEBUG_SCREEN_ENTRY, LITEMATICA_DEBUG);
+	public static final DebugGroup LITEMATICA_GROUP = DebugGroup.Builder.titled(Reference.MOD_NAME).build();
 	public static final LitematicaDebugHud INSTANCE = new LitematicaDebugHud();
-	private boolean left;
 
-	private LitematicaDebugHud()
-	{
-		this.left = true;
-	}
+	private LitematicaDebugHud() {}
 
 	public DebugHudMode getMode()
 	{
@@ -46,31 +46,16 @@ public class LitematicaDebugHud implements DebugScreenEntry
 	public void checkConfig()
 	{
 		Minecraft mc = Minecraft.getInstance();
-		if (mc.debugEntries == null) return;
+		if (mc.debugEntries == null) { return; }
 
 		if (this.getMode() == DebugHudMode.VANILLA)
 		{
-			DebugHudUtils.register(LITEMATICA_DEBUG, LitematicaDebugHud.INSTANCE);
+			DebugHudUtils.register(LITEMATICA_KEY, LitematicaDebugHud.INSTANCE);
 		}
 		else if (this.getMode() != DebugHudMode.VANILLA)
 		{
-			DebugHudUtils.unregister(LITEMATICA_DEBUG);
+			DebugHudUtils.unregister(LITEMATICA_KEY);
 		}
-	}
-
-	public boolean isLeft()
-	{
-		return this.left;
-	}
-
-	public void toggleRight()
-	{
-		this.left = false;
-	}
-
-	public void toggleLeft()
-	{
-		this.left = true;
 	}
 
 	@Override
@@ -85,7 +70,7 @@ public class LitematicaDebugHud implements DebugScreenEntry
 
 		if (!list.isEmpty())
 		{
-			lines.addToGroup(SECTION_ID, list);
+			lines.addToGroup(LITEMATICA_GROUP, list);
 		}
 	}
 
@@ -112,91 +97,43 @@ public class LitematicaDebugHud implements DebugScreenEntry
 			String str = this.getWorldDebug(worldSchematic);
 			String pmStr = PlacementManagerDaemonHandler.INSTANCE.getDebugString();
 
-			if (this.isLeft())
+			list.add(String.format("%s[Litematica]%s %s",
+			                       pre, rst,
+			                       renderer.getDebugInfoRenders()
+			));
+
+			if (Configs.Generic.DEBUG_HUD_WORLD.getBooleanValue())
+			{
+				list.add(String.format("%s[Litematica]%s %s %s",
+				                       pre, rst,
+				                       renderer.getDebugInfoEntities(),
+				                       str
+				));
+			}
+
+			if (Configs.Generic.DEBUG_HUD_PM_THREADS.getBooleanValue())
 			{
 				list.add(String.format("%s[Litematica]%s %s",
 				                       pre, rst,
-				                       renderer.getDebugInfoRenders()
+				                       pmStr
 				));
-
-				if (Configs.Generic.DEBUG_HUD_WORLD.getBooleanValue())
-				{
-					list.add(String.format("%s[Litematica]%s %s %s",
-					                       pre, rst,
-					                       renderer.getDebugInfoEntities(),
-					                       str
-					));
-				}
-
-				if (Configs.Generic.DEBUG_HUD_PM_THREADS.getBooleanValue())
-				{
-					list.add(String.format("%s[Litematica]%s %s",
-					                       pre, rst,
-					                       pmStr
-					));
-				}
-
-				if (!pair.getLeft().isEmpty())
-				{
-					list.add(String.format("%s[%s]%s %s",
-					                       pre, pair.getLeft(),
-					                       rst, pair.getRight()
-					));
-				}
 			}
-			else
+
+			if (!pair.getLeft().isEmpty())
 			{
-				list.add(String.format("%s %s[Litematica]%s",
-				                       renderer.getDebugInfoRenders(),
-				                       rst+pre, rst
+				list.add(String.format("%s[%s]%s %s",
+				                       pre, pair.getLeft(),
+				                       rst, pair.getRight()
 				));
-
-				if (Configs.Generic.DEBUG_HUD_WORLD.getBooleanValue())
-				{
-					list.add(String.format("%s %s %s[Litematica]%s",
-					                       renderer.getDebugInfoEntities(),
-					                       str,
-					                       rst + pre, rst
-					));
-				}
-
-				if (Configs.Generic.DEBUG_HUD_PM_THREADS.getBooleanValue())
-				{
-					list.add(String.format("%s %s[Litematica]%s",
-					                       pmStr,
-					                       pre, rst
-					));
-				}
-
-				if (!pair.getLeft().isEmpty())
-				{
-					list.add(String.format("%s %s[%s]%s",
-					                       pair.getRight(),
-					                       rst+pre, pair.getLeft(),
-					                       rst
-					));
-				}
 			}
 		}
 		else
 		{
 			// Not loaded
-			if (this.isLeft())
-			{
-				list.add(String.format("%s[Litematica]%s %s",
-				                       pre, rst+red,
-				                       StringUtils.translate("litematica.gui.message.debug_hud.not_loaded")
-				));
-			}
-			else
-			{
-				list.add(String.format("%s%s %s[Litematica]%s",
-				                       red,
-				                       StringUtils.translate("litematica.gui.message.debug_hud.not_loaded"),
-				                       rst+pre, rst
-				));
-
-			}
+			list.add(String.format("%s[Litematica]%s %s",
+			                       pre, rst+red,
+			                       StringUtils.translate("litematica.gui.message.debug_hud.not_loaded")
+			));
 		}
 
 		return list;
@@ -212,8 +149,8 @@ public class LitematicaDebugHud implements DebugScreenEntry
 			                    worldSchematic.getEntityDebug(),
 			                    worldSchematic.getChunkSource().getTileEntityCount(),
 			                    worldSchematic.getChunkSource().getLoadedChunksCount(),
-			                    DataManager.getSchematicPlacementManager().getTouchedChunksCount(),
-			                    DataManager.getSchematicPlacementManager().getLastVisibleChunksCount()
+			                    DataManager.getInstance().getSchematicPlacementManager().getTouchedChunksCount(),
+			                    DataManager.getInstance().getSchematicPlacementManager().getLastVisibleChunksCount()
 			);
 		}
 		else
@@ -222,8 +159,8 @@ public class LitematicaDebugHud implements DebugScreenEntry
 			                    worldSchematic.getRegularEntityCount(),
 			                    worldSchematic.getChunkSource().getTileEntityCount(),
 			                    worldSchematic.getChunkSource().getLoadedChunksCount(),
-			                    DataManager.getSchematicPlacementManager().getTouchedChunksCount(),
-			                    DataManager.getSchematicPlacementManager().getLastVisibleChunksCount()
+			                    DataManager.getInstance().getSchematicPlacementManager().getTouchedChunksCount(),
+			                    DataManager.getInstance().getSchematicPlacementManager().getLastVisibleChunksCount()
 			);
 		}
 

@@ -1,19 +1,21 @@
 package fi.dy.masa.litematica.gui;
 
 import javax.annotation.Nullable;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
+
+import fi.dy.masa.malilib.gui.GuiBase;
+import fi.dy.masa.malilib.gui.button.ButtonBase;
+import fi.dy.masa.malilib.gui.button.ButtonGeneric;
+import fi.dy.masa.malilib.gui.button.IButtonActionHandler;
+import fi.dy.masa.malilib.util.StringUtils;
+import fi.dy.masa.malilib.util.input.ScanCodes;
 import fi.dy.masa.litematica.Reference;
 import fi.dy.masa.litematica.config.Configs;
 import fi.dy.masa.litematica.data.DataManager;
 import fi.dy.masa.litematica.selection.SelectionMode;
 import fi.dy.masa.litematica.tool.ToolMode;
-import fi.dy.masa.malilib.gui.GuiBase;
-import fi.dy.masa.malilib.gui.button.ButtonBase;
-import fi.dy.masa.malilib.gui.button.ButtonGeneric;
-import fi.dy.masa.malilib.gui.button.IButtonActionListener;
-import fi.dy.masa.malilib.util.StringUtils;
-import fi.dy.masa.malilib.util.input.ScanCodes;
 
 public class GuiMainMenu extends GuiBase
 {
@@ -44,12 +46,12 @@ public class GuiMainMenu extends GuiBase
         this.createChangeMenuButton(x, y, width, ButtonListenerChangeMenu.ButtonType.AREA_SELECTION_BROWSER);
         y += 22;
 
-        SelectionMode mode = DataManager.getSelectionManager().getSelectionMode();
+        SelectionMode mode = DataManager.getInstance().getSelectionManager().getSelectionMode();
         String label = StringUtils.translate("litematica.gui.button.area_selection_mode", mode.getDisplayName());
         ButtonGeneric button = new ButtonGeneric(x, y, width, 20, label);
         this.addButton(button, new ButtonListenerCycleAreaMode(this));
 
-        label = StringUtils.translate("litematica.gui.button.tool_mode", DataManager.getToolMode().getName());
+        label = StringUtils.translate("litematica.gui.button.tool_mode", DataManager.getInstance().getToolMode().getName());
         int width2 = this.getStringWidth(label) + 10;
 
         y = this.getScreenHeight() - 26;
@@ -78,7 +80,7 @@ public class GuiMainMenu extends GuiBase
         ButtonGeneric button = new ButtonGeneric(x, y, width, 20, type.getDisplayName(), type.getIcon());
 
         if (type == ButtonListenerChangeMenu.ButtonType.AREA_SELECTION_BROWSER &&
-            DataManager.getSchematicProjectsManager().hasProjectOpen())
+            DataManager.getInstance().getSchematicProjectsManager().hasProjectOpen())
         {
             button.setEnabled(false);
             button.setHoverStrings("litematica.gui.button.hover.schematic_projects.area_browser_disabled_currently_in_projects_mode");
@@ -109,7 +111,7 @@ public class GuiMainMenu extends GuiBase
         return width;
     }
 
-    public static class ButtonListenerChangeMenu implements IButtonActionListener
+    public static class ButtonListenerChangeMenu implements IButtonActionHandler
     {
         private final ButtonType type;
         @Nullable
@@ -122,21 +124,21 @@ public class GuiMainMenu extends GuiBase
         }
 
         @Override
-        public void actionPerformedWithButton(ButtonBase button, int mouseButton)
+        public boolean handleAction(ButtonBase button, int mouseButton)
         {
             GuiBase gui = null;
 
             switch (this.type)
             {
                 case AREA_EDITOR:
-                    gui = DataManager.getSelectionManager().getEditGui();
+                    gui = DataManager.getInstance().getSelectionManager().getEditGui();
                     break;
                 case AREA_SELECTION_BROWSER:
                     gui = new GuiAreaSelectionManager();
                     break;
                 case CONFIGURATION:
                     GuiBase.openGui(new GuiConfigs());
-                    return;
+                    return true;
                 case LOAD_SCHEMATICS:
                     gui = new GuiSchematicLoad();
                     break;
@@ -156,8 +158,8 @@ public class GuiMainMenu extends GuiBase
                     gui = new GuiTaskManager();
                     break;
                 case SCHEMATIC_PROJECTS_MANAGER:
-                    DataManager.getSchematicProjectsManager().openSchematicProjectsGui();
-                    return;
+                    DataManager.getInstance().getSchematicProjectsManager().openSchematicProjectsGui();
+                    return true;
             }
 
             if (gui != null)
@@ -165,6 +167,8 @@ public class GuiMainMenu extends GuiBase
                 gui.setParent(this.parent);
                 GuiBase.openGui(gui);
             }
+
+            return true;
         }
 
         public enum ButtonType
@@ -216,24 +220,26 @@ public class GuiMainMenu extends GuiBase
         }
     }
 
-    private record ButtonListenerCycleToolMode(GuiMainMenu gui) implements IButtonActionListener
+    private record ButtonListenerCycleToolMode(GuiMainMenu gui) implements IButtonActionHandler
     {
         @Override
-        public void actionPerformedWithButton(ButtonBase button, int mouseButton)
+        public boolean handleAction(ButtonBase button, int mouseButton)
         {
-            ToolMode mode = DataManager.getToolMode().cycle(Minecraft.getInstance().player, mouseButton == ScanCodes.OFFSET_MOUSE_LEFT);
-            DataManager.setToolMode(mode);
+            ToolMode mode = DataManager.getInstance().getToolMode().cycle(Minecraft.getInstance().player, mouseButton == ScanCodes.OFFSET_MOUSE_LEFT);
+            DataManager.getInstance().setToolMode(mode);
             this.gui.initGui();
+            return true;
         }
     }
 
-    private record ButtonListenerCycleAreaMode(GuiMainMenu gui) implements IButtonActionListener
+    private record ButtonListenerCycleAreaMode(GuiMainMenu gui) implements IButtonActionHandler
     {
         @Override
-        public void actionPerformedWithButton(ButtonBase button, int mouseButton)
+        public boolean handleAction(ButtonBase button, int mouseButton)
         {
-            DataManager.getSelectionManager().switchSelectionMode();
+            DataManager.getInstance().getSelectionManager().switchSelectionMode();
             this.gui.initGui();
+            return true;
         }
     }
 }

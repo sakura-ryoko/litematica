@@ -21,13 +21,9 @@ import net.minecraft.world.level.storage.WritableLevelData;
 @Mixin(ClientLevel.class)
 public abstract class MixinClientLevel extends Level
 {
-    private MixinClientLevel(WritableLevelData properties,
-                             ResourceKey<Level> registryRef,
-                             RegistryAccess manager,
-                             Holder<DimensionType> dimension,
-                             boolean isClient, boolean debugWorld, long seed, int maxChainedNeighborUpdates)
+    protected MixinClientLevel(WritableLevelData levelData, ResourceKey<Level> dimension, RegistryAccess registryAccess, Holder<DimensionType> dimensionTypeRegistration, boolean isClientSide, int maxChainedNeighborUpdates)
     {
-        super(properties, registryRef, manager, dimension, isClient, debugWorld, seed, maxChainedNeighborUpdates);
+        super(levelData, dimension, registryAccess, dimensionTypeRegistration, isClientSide, maxChainedNeighborUpdates);
     }
 
     @Inject(method = "setServerVerifiedBlockState", at = @At("HEAD"))

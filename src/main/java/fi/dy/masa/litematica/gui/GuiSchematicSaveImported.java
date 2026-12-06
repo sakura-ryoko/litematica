@@ -3,14 +3,14 @@ package fi.dy.masa.litematica.gui;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.gui.Message.MessageType;
 import fi.dy.masa.malilib.gui.button.ButtonBase;
-import fi.dy.masa.malilib.gui.button.IButtonActionListener;
+import fi.dy.masa.malilib.gui.button.IButtonActionHandler;
 import fi.dy.masa.malilib.gui.widgets.WidgetFileBrowserBase.DirectoryEntryType;
 import fi.dy.masa.malilib.util.FileNameUtils;
 import fi.dy.masa.malilib.util.FileUtils;
 import fi.dy.masa.malilib.util.StringUtils;
+import fi.dy.masa.malilib.util.input.InputUtils;
 import fi.dy.masa.litematica.data.DataManager;
 import fi.dy.masa.litematica.util.FileType;
 import fi.dy.masa.litematica.util.WorldUtils;
@@ -42,20 +42,19 @@ public class GuiSchematicSaveImported extends GuiSchematicSaveBase
     @Override
     public Path getDefaultDirectory()
     {
-        return DataManager.getSchematicsBaseDirectory();
+        return DataManager.getInstance().getSchematicsBaseDirectory();
     }
 
     @Override
-    protected IButtonActionListener createButtonListener(ButtonType type)
+    protected IButtonActionHandler createButtonListener(ButtonType type)
     {
         return new ButtonListener(type, this);
     }
 
-    private record ButtonListener(ButtonType type, GuiSchematicSaveImported gui)
-            implements IButtonActionListener
+    private record ButtonListener(ButtonType type, GuiSchematicSaveImported gui) implements IButtonActionHandler
     {
         @Override
-        public void actionPerformedWithButton(ButtonBase button, int mouseButton)
+        public boolean handleAction(ButtonBase button, int mouseButton)
         {
             if (this.type == ButtonType.SAVE)
             {
@@ -70,20 +69,20 @@ public class GuiSchematicSaveImported extends GuiSchematicSaveBase
                 if (!Files.isDirectory(dir))
                 {
                     this.gui.addMessage(MessageType.ERROR, "litematica.error.schematic_save.invalid_directory", dir.toAbsolutePath());
-                    return;
+                    return true;
                 }
 
                 if (fileName.isEmpty())
                 {
                     this.gui.addMessage(MessageType.ERROR, "litematica.error.schematic_save.invalid_schematic_name", fileName);
-                    return;
+                    return true;
                 }
 
                 if (this.gui.type == DirectoryEntryType.FILE)
                 {
                     Path inDir = this.gui.dirSource;
                     String inFile = FileNameUtils.generateSimpleUnicodeSafeFileName(this.gui.inputFileName);
-                    boolean override = GuiBase.isShiftDown();
+                    boolean override = InputUtils.isShiftDown();
                     boolean ignoreEntities = this.gui.checkboxIgnoreEntities.isChecked();
 
                     if (FileNameUtils.doesFileNameContainIllegalCharacters(inFile))
@@ -101,7 +100,7 @@ public class GuiSchematicSaveImported extends GuiSchematicSaveBase
                             this.gui.getListWidget().refreshEntries();
                         }
 
-                        return;
+                        return true;
                     }
                     else if (fileType == FileType.SPONGE_SCHEMATIC)
                     {
@@ -111,7 +110,7 @@ public class GuiSchematicSaveImported extends GuiSchematicSaveBase
                             this.gui.getListWidget().refreshEntries();
                         }
 
-                        return;
+                        return true;
                     }
                     else if (fileType == FileType.SCHEMATICA_SCHEMATIC)
                     {
@@ -121,7 +120,7 @@ public class GuiSchematicSaveImported extends GuiSchematicSaveBase
                             this.gui.getListWidget().refreshEntries();
                         }
 
-                        return;
+                        return true;
                     }
                     else if (fileType == FileType.VANILLA_STRUCTURE)
                     {
@@ -131,12 +130,14 @@ public class GuiSchematicSaveImported extends GuiSchematicSaveBase
                             this.gui.getListWidget().refreshEntries();
                         }
 
-                        return;
+                        return true;
                     }
                 }
 
                 this.gui.addMessage(MessageType.ERROR, "litematica.error.schematic_load.unsupported_type", this.gui.inputFileName);
             }
+
+            return false;
         }
     }
 }

@@ -7,10 +7,7 @@ import net.minecraft.core.BlockPos;
 import fi.dy.masa.malilib.config.options.ConfigHotkey;
 import fi.dy.masa.malilib.gui.*;
 import fi.dy.masa.malilib.gui.Message.MessageType;
-import fi.dy.masa.malilib.gui.button.ButtonBase;
-import fi.dy.masa.malilib.gui.button.ButtonGeneric;
-import fi.dy.masa.malilib.gui.button.ButtonOnOff;
-import fi.dy.masa.malilib.gui.button.IButtonActionListener;
+import fi.dy.masa.malilib.gui.button.*;
 import fi.dy.masa.malilib.gui.interfaces.ISelectionListener;
 import fi.dy.masa.malilib.gui.interfaces.ITextFieldListener;
 import fi.dy.masa.malilib.gui.widgets.WidgetCheckBox;
@@ -18,6 +15,7 @@ import fi.dy.masa.malilib.gui.wrappers.TextFieldType;
 import fi.dy.masa.malilib.interfaces.IStringConsumerFeedback;
 import fi.dy.masa.malilib.util.StringUtils;
 import fi.dy.masa.malilib.util.gui.GuiObfuscatedUtils;
+import fi.dy.masa.malilib.util.input.InputUtils;
 import fi.dy.masa.malilib.util.input.ScanCodes;
 import fi.dy.masa.malilib.util.position.PositionUtils.CoordinateType;
 import fi.dy.masa.litematica.config.Configs;
@@ -54,10 +52,10 @@ public class GuiAreaSelectionEditorNormal extends GuiListBase<String, WidgetSele
         super(8, 116);
 
         this.selection = selection;
-        this.selectionId = DataManager.getSelectionManager().getCurrentSelectionId();
+        this.selectionId = DataManager.getInstance().getSelectionManager().getCurrentSelectionId();
         this.useTitleHierarchy = false;
 
-        if (DataManager.getSchematicProjectsManager().hasProjectOpen())
+        if (DataManager.getInstance().getSchematicProjectsManager().hasProjectOpen())
         {
             this.title = StringUtils.translate("litematica.gui.title.area_editor_normal_schematic_projects");
         }
@@ -155,7 +153,7 @@ public class GuiAreaSelectionEditorNormal extends GuiListBase<String, WidgetSele
         String label = StringUtils.translate(type.getLabelKey());
         ButtonGeneric button = new ButtonGeneric(x, y, -1, 20, label, type.getIcon());
 
-        if (DataManager.getSchematicProjectsManager().hasProjectOpen())
+        if (DataManager.getInstance().getSchematicProjectsManager().hasProjectOpen())
         {
             button.setEnabled(false);
             button.setHoverStrings("litematica.gui.button.hover.schematic_projects.area_browser_disabled_currently_in_projects_mode");
@@ -306,11 +304,11 @@ public class GuiAreaSelectionEditorNormal extends GuiListBase<String, WidgetSele
     protected int createButton(int x, int y, int width, @Nullable Corner corner, ButtonListener.Type type)
     {
         String label;
-        boolean projectsMode = DataManager.getSchematicProjectsManager().hasProjectOpen();
+        boolean projectsMode = DataManager.getInstance().getSchematicProjectsManager().hasProjectOpen();
 
         if (type == ButtonListener.Type.CHANGE_SELECTION_MODE)
         {
-            SelectionMode mode = DataManager.getSelectionManager().getSelectionMode();
+            SelectionMode mode = DataManager.getInstance().getSelectionManager().getSelectionMode();
             label = type.getDisplayName(mode.getDisplayName());
         }
         else if (type == ButtonListener.Type.CHANGE_CORNER_MODE)
@@ -408,7 +406,7 @@ public class GuiAreaSelectionEditorNormal extends GuiListBase<String, WidgetSele
     {
         String newName = this.textFieldSelectionName.getValueWrapper();
 
-        if (DataManager.getSchematicProjectsManager().hasProjectOpen())
+        if (DataManager.getInstance().getSchematicProjectsManager().hasProjectOpen())
         {
             SelectionManager.renameSubRegionBoxIfSingle(this.selection, newName);
             this.selection.setName(newName);
@@ -423,12 +421,12 @@ public class GuiAreaSelectionEditorNormal extends GuiListBase<String, WidgetSele
     {
         if (this.selectionId != null)
         {
-            DataManager.getSelectionManager().renameSelection(this.selectionId, newName, this);
-            this.selectionId = DataManager.getSelectionManager().getCurrentSelectionId();
+            DataManager.getInstance().getSelectionManager().renameSelection(this.selectionId, newName, this);
+            this.selectionId = DataManager.getInstance().getSelectionManager().getCurrentSelectionId();
         }
     }
 
-    protected static class ButtonListener implements IButtonActionListener
+    protected static class ButtonListener implements IButtonActionHandler
     {
         private final GuiAreaSelectionEditorNormal parent;
         private final Type type;
@@ -444,12 +442,12 @@ public class GuiAreaSelectionEditorNormal extends GuiListBase<String, WidgetSele
         }
 
         @Override
-        public void actionPerformedWithButton(ButtonBase button, int mouseButton)
+        public boolean handleAction(ButtonBase button, int mouseButton)
         {
             int amount = mouseButton == ScanCodes.OFFSET_MOUSE_RIGHT ? -1 : 1;
-            if (GuiBase.isCtrlDown()) { amount *= 100; }
-            if (GuiBase.isShiftDown()) { amount *= 10; }
-            if (GuiBase.isAltDown()) { amount *= 5; }
+            if (InputUtils.isCtrlDown()) {amount *= 100; }
+            if (InputUtils.isShiftDown()) { amount *= 10; }
+            if (InputUtils.isAltDown()) { amount *= 5; }
 
             this.parent.setNextMessageType(MessageType.ERROR);
 
@@ -468,7 +466,7 @@ public class GuiAreaSelectionEditorNormal extends GuiListBase<String, WidgetSele
                     break;
 
                 case CHANGE_SELECTION_MODE:
-                    SelectionManager manager = DataManager.getSelectionManager();
+                    SelectionManager manager = DataManager.getInstance().getSelectionManager();
                     SelectionMode newMode = (SelectionMode) manager.getSelectionMode().cycle(true);
 
                     if (newMode == SelectionMode.NORMAL && manager.hasNormalSelection() == false)
@@ -479,7 +477,7 @@ public class GuiAreaSelectionEditorNormal extends GuiListBase<String, WidgetSele
                     {
                         manager.switchSelectionMode();
                         manager.openEditGui(null);
-                        return;
+                        return true;
                     }
 
                     break;
@@ -489,17 +487,17 @@ public class GuiAreaSelectionEditorNormal extends GuiListBase<String, WidgetSele
                     break;
 
                 case CREATE_SCHEMATIC:
-                    SchematicUtils.saveSchematic(GuiBase.isShiftDown());
+                    SchematicUtils.saveSchematic(InputUtils.isShiftDown());
                     break;
 
                 case ANALYZE_AREA:
                 {
                     MaterialListAreaAnalyzer list = new MaterialListAreaAnalyzer(this.parent.selection);
-                    DataManager.setMaterialList(list);
+                    DataManager.getInstance().setMaterialList(list);
                     GuiMaterialList gui = new GuiMaterialList(list);
                     GuiBase.openGui(gui);
                     list.reCreateMaterialList(); // This is after changing the GUI, so that the task message goes to the new GUI
-                    return;
+                    return true;
                 }
 
                 case CREATE_SUB_REGION:
@@ -553,6 +551,7 @@ public class GuiAreaSelectionEditorNormal extends GuiListBase<String, WidgetSele
             }
 
             this.parent.initGui(); // Re-create buttons/text fields
+            return true;
         }
 
         public enum Type
@@ -638,7 +637,7 @@ public class GuiAreaSelectionEditorNormal extends GuiListBase<String, WidgetSele
         @Override
         public boolean setString(String string)
         {
-            return DataManager.getSelectionManager().createNewSubRegionIfDoesntExist(string, this.gui.mc, this.gui);
+            return DataManager.getInstance().getSelectionManager().createNewSubRegionIfDoesntExist(string, this.gui.mc, this.gui);
         }
     }
 

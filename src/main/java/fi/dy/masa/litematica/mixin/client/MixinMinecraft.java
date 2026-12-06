@@ -22,7 +22,7 @@ public abstract class MixinMinecraft extends ReentrantBlockableEventLoop<Runnabl
     @Inject(method = "tick()V", at = @At("HEAD"))
     private void litematica_onRunTickStart(CallbackInfo ci)
     {
-        DataManager.onClientTickStart();
+        DataManager.getInstance().onClientTickStart();
     }
 
     @Inject(method = "onResourceLoadFinished", at = @At("TAIL"))

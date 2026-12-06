@@ -67,7 +67,7 @@ public class StatusInfoRenderer implements IInfoHudRenderer
             lines.add(StringUtils.translate("litematica.hud.misc.placement_restriction_mode_enabled"));
         }
 
-        LayerRange range = DataManager.getRenderLayerRange();
+        LayerRange range = DataManager.getInstance().getRenderLayerRange();
         String strMode = range.getLayerMode().getDisplayName();
         String axisName = range.getAxis().name().toLowerCase();
         String val = range.getCurrentLayerString();
@@ -91,7 +91,7 @@ public class StatusInfoRenderer implements IInfoHudRenderer
         String strSel = Configs.Visuals.ENABLE_AREA_SELECTION_RENDERING.getBooleanValue() ? strOn : strOff;
         lines.add(StringUtils.translate("litematica.hud.misc.renderer_status", strAll, strSch, strBlk, strOvl, strSel));
 
-        if (DataManager.getSchematicProjectsManager().hasProjectOpen())
+        if (DataManager.getInstance().getSchematicProjectsManager().hasProjectOpen())
         {
             lines.add(StringUtils.translate("litematica.hud.schematic_projects_mode"));
         }
@@ -111,7 +111,7 @@ public class StatusInfoRenderer implements IInfoHudRenderer
             return false;
         }
 
-        return  DataManager.getRenderLayerRange().getLayerMode() != LayerMode.ALL ||
+        return  DataManager.getInstance().getRenderLayerRange().getLayerMode() != LayerMode.ALL ||
                 Configs.Visuals.ENABLE_RENDERING.getBooleanValue() == false ||
                 Configs.Visuals.ENABLE_SCHEMATIC_RENDERING.getBooleanValue() == false ||
                 Configs.Visuals.ENABLE_SCHEMATIC_BLOCKS.getBooleanValue() == false ||

@@ -5,6 +5,7 @@ import javax.annotation.Nonnull;
 
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
@@ -34,7 +35,7 @@ public class BufferBuilderCache implements AutoCloseable
 
     protected BufferBuilder getBuilder(ChunkSectionLayer layer, @Nonnull ByteBufferBuilder alloc)
     {
-        return this.blockBufferBuilders.computeIfAbsent(layer, (key) -> new BufferBuilder(alloc, PrimitiveTopology.QUADS, layer.vertexFormat()));
+        return this.blockBufferBuilders.computeIfAbsent(layer, (key) -> new BufferBuilder(alloc, PrimitiveTopology.QUADS, DefaultVertexFormat.BLOCK));
     }
 
     protected BufferBuilder getBuilder(OverlayRenderType type, @Nonnull ByteBufferBuilder alloc)

@@ -69,7 +69,7 @@ public class TaskPasteSchematicSetblockToMcfunction extends TaskPasteSchematicPe
         try
         {
             String fileName = this.fileNameBase + String.format("%02d", this.fileIndex) + ".mcfunction";
-            Path file = DataManager.getCurrentConfigDirectory().resolve(fileName);
+            Path file = DataManager.getInstance().getCurrentConfigDirectory().resolve(fileName);
             this.writer = new BufferedWriter(new FileWriter(file.toFile()));
             ++this.fileIndex;
             this.commandsInCurrentFile = 0;

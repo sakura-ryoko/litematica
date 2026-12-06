@@ -8,7 +8,7 @@ import fi.dy.masa.malilib.gui.GuiTextInput;
 import fi.dy.masa.malilib.gui.Message.MessageType;
 import fi.dy.masa.malilib.gui.button.ButtonBase;
 import fi.dy.masa.malilib.gui.button.ButtonGeneric;
-import fi.dy.masa.malilib.gui.button.IButtonActionListener;
+import fi.dy.masa.malilib.gui.button.IButtonActionHandler;
 import fi.dy.masa.malilib.gui.interfaces.ISelectionListener;
 import fi.dy.masa.malilib.gui.widgets.WidgetDirectoryEntry;
 import fi.dy.masa.malilib.gui.widgets.WidgetFileBrowserBase.DirectoryEntry;
@@ -35,7 +35,7 @@ public class GuiAreaSelectionManager extends GuiListBase<DirectoryEntry, WidgetD
         super(10, 50);
 
         this.title = StringUtils.translate("litematica.gui.title.area_selection_manager");
-        this.selectionManager = DataManager.getSelectionManager();
+        this.selectionManager = DataManager.getInstance().getSelectionManager();
     }
 
     @Override
@@ -65,8 +65,8 @@ public class GuiAreaSelectionManager extends GuiListBase<DirectoryEntry, WidgetD
 
     protected void reCreateGuiElements()
     {
-        this.clearButtons();
-	    this.clearWidgets();        // todo check
+//        this.clearButtons();
+	    this.clearWidgets();
 
         int x = this.getScreenWidth() - 13;
         int y = 24;
@@ -84,7 +84,7 @@ public class GuiAreaSelectionManager extends GuiListBase<DirectoryEntry, WidgetD
 
         if (currentSelection != null)
         {
-            int len = DataManager.getAreaSelectionsBaseDirectory().toAbsolutePath().toString().length();
+            int len = DataManager.getInstance().getAreaSelectionsBaseDirectory().toAbsolutePath().toString().length();
 
             if (currentSelection.length() > len + 1)
             {
@@ -126,12 +126,12 @@ public class GuiAreaSelectionManager extends GuiListBase<DirectoryEntry, WidgetD
 
     public Path getDefaultDirectoryAsPath()
     {
-        return DataManager.getAreaSelectionsBaseDirectory();
+        return DataManager.getInstance().getAreaSelectionsBaseDirectory();
     }
 
     public Path getDefaultDirectory()
     {
-        return DataManager.getAreaSelectionsBaseDirectory();
+        return DataManager.getInstance().getAreaSelectionsBaseDirectory();
     }
 
     @Override
@@ -173,10 +173,10 @@ public class GuiAreaSelectionManager extends GuiListBase<DirectoryEntry, WidgetD
         return new WidgetAreaSelectionBrowser(listX, listY, 100, 100, this, this.getSelectionListener());
     }
 
-	private record ButtonListener(ButtonType type, GuiAreaSelectionManager gui) implements IButtonActionListener
+	private record ButtonListener(ButtonType type, GuiAreaSelectionManager gui) implements IButtonActionHandler
 	{
 		@Override
-		public void actionPerformedWithButton(ButtonBase button, int mouseButton)
+		public boolean handleAction(ButtonBase button, int mouseButton)
 		{
 			if (this.type == ButtonType.NEW_SELECTION)
 			{
@@ -186,7 +186,7 @@ public class GuiAreaSelectionManager extends GuiListBase<DirectoryEntry, WidgetD
 			}
 			else if (this.type == ButtonType.FROM_PLACEMENT)
 			{
-				SchematicPlacement placement = DataManager.getSchematicPlacementManager()
+				SchematicPlacement placement = DataManager.getInstance().getSchematicPlacementManager()
 														  .getSelectedSchematicPlacement();
 
 				if (placement != null)
@@ -202,9 +202,11 @@ public class GuiAreaSelectionManager extends GuiListBase<DirectoryEntry, WidgetD
 			}
 			else if (this.type == ButtonType.UNSELECT)
 			{
-				DataManager.getSelectionManager().setCurrentSelection(null);
+				DataManager.getInstance().getSelectionManager().setCurrentSelection(null);
 				this.gui.reCreateGuiElements();
 			}
+
+			return true;
 		}
 
 		public enum ButtonType

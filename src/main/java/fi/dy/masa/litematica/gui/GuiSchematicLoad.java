@@ -16,7 +16,7 @@ import fi.dy.masa.malilib.gui.GuiTextInputFeedback;
 import fi.dy.masa.malilib.gui.Message.MessageType;
 import fi.dy.masa.malilib.gui.button.ButtonBase;
 import fi.dy.masa.malilib.gui.button.ButtonGeneric;
-import fi.dy.masa.malilib.gui.button.IButtonActionListener;
+import fi.dy.masa.malilib.gui.button.IButtonActionHandler;
 import fi.dy.masa.malilib.gui.interfaces.ISelectionListener;
 import fi.dy.masa.malilib.gui.interfaces.IStringListConsumer;
 import fi.dy.masa.malilib.gui.widgets.WidgetCheckBox;
@@ -28,6 +28,7 @@ import fi.dy.masa.malilib.util.InfoUtils;
 import fi.dy.masa.malilib.util.StringUtils;
 import fi.dy.masa.malilib.util.file_ops.FileCopierMulti;
 import fi.dy.masa.malilib.util.file_ops.FileRenamer;
+import fi.dy.masa.malilib.util.input.InputUtils;
 import fi.dy.masa.litematica.config.Configs;
 import fi.dy.masa.litematica.data.DataManager;
 import fi.dy.masa.litematica.data.SchematicHolder;
@@ -59,7 +60,7 @@ public class GuiSchematicLoad extends GuiSchematicBrowserBase implements ISelect
     @Override
     public Path getDefaultDirectory()
     {
-        return DataManager.getSchematicsBaseDirectory();
+        return DataManager.getInstance().getSchematicsBaseDirectory();
     }
 
     @Override
@@ -88,7 +89,7 @@ public class GuiSchematicLoad extends GuiSchematicBrowserBase implements ISelect
 		String hover = StringUtils.translate("litematica.gui.label.schematic_load.hoverinfo.create_placement");
 		WidgetCheckBox checkbox = new WidgetCheckBox(x, y, Icons.CHECKBOX_UNSELECTED, Icons.CHECKBOX_SELECTED, label, hover);
 		checkbox.setListener(new CheckboxListener());
-		checkbox.setChecked(DataManager.getCreatePlacementOnLoad(), false);
+		checkbox.setChecked(DataManager.getInstance().getCreatePlacementOnLoad(), false);
 		this.addWidget(checkbox);
 
 		DirectoryEntry selected = this.getListWidget().getLastSelectedEntry();
@@ -108,7 +109,7 @@ public class GuiSchematicLoad extends GuiSchematicBrowserBase implements ISelect
 				x += this.createButton(x, y, -1, ButtonListener.Type.RENAME_SCHEMATIC) + 4;
 				x += this.createButton(x, y, -1, ButtonListener.Type.RENAME_FILE) + 4;
 			}
-			else if (type == FileType.TEXT || type == FileType.JSON)
+			else if (type == FileType.JSON)
 			{
 				x += this.createButton(x, y, -1, ButtonListener.Type.MATERIAL_LIST) + 4;
 				x += this.createButton(x, y, -1, ButtonListener.Type.RENAME_FILE) + 4;
@@ -147,6 +148,7 @@ public class GuiSchematicLoad extends GuiSchematicBrowserBase implements ISelect
         }
 
         this.addButton(button, listener);
+	    this.addCachedButton(button);
 
         return width;
     }
@@ -154,7 +156,8 @@ public class GuiSchematicLoad extends GuiSchematicBrowserBase implements ISelect
 	@Override
 	public void onSelectionChange(@Nullable WidgetFileBrowserBase.DirectoryEntry entry)
 	{
-		this.clearButtons();
+//		this.clearButtons();
+		this.clearCachedButtons();
 		this.createButtons();
 	}
 
@@ -196,12 +199,12 @@ public class GuiSchematicLoad extends GuiSchematicBrowserBase implements ISelect
 		return false;
 	}
 
-	private record ButtonListener(Type type, GuiSchematicLoad gui) implements IButtonActionListener
+	private record ButtonListener(Type type, GuiSchematicLoad gui) implements IButtonActionHandler
 	{
 		@Override
-		public void actionPerformedWithButton(ButtonBase button, int mouseButton)
+		public boolean handleAction(ButtonBase button, int mouseButton)
 		{
-			if (this.gui.getListWidget() == null) { return; }
+			if (this.gui.getListWidget() == null) { return false; }
 			DirectoryEntry entry = this.gui.getListWidget().getLastSelectedEntry();
 
 			if (entry == null)
@@ -215,7 +218,7 @@ public class GuiSchematicLoad extends GuiSchematicBrowserBase implements ISelect
 				if (!Files.exists(file) || !Files.isReadable(file))
 				{
 					this.gui.addMessage(MessageType.ERROR, "litematica.error.schematic_load.cant_read_file", file.getFileName());
-					return;
+					return true;
 				}
 
 				this.gui.setNextMessageType(MessageType.ERROR);
@@ -224,13 +227,13 @@ public class GuiSchematicLoad extends GuiSchematicBrowserBase implements ISelect
 				boolean warnType = false;
 
 				// Handle custom item list files for material list button
-				if (this.type == Type.MATERIAL_LIST && (fileType == FileType.JSON || fileType == FileType.TEXT))
+				if (this.type == Type.MATERIAL_LIST && fileType == FileType.JSON)
 				{
 					MaterialListCustom customList = MaterialListCustom.fromFile(file);
 
 					if (customList != null)
 					{
-						DataManager.setMaterialList(customList);
+						DataManager.getInstance().setMaterialList(customList);
 						GuiBase.openGui(new GuiMaterialList(customList));
 						this.gui.addMessage(MessageType.SUCCESS, "litematica.info.material_list.custom_loaded", file.getFileName());
 					}
@@ -239,7 +242,7 @@ public class GuiSchematicLoad extends GuiSchematicBrowserBase implements ISelect
 						this.gui.addMessage(MessageType.ERROR, "litematica.error.material_list.custom_load_failed", file.getFileName());
 					}
 
-					return;
+					return true;
 				}
 
 				if (fileType == FileType.LITEMATICA_SCHEMATIC)
@@ -275,22 +278,24 @@ public class GuiSchematicLoad extends GuiSchematicBrowserBase implements ISelect
 						SchematicHolder.getInstance().addSchematic(schematic, true);
 						this.gui.addMessage(MessageType.SUCCESS, "litematica.info.schematic_load.schematic_loaded", file.getFileName());
 
-						if (DataManager.getCreatePlacementOnLoad() && this.gui.mc.player != null)
+						if (DataManager.getInstance().getCreatePlacementOnLoad() && this.gui.mc.player != null)
 						{
 							BlockPos pos = BlockPos.containing(this.gui.mc.player.position());
 							String name = schematic.getMetadata().getName();
-							boolean enabled = GuiBase.isShiftDown() == false;
+							boolean enabled = !InputUtils.isShiftDown();
 
-							SchematicPlacementManager manager = DataManager.getSchematicPlacementManager();
+							SchematicPlacementManager manager = DataManager.getInstance().getSchematicPlacementManager();
 							SchematicPlacement placement
 									= SchematicPlacement.createFor(schematic, pos, name, enabled, enabled);
 							manager.addSchematicPlacement(placement, true);
 							manager.setSelectedSchematicPlacement(placement);
+
+							return true;
 						}
 					}
 					else if (this.type == Type.MATERIAL_LIST)
 					{
-						if (GuiBase.isShiftDown())
+						if (InputUtils.isShiftDown())
 						{
 							MaterialListCreator creator = new MaterialListCreator(schematic);
 							GuiStringListSelection gui = new GuiStringListSelection(schematic.getAreas()
@@ -303,19 +308,23 @@ public class GuiSchematicLoad extends GuiSchematicBrowserBase implements ISelect
 						else
 						{
 							MaterialListSchematic materialList = new MaterialListSchematic(schematic, true);
-							DataManager.setMaterialList(materialList); // Remember the last opened material list for the hotkey to (re-) open it
+							DataManager.getInstance().setMaterialList(materialList); // Remember the last opened material list for the hotkey to (re-) open it
 							GuiBase.openGui(new GuiMaterialList(materialList));
 						}
+
+						return true;
 					}
 					else if (this.type == Type.RENAME_SCHEMATIC)
 					{
 						String oldName = schematic.getMetadata().getName();
 						GuiBase.openGui(new GuiTextInputFeedback(256, "litematica.gui.title.rename_schematic", oldName, this.gui, new SchematicRenamer(entry.getDirectory(), entry.name(), this.gui)));
+						return true;
 					}
 					else if (this.type == Type.RENAME_FILE)
 					{
 						FileRenamer renamer = new FileRenamer(file, this.gui.getListWidget(), Configs.Generic.DISPLAY_FILE_OPS_FEEDBACK.getBooleanValue());
 						GuiBase.openGui(new GuiTextInputFeedback(256, "litematica.gui.title.rename_file", entry.name(), this.gui, renamer));
+						return true;
 					}
 
 					if (warnType)
@@ -324,10 +333,11 @@ public class GuiSchematicLoad extends GuiSchematicBrowserBase implements ISelect
 					}
 				}
 			}
+
+			return false;
 		}
 
-		private record SchematicRenamer(Path dir, String fileName, GuiSchematicLoad gui)
-				implements IStringConsumerFeedback
+		private record SchematicRenamer(Path dir, String fileName, GuiSchematicLoad gui) implements IStringConsumerFeedback
 		{
 			@Override
 			public boolean setString(String string)
@@ -386,7 +396,7 @@ public class GuiSchematicLoad extends GuiSchematicBrowserBase implements ISelect
         public void onSelectionChange(WidgetCheckBox entry)
         {
             if (entry == null) return;
-            DataManager.setCreatePlacementOnLoad(entry.isChecked());
+            DataManager.getInstance().setCreatePlacementOnLoad(entry.isChecked());
         }
     }
 
@@ -396,7 +406,7 @@ public class GuiSchematicLoad extends GuiSchematicBrowserBase implements ISelect
 		public boolean consume(Collection<String> strings)
 		{
 			MaterialListSchematic materialList = new MaterialListSchematic(this.schematic, strings, true);
-			DataManager.setMaterialList(materialList); // Remember the last opened material list for the hotkey to (re-) open it
+			DataManager.getInstance().setMaterialList(materialList); // Remember the last opened material list for the hotkey to (re-) open it
 			GuiBase.openGui(new GuiMaterialList(materialList));
 
 			return true;

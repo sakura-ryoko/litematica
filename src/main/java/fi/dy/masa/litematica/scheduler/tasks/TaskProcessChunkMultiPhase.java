@@ -141,7 +141,7 @@ public abstract class TaskProcessChunkMultiPhase extends TaskProcessChunkBase
     {
         if (Configs.Generic.COMMAND_DISABLE_FEEDBACK.getBooleanValue() && this.isInWorld())
         {
-            DataManager.addChatListener(this.gameRuleListener);
+            DataManager.getInstance().addChatListener(this.gameRuleListener);
             this.sendCommand("gamerule send_command_feedback");
             this.gameRuleProbeTimeout = Util.getNanos() + this.maxGameRuleProbeTime;
             this.phase = TaskPhase.GAME_RULE_PROBE;

@@ -5,19 +5,19 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
-import fi.dy.masa.litematica.Reference;
-import fi.dy.masa.litematica.config.Configs;
-import fi.dy.masa.litematica.config.Hotkeys;
-import fi.dy.masa.litematica.data.DataManager;
-import fi.dy.masa.litematica.util.SchematicWorldRefresher;
 import fi.dy.masa.malilib.config.IConfigBase;
 import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.gui.GuiConfigsBase;
 import fi.dy.masa.malilib.gui.button.ButtonBase;
 import fi.dy.masa.malilib.gui.button.ButtonGeneric;
-import fi.dy.masa.malilib.gui.button.IButtonActionListener;
+import fi.dy.masa.malilib.gui.button.IButtonActionHandler;
 import fi.dy.masa.malilib.gui.interfaces.IConfigGuiAllTab;
 import fi.dy.masa.malilib.util.StringUtils;
+import fi.dy.masa.litematica.Reference;
+import fi.dy.masa.litematica.config.Configs;
+import fi.dy.masa.litematica.config.Hotkeys;
+import fi.dy.masa.litematica.data.DataManager;
+import fi.dy.masa.litematica.util.SchematicWorldRefresher;
 
 public class GuiConfigs extends GuiConfigsBase implements IConfigGuiAllTab
 {
@@ -32,7 +32,7 @@ public class GuiConfigs extends GuiConfigsBase implements IConfigGuiAllTab
         super.initGui();
         this.clearOptions();
 
-        if (DataManager.getConfigGuiTab() == ConfigGuiTab.RENDER_LAYERS)
+        if (DataManager.getInstance().getConfigGuiTab() == ConfigGuiTab.RENDER_LAYERS)
         {
             GuiBase.openGui(new GuiRenderLayer());
             return;
@@ -46,14 +46,6 @@ public class GuiConfigs extends GuiConfigsBase implements IConfigGuiAllTab
             if (!this.useAllTab() && tab == ConfigGuiTab.ALL) continue;
             x += this.createButton(x, y, -1, tab);
         }
-
-//        x += this.createButton(x, y, -1, ConfigGuiTab.GENERIC);
-//        x += this.createButton(x, y, -1, ConfigGuiTab.INFO_OVERLAYS);
-//        x += this.createButton(x, y, -1, ConfigGuiTab.VISUALS);
-//        x += this.createButton(x, y, -1, ConfigGuiTab.COLORS);
-//        x += this.createButton(x, y, -1, ConfigGuiTab.HOTKEYS);
-//        x += this.createButton(x, y, -1, ConfigGuiTab.RENDER_LAYERS);
-//        x += this.createButton(x, y, -1, ConfigGuiTab.TEST);
     }
 
     @Override
@@ -66,7 +58,7 @@ public class GuiConfigs extends GuiConfigsBase implements IConfigGuiAllTab
     private int createButton(int x, int y, int width, ConfigGuiTab tab)
     {
         ButtonGeneric button = new ButtonGeneric(x, y, width, 20, tab.getDisplayName());
-        button.setEnabled(DataManager.getConfigGuiTab() != tab);
+        button.setEnabled(DataManager.getInstance().getConfigGuiTab() != tab);
         this.addButton(button, new ButtonListener(tab, this));
 
         return button.getWidth() + 2;
@@ -75,7 +67,7 @@ public class GuiConfigs extends GuiConfigsBase implements IConfigGuiAllTab
     @Override
     protected int getConfigWidth()
     {
-        ConfigGuiTab tab = DataManager.getConfigGuiTab();
+        ConfigGuiTab tab = DataManager.getInstance().getConfigGuiTab();
 
         if (tab == ConfigGuiTab.INFO_OVERLAYS)
         {
@@ -96,7 +88,7 @@ public class GuiConfigs extends GuiConfigsBase implements IConfigGuiAllTab
     @Override
     protected boolean useKeybindSearch()
     {
-        ConfigGuiTab tab = DataManager.getConfigGuiTab();
+        ConfigGuiTab tab = DataManager.getInstance().getConfigGuiTab();
 
         return  tab == ConfigGuiTab.ALL ||
                 tab == ConfigGuiTab.GENERIC ||
@@ -108,7 +100,7 @@ public class GuiConfigs extends GuiConfigsBase implements IConfigGuiAllTab
     public List<ConfigOptionWrapper> getConfigs()
     {
         List<? extends IConfigBase> configs;
-        ConfigGuiTab tab = DataManager.getConfigGuiTab();
+        ConfigGuiTab tab = DataManager.getInstance().getConfigGuiTab();
 
         if (tab == ConfigGuiTab.ALL && this.useAllTab())
         {
@@ -178,12 +170,12 @@ public class GuiConfigs extends GuiConfigsBase implements IConfigGuiAllTab
         SchematicWorldRefresher.INSTANCE.updateAll();
     }
 
-    private record ButtonListener(ConfigGuiTab tab, GuiConfigs parent) implements IButtonActionListener
+    private record ButtonListener(ConfigGuiTab tab, GuiConfigs parent) implements IButtonActionHandler
     {
         @Override
-        public void actionPerformedWithButton(ButtonBase button, int mouseButton)
+        public boolean handleAction(ButtonBase button, int mouseButton)
         {
-            DataManager.setConfigGuiTab(this.tab);
+            DataManager.getInstance().setConfigGuiTab(this.tab);
 
             if (this.tab != ConfigGuiTab.RENDER_LAYERS)
             {
@@ -195,6 +187,8 @@ public class GuiConfigs extends GuiConfigsBase implements IConfigGuiAllTab
             {
                 GuiBase.openGui(new GuiRenderLayer());
             }
+
+            return true;
         }
     }
 

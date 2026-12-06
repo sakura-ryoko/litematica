@@ -2,7 +2,7 @@ package fi.dy.masa.litematica.render.schematic;
 
 import org.jspecify.annotations.NonNull;
 
-import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.blaze3d.vertex.SectionBufferBuilder;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.FluidModel;
 import net.minecraft.client.renderer.block.FluidRenderer;
@@ -42,7 +42,7 @@ public class FluidModelRendererSchematic extends FluidRenderer
 
 	private boolean shouldRenderTopFace(FluidState fluidState, BlockPos pos, FluidState fluidStateUp)
 	{
-		return (DataManager.getRenderLayerRange().isPositionAtRenderEdgeOnSide(pos, Direction.UP) ||
+		return (DataManager.getInstance().getRenderLayerRange().isPositionAtRenderEdgeOnSide(pos, Direction.UP) ||
 				Configs.Visuals.RENDER_BLOCKS_AS_TRANSLUCENT.getBooleanValue() &&
 				(Configs.Visuals.RENDER_TRANSLUCENT_INNER_SIDES.getBooleanValue())) ||
 				!isNeighborSameFluid(fluidState, fluidStateUp);
@@ -50,7 +50,7 @@ public class FluidModelRendererSchematic extends FluidRenderer
 
 	private boolean shouldRenderBottomFace(FluidState fluidState, BlockState blockState, BlockPos pos, FluidState fluidStateDown, BlockState blockStateDown)
 	{
-		return (DataManager.getRenderLayerRange().isPositionAtRenderEdgeOnSide(pos, Direction.DOWN) ||
+		return (DataManager.getInstance().getRenderLayerRange().isPositionAtRenderEdgeOnSide(pos, Direction.DOWN) ||
 				Configs.Visuals.RENDER_BLOCKS_AS_TRANSLUCENT.getBooleanValue() &&
 				(Configs.Visuals.RENDER_TRANSLUCENT_INNER_SIDES.getBooleanValue())) ||
 				(shouldRenderFace(fluidState, blockState, Direction.DOWN, fluidStateDown) &&
@@ -86,7 +86,7 @@ public class FluidModelRendererSchematic extends FluidRenderer
 		if (renderUp || renderDown || renderEast || renderWest || renderNorth || renderSouth)
 		{
 			FluidModel model = this.fluidModels.get(fluidState);
-			VertexConsumer builder = output.getBuilder(model.layer());
+			SectionBufferBuilder builder = output.getBuilder(model.layer());
 			int tintColor = model.tintSource() != null ? model.tintSource().colorInWorld(blockState, level, pos) : -1;
 			CardinalLighting cardinalLighting = level.cardinalLighting();
 			Fluid type = fluidState.getType();
@@ -299,7 +299,7 @@ public class FluidModelRendererSchematic extends FluidRenderer
 		}
 	}
 
-	private void addFaceWithOffset(final VertexConsumer builder,
+	private void addFaceWithOffset(final SectionBufferBuilder builder,
 	                               final float x0, final float y0, final float z0,
 	                               final float u0, final float v0,
 	                               final float x1, final float y1, final float z1,
@@ -325,8 +325,8 @@ public class FluidModelRendererSchematic extends FluidRenderer
 		}
 	}
 
-	private void vertexWithOffset(final VertexConsumer builder, final float x, final float y, final float z, final int color, final float u, final float v, final int lightCoords)
+	private void vertexWithOffset(final SectionBufferBuilder builder, final float x, final float y, final float z, final int color, final float u, final float v, final int lightCoords)
 	{
-		builder.addVertex(x, (y + this.offsetY), z, color, u, v, OverlayTexture.NO_OVERLAY, lightCoords, 0.0F, 1.0F, 0.0F);
+		builder.addFluidQuad(x, (y + this.offsetY), z, color, u, v, OverlayTexture.NO_OVERLAY, lightCoords, 0.0F, 1.0F, 0.0F);
 	}
 }

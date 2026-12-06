@@ -2,7 +2,6 @@ package fi.dy.masa.litematica.mixin.render;
 
 import com.llamalad7.mixinextras.sugar.Local;
 import org.joml.Matrix4fc;
-import org.joml.Vector4f;
 
 import com.mojang.blaze3d.resource.GraphicsResourceAllocator;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -57,16 +56,13 @@ public abstract class MixinLevelRenderer
                     target = "Lnet/minecraft/client/renderer/LevelRenderer;addMainPass(Lcom/mojang/blaze3d/framegraph/FrameGraphBuilder;Lnet/minecraft/client/renderer/feature/FeatureRenderDispatcher$PreparedFrame;Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;Lnet/minecraft/client/renderer/chunk/ChunkSectionsToRender;Z)V",
                     shift = At.Shift.BEFORE))
     private void litematica_onPreRenderMain(GraphicsResourceAllocator resourceAllocator, boolean renderOutline,
-                                            CameraRenderState cameraState, GpuBufferSlice terrainFog, Vector4f fogColor,
-                                            boolean shouldRenderSky, boolean consistentDepthRequired, CallbackInfo ci,
-											@Local(name = "terrainMatrix") Matrix4fc terrainMatrix,
-                                            @Local(name = "profiler") ProfilerFiller profiler)
+                                            CameraRenderState cameraState, GpuBufferSlice fogBuffer,
+                                            boolean consistentDepthRequired, CallbackInfo ci,
+                                            @Local(name = "terrainMatrix") Matrix4fc terrainMatrix, @Local(name = "profiler") ProfilerFiller profiler)
     {
         this.profiler = profiler;
-//		if (IrisCompat.isShaderActive()) { return; }
-        LitematicaRenderer.getInstance().capturePreMainValues(cameraState, terrainFog, profiler);
+        LitematicaRenderer.getInstance().capturePreMainValues(cameraState, fogBuffer, profiler);
 
-	    // Why Sodium?
 	    if (SodiumCompat.hasSodium())
 		{
 			this.litematica$prepareProfiler();
@@ -77,7 +73,6 @@ public abstract class MixinLevelRenderer
 	@Inject(method = "prepareChunkRenders", at = @At("TAIL"))
     private void litematica_onPrepareBlockLayersPost1(Matrix4fc modelViewMatrix, boolean respectTranslucentOrder, CallbackInfoReturnable<ChunkSectionsToRender> cir)
     {
-	    // Why Sodium?
 	    if (SodiumCompat.hasSodium()) { return; }
 
 	    if (!this.useIndirect())
@@ -90,7 +85,6 @@ public abstract class MixinLevelRenderer
 	@Inject(method = "prepareChunkRendersIndirect", at = @At("TAIL"))
 	private void litematica_onPrepareBlockLayersPost2(Matrix4fc modelViewMatrix, boolean respectTranslucentOrder, CallbackInfoReturnable<ChunkSectionsToRender> cir)
 	{
-		// Why Sodium?
 		if (SodiumCompat.hasSodium()) { return; }
 
 		if (this.useIndirect())
@@ -101,7 +95,7 @@ public abstract class MixinLevelRenderer
 	}
 
 	@Inject(method = "executeOit", at = @At("HEAD"))
-	private void litematica_renderMainSection_Oit(ChunkSectionsToRender chunkSectionsToRender, FeatureRenderDispatcher.PreparedFrame featureFrame, CallbackInfo ci)
+	private void litematica_renderMainSection_Oit(ChunkSectionsToRender chunkSectionsToRender, FeatureRenderDispatcher.PreparedFrame featureFrame, boolean hasWaterMask, CallbackInfo ci)
 	{
 		if (this.useOIT())
 		{

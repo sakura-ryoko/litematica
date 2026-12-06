@@ -471,7 +471,7 @@ public class SchematicVerifier extends TaskBase implements IInfoHudRenderer
 
             while (iter.hasNext())
             {
-                if ((System.nanoTime() - DataManager.getClientTickStartTime()) >= 50000000L)
+                if ((System.nanoTime() - DataManager.getInstance().getClientTickStartTime()) >= 50000000L)
                 {
                     break;
                 }

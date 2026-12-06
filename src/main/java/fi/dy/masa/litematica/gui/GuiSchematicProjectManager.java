@@ -1,13 +1,15 @@
 package fi.dy.masa.litematica.gui;
 
 import javax.annotation.Nullable;
+
 import net.minecraft.client.Minecraft;
+
 import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.gui.GuiConfirmAction;
 import fi.dy.masa.malilib.gui.GuiListBase;
 import fi.dy.masa.malilib.gui.button.ButtonBase;
 import fi.dy.masa.malilib.gui.button.ButtonGeneric;
-import fi.dy.masa.malilib.gui.button.IButtonActionListener;
+import fi.dy.masa.malilib.gui.button.IButtonActionHandler;
 import fi.dy.masa.malilib.gui.interfaces.ISelectionListener;
 import fi.dy.masa.malilib.interfaces.ICompletionListener;
 import fi.dy.masa.malilib.interfaces.IConfirmationListener;
@@ -89,8 +91,8 @@ public class GuiSchematicProjectManager extends GuiListBase<SchematicVersion, Wi
 
     private void reCreateGuiElements()
     {
-        this.clearButtons();
-        this.clearWidgets();        // todo check
+//        this.clearButtons();
+        this.clearWidgets();
 
         this.createElements();
     }
@@ -125,28 +127,32 @@ public class GuiSchematicProjectManager extends GuiListBase<SchematicVersion, Wi
         return new WidgetListSchematicVersions(listX, listY, this.getBrowserWidth() - 186, this.getBrowserHeight(), this.project, this);
     }
 
-    private record ButtonListener(Type type, GuiSchematicProjectManager gui) implements IButtonActionListener
+    private record ButtonListener(Type type, GuiSchematicProjectManager gui) implements IButtonActionHandler
     {
         @Override
-        public void actionPerformedWithButton(ButtonBase button, int mouseButton)
+        public boolean handleAction(ButtonBase button, int mouseButton)
         {
             if (this.type == Type.OPEN_PROJECT_BROWSER)
             {
                 GuiSchematicProjectsBrowser gui = new GuiSchematicProjectsBrowser();
                 GuiBase.openGui(gui);
+                return true;
             }
             else if (this.type == Type.SAVE_VERSION)
             {
                 SchematicUtils.saveSchematic(false);
+                return true;
             }
             else if (this.type == Type.OPEN_AREA_EDITOR)
             {
-                SelectionManager manager = DataManager.getSelectionManager();
+                SelectionManager manager = DataManager.getInstance().getSelectionManager();
 
                 if (manager.getCurrentSelection() != null)
                 {
                     manager.openEditGui(GuiUtils.getCurrentScreen());
                 }
+
+                return true;
             }
             else if (this.type == Type.PLACE_TO_WORLD)
             {
@@ -155,6 +161,7 @@ public class GuiSchematicProjectManager extends GuiListBase<SchematicVersion, Wi
                 String msg = "litematica.gui.message.schematic_projects.confirm_place_to_world";
                 GuiConfirmAction gui = new GuiConfirmAction(320, title, executor, this.gui, msg);
                 GuiBase.openGui(gui);
+                return true;
             }
             else if (this.type == Type.DELETE_AREA)
             {
@@ -163,23 +170,28 @@ public class GuiSchematicProjectManager extends GuiListBase<SchematicVersion, Wi
                 String msg = "litematica.gui.message.schematic_projects.confirm_delete_area";
                 GuiConfirmAction gui = new GuiConfirmAction(320, title, executor, this.gui, msg);
                 GuiBase.openGui(gui);
+                return true;
             }
             else if (this.type == Type.MOVE_ORIGIN)
             {
-                SchematicProject project = DataManager.getSchematicProjectsManager().getCurrentProject();
+                SchematicProject project = DataManager.getInstance().getSchematicProjectsManager().getCurrentProject();
 
                 if (project != null)
                 {
                     project.setOrigin(PositionUtils.getEntityBlockPos(this.gui.mc.player));
                     this.gui.reCreateGuiElements();
+                    return true;
                 }
             }
             else if (this.type == Type.CLOSE_PROJECT)
             {
-                DataManager.getSchematicProjectsManager().closeCurrentProject();
+                DataManager.getInstance().getSchematicProjectsManager().closeCurrentProject();
                 GuiSchematicProjectsBrowser gui = new GuiSchematicProjectsBrowser();
                 GuiBase.openGui(gui);
+                return true;
             }
+
+            return false;
         }
 
         public enum Type
@@ -225,7 +237,7 @@ public class GuiSchematicProjectManager extends GuiListBase<SchematicVersion, Wi
         @Override
         public boolean onActionConfirmed()
         {
-            DataManager.getSchematicProjectsManager().pasteCurrentVersionToWorld();
+            DataManager.getInstance().getSchematicProjectsManager().pasteCurrentVersionToWorld();
             return true;
         }
 
@@ -241,7 +253,7 @@ public class GuiSchematicProjectManager extends GuiListBase<SchematicVersion, Wi
         @Override
         public boolean onActionConfirmed()
         {
-            DataManager.getSchematicProjectsManager().deleteLastSeenArea(Minecraft.getInstance());
+            DataManager.getInstance().getSchematicProjectsManager().deleteLastSeenArea(Minecraft.getInstance());
             return true;
         }
 

@@ -32,7 +32,7 @@ public class ToolUtils
     {
         if (mc.player != null && EntityUtils.isCreativeMode(mc.player))
         {
-            final AreaSelection area = DataManager.getSelectionManager().getCurrentSelection();
+            final AreaSelection area = DataManager.getInstance().getSelectionManager().getCurrentSelection();
 
             if (area == null)
             {
@@ -99,9 +99,9 @@ public class ToolUtils
     {
         AreaSelection area = null;
 
-        if (DataManager.getToolMode() == ToolMode.DELETE && ToolModeData.DELETE.getUsePlacement())
+        if (DataManager.getInstance().getToolMode() == ToolMode.DELETE && ToolModeData.DELETE.getUsePlacement())
         {
-            SchematicPlacement placement = DataManager.getSchematicPlacementManager().getSelectedSchematicPlacement();
+            SchematicPlacement placement = DataManager.getInstance().getSchematicPlacementManager().getSelectedSchematicPlacement();
 
             if (placement != null)
             {
@@ -110,7 +110,7 @@ public class ToolUtils
         }
         else
         {
-            area = DataManager.getSelectionManager().getCurrentSelection();
+            area = DataManager.getInstance().getSelectionManager().getCurrentSelection();
         }
 
         deleteSelectionVolumes(area, removeEntities, mc);
@@ -189,10 +189,10 @@ public class ToolUtils
 
     public static void deleteBlocksByPlacement()
     {
-        if (DataManager.getToolMode() == ToolMode.DELETE &&
+        if (DataManager.getInstance().getToolMode() == ToolMode.DELETE &&
             ToolModeData.DELETE.getUsePlacement())
         {
-            SchematicPlacement placement = DataManager.getSchematicPlacementManager().getSelectedSchematicPlacement();
+            SchematicPlacement placement = DataManager.getInstance().getSchematicPlacementManager().getSelectedSchematicPlacement();
 
             if (placement != null)
             {
@@ -212,7 +212,7 @@ public class ToolUtils
                                                @Nullable ICompletionListener listener)
     {
         int interval = Configs.Generic.COMMAND_TASK_INTERVAL.getIntegerValue();
-        TaskDeleteBlocksByPlacement task = new TaskDeleteBlocksByPlacement(ImmutableList.of(placement), mode, DataManager.getRenderLayerRange());
+        TaskDeleteBlocksByPlacement task = new TaskDeleteBlocksByPlacement(ImmutableList.of(placement), mode, DataManager.getInstance().getRenderLayerRange());
 
         if (listener != null)
         {

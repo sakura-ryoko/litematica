@@ -115,7 +115,7 @@ public class SchematicPlacementManager
 
     protected boolean hasTimeToExecuteMoreTasks()
     {
-        return (System.nanoTime() - DataManager.getClientTickStartTime()) <= 35000000L;
+        return (System.nanoTime() - DataManager.getInstance().getClientTickStartTime()) <= 35000000L;
     }
 
     public boolean canHandleChunk(ClientLevel clientWorld, int chunkX, int chunkZ)
@@ -371,7 +371,7 @@ public class SchematicPlacementManager
         {
             this.visibleChunks.clear();
             WorldSchematic worldSchematic = this.worldSupplier.get();
-            LayerRange range = DataManager.getRenderLayerRange();
+            LayerRange range = DataManager.getInstance().getRenderLayerRange();
 
             if (worldSchematic != null)
             {
@@ -477,7 +477,7 @@ public class SchematicPlacementManager
 
                 if (Configs.InfoOverlays.WARN_DISABLED_RENDERING.getBooleanValue())
                 {
-                    LayerMode mode = DataManager.getRenderLayerRange().getLayerMode();
+                    LayerMode mode = DataManager.getInstance().getRenderLayerRange().getLayerMode();
 
                     if (mode != LayerMode.ALL)
                     {
@@ -619,7 +619,7 @@ public class SchematicPlacementManager
             this.selectedPlacement = placement;
             OverlayRenderer.getInstance().updatePlacementCache();
             // Forget the last viewed material list when changing the placement selection
-            DataManager.setMaterialList(null);
+            DataManager.getInstance().setMaterialList(null);
         }
     }
 
@@ -1129,7 +1129,7 @@ public class SchematicPlacementManager
         @Override
         public boolean onActionConfirmed()
         {
-            LayerRange range = DataManager.getRenderLayerRange();
+            LayerRange range = DataManager.getInstance().getRenderLayerRange();
             TaskPasteSchematicSetblockToMcfunction task = new TaskPasteSchematicSetblockToMcfunction(Collections.singletonList(this.schematicPlacement), range, this.changedBlocksOnly);
             TaskScheduler.getInstanceClient().scheduleTask(task, 1);
             return true;
@@ -1160,7 +1160,7 @@ public class SchematicPlacementManager
                     return;
                 }
                 */
-                LayerRange range = DataManager.getRenderLayerRange();
+                LayerRange range = DataManager.getInstance().getRenderLayerRange();
 
                 if (Configs.Generic.PASTE_TO_MCFUNCTION.getBooleanValue())
                 {

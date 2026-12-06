@@ -65,7 +65,7 @@ public class InitHandler implements IInitializationHandler
 
         ClientCommandHandler.INSTANCE.registerCommand(new PmCommand());
 
-        DataManager.getAreaSelectionsBaseDirectory();
-        DataManager.getSchematicsBaseDirectory();
+        DataManager.getInstance().getAreaSelectionsBaseDirectory();
+        DataManager.getInstance().getSchematicsBaseDirectory();
     }
 }

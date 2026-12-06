@@ -1,9 +1,11 @@
 package fi.dy.masa.litematica.gui;
 
 import java.nio.file.Path;
+import java.util.List;
 import javax.annotation.Nullable;
 
 import fi.dy.masa.malilib.gui.GuiListBase;
+import fi.dy.masa.malilib.gui.button.ButtonBase;
 import fi.dy.masa.malilib.gui.interfaces.ISelectionListener;
 import fi.dy.masa.malilib.gui.widgets.WidgetDirectoryEntry;
 import fi.dy.masa.malilib.gui.widgets.WidgetFileBrowserBase.DirectoryEntry;
@@ -11,6 +13,8 @@ import fi.dy.masa.litematica.gui.widgets.WidgetSchematicBrowser;
 
 public abstract class GuiSchematicBrowserBase extends GuiListBase<DirectoryEntry, WidgetDirectoryEntry, WidgetSchematicBrowser>
 {
+    private List<ButtonBase> cachedButtons;
+
     public GuiSchematicBrowserBase(int browserX, int browserY)
     {
         super(browserX, browserY);
@@ -54,5 +58,16 @@ public abstract class GuiSchematicBrowserBase extends GuiListBase<DirectoryEntry
     public int getMaxInfoHeight()
     {
         return this.getBrowserHeight();
+    }
+
+    protected void addCachedButton(ButtonBase button)
+    {
+        this.cachedButtons.add(button);
+    }
+
+    protected void clearCachedButtons()
+    {
+        this.widgets.removeAll(this.cachedButtons);
+        this.cachedButtons.clear();
     }
 }

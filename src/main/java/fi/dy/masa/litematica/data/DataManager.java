@@ -46,38 +46,55 @@ import fi.dy.masa.litematica.util.ToBooleanFunction;
 public class DataManager implements IDirectoryCache
 {
     private static final DataManager INSTANCE = new DataManager();
-
-    private static final Map<String, Path> LAST_DIRECTORIES = new HashMap<>();
-    private static final ArrayList<ToBooleanFunction<Component>> CHAT_LISTENERS = new ArrayList<>();
+    public static DataManager getInstance()
+    {
+        return INSTANCE;
+    }
+    public static IDirectoryCache getDirectoryCache()
+    {
+        return INSTANCE;
+    }
     public static final Identifier CARPET_HELLO = Identifier.fromNamespaceAndPath("carpet", "hello");
 
-    private static ItemStack toolItem;
-    private ItemStack toolItemComponents = null;
-    private static ConfigGuiTab configGuiTab = ConfigGuiTab.GENERIC;
-    private static boolean createPlacementOnLoad = true;
-    private static boolean canSave;
-    private static boolean isCarpetServer;
-    private static boolean hasServuxServer;
-    private static long clientTickStart;
-    private boolean hasIntegratedServer = false;
+    private final Map<String, Path> LAST_DIRECTORIES;
+    private final ArrayList<ToBooleanFunction<Component>> CHAT_LISTENERS;
+    private ConfigGuiTab configGuiTab;
+    private ItemStack toolItem;
+    private ItemStack toolItemComponents;
+    private boolean createPlacementOnLoad;
+    private boolean canSave;
+    private boolean isCarpetServer;
+    private boolean hasServuxServer;
+    private long clientTickStart;
+    private boolean hasIntegratedServer;
+    private boolean sandboxWarning;
 
-    private final SelectionManager selectionManager = new SelectionManager();
-    private final SchematicPlacementManager schematicPlacementManager = new SchematicPlacementManager();
-    private final SchematicProjectsManager schematicProjectsManager = new SchematicProjectsManager();
-    private final SchematicBufferManager schematicBufferManager = new SchematicBufferManager();
-    private LayerRange renderRange = new LayerRange(SchematicWorldRefresher.INSTANCE);
-    private ToolMode operationMode = ToolMode.SCHEMATIC_PLACEMENT;
-    private AreaSelectionSimple areaSimple = new AreaSelectionSimple(true);
+    private final SelectionManager selectionManager;
+    private final SchematicPlacementManager schematicPlacementManager;
+    private final SchematicProjectsManager schematicProjectsManager;
+    private final SchematicBufferManager schematicBufferManager;
+    private LayerRange renderRange;
+    private ToolMode operationMode;
+    private AreaSelectionSimple areaSimple;
     @Nullable
     private MaterialListBase materialList;
 
     private DataManager()
     {
-    }
-
-    public static DataManager getInstance()
-    {
-        return INSTANCE;
+        this.LAST_DIRECTORIES = new HashMap<>();
+        this.CHAT_LISTENERS = new ArrayList<>();
+        this.configGuiTab = ConfigGuiTab.GENERIC;
+        this.toolItemComponents = null;
+        this.createPlacementOnLoad = true;
+        this.hasIntegratedServer = false;
+        this.sandboxWarning = false;
+        this.selectionManager = new SelectionManager();
+        this.schematicPlacementManager = new SchematicPlacementManager();
+        this.schematicProjectsManager = new SchematicProjectsManager();
+        this.schematicBufferManager = new SchematicBufferManager();
+        this.renderRange = new LayerRange(SchematicWorldRefresher.INSTANCE);
+        this.operationMode = ToolMode.SCHEMATIC_PLACEMENT;
+        this.areaSimple = new AreaSelectionSimple(true);
     }
 
     public void reset(boolean isLogout)
@@ -87,6 +104,7 @@ public class DataManager implements IDirectoryCache
             Litematica.debugLog("DataManager#reset() - log-out");
             this.hasIntegratedServer = false;
             this.toolItemComponents = null;
+            this.sandboxWarning = false;
         }
         else
         {
@@ -94,35 +112,40 @@ public class DataManager implements IDirectoryCache
         }
     }
 
-    public static IDirectoryCache getDirectoryCache()
+    public void onClientTickStart()
     {
-        return INSTANCE;
+        this.clientTickStart = System.nanoTime();
     }
 
-    public static void onClientTickStart()
+    public long getClientTickStartTime()
     {
-        clientTickStart = System.nanoTime();
-    }
-
-    public static long getClientTickStartTime()
-    {
-        return clientTickStart;
+        return this.clientTickStart;
     }
 
     public void onWorldPre(@Nonnull RegistryAccess registryManager)
     {
         Litematica.debugLog("DataManager#onWorldPre()");
-        setToolItemComponents(Configs.Generic.TOOL_ITEM_COMPONENTS.getStringValue(), registryManager);
+        this.setToolItemComponents(Configs.Generic.TOOL_ITEM_COMPONENTS.getStringValue(), registryManager);
     }
 
-    public static ItemStack getToolItem()
+    public boolean hasSandboxWarning()
     {
-        if (toolItem == null)
+        return this.sandboxWarning;
+    }
+
+    public void setSandboxWarning(boolean isSandboxWarning)
+    {
+        this.sandboxWarning = isSandboxWarning;
+    }
+
+    public ItemStack getToolItem()
+    {
+        if (this.toolItem == null)
         {
-             toolItem = new ItemStack(Items.STICK);
+             this.toolItem = new ItemStack(Items.STICK);
         }
 
-        return toolItem;
+        return this.toolItem;
     }
 
     public boolean hasToolItemComponents()
@@ -135,22 +158,22 @@ public class DataManager implements IDirectoryCache
         return this.toolItemComponents;
     }
 
-    public static void setIsCarpetServer(boolean isCarpetServer)
+    public void setIsCarpetServer(boolean isCarpetServer)
     {
-        DataManager.isCarpetServer = isCarpetServer;
+        this.isCarpetServer = isCarpetServer;
     }
 
-    public static boolean isCarpetServer()
+    public boolean isCarpetServer()
     {
-        return isCarpetServer;
+        return this.isCarpetServer;
     }
 
-    public static void setHasServuxServer(boolean hasServuxServer)
+    public void setHasServuxServer(boolean hasServuxServer)
     {
-        DataManager.hasServuxServer = hasServuxServer;
+        this.hasServuxServer = hasServuxServer;
     }
 
-    public static boolean hasServuxServer()
+    public boolean hasServuxServer()
     {
         return hasServuxServer;
     }
@@ -162,37 +185,37 @@ public class DataManager implements IDirectoryCache
         this.hasIntegratedServer = toggle;
     }
 
-    public static void addChatListener(ToBooleanFunction<Component> listener)
+    public void addChatListener(ToBooleanFunction<Component> listener)
     {
-        synchronized (CHAT_LISTENERS)
+        synchronized (this.CHAT_LISTENERS)
         {
-            CHAT_LISTENERS.add(listener);
+            this.CHAT_LISTENERS.add(listener);
         }
     }
 
-    public static void removeChatListener(ToBooleanFunction<Component> listener)
+    public void removeChatListener(ToBooleanFunction<Component> listener)
     {
-        synchronized (CHAT_LISTENERS)
+        synchronized (this.CHAT_LISTENERS)
         {
-            CHAT_LISTENERS.remove(listener);
+            this.CHAT_LISTENERS.remove(listener);
         }
     }
 
-    public static void clearChatListeners()
+    public void clearChatListeners()
     {
-        synchronized (CHAT_LISTENERS)
+        synchronized (this.CHAT_LISTENERS)
         {
-            CHAT_LISTENERS.clear();
+            this.CHAT_LISTENERS.clear();
         }
     }
 
-    public static boolean onChatMessage(Component text)
+    public boolean onChatMessage(Component text)
     {
-        synchronized (CHAT_LISTENERS)
+        synchronized (this.CHAT_LISTENERS)
         {
             boolean cancel = false;
 
-            for (ToBooleanFunction<Component> listener : CHAT_LISTENERS)
+            for (ToBooleanFunction<Component> listener : this.CHAT_LISTENERS)
             {
                 cancel |= listener.applyAsBoolean(text);
             }
@@ -201,55 +224,55 @@ public class DataManager implements IDirectoryCache
         }
     }
 
-    public static boolean getCreatePlacementOnLoad()
+    public boolean getCreatePlacementOnLoad()
     {
-        return createPlacementOnLoad;
+        return this.createPlacementOnLoad;
     }
 
-    public static void setCreatePlacementOnLoad(boolean create)
+    public void setCreatePlacementOnLoad(boolean create)
     {
-        createPlacementOnLoad = create;
+        this.createPlacementOnLoad = create;
     }
 
-    public static ConfigGuiTab getConfigGuiTab()
+    public ConfigGuiTab getConfigGuiTab()
     {
-        return configGuiTab;
+        return this.configGuiTab;
     }
 
-    public static void setConfigGuiTab(ConfigGuiTab tab)
+    public void setConfigGuiTab(ConfigGuiTab tab)
     {
-        configGuiTab = tab;
+        this.configGuiTab = tab;
     }
 
-    public static SelectionManager getSelectionManager()
+    public SelectionManager getSelectionManager()
     {
-        return getInstance().selectionManager;
+        return this.selectionManager;
     }
 
-    public static SchematicPlacementManager getSchematicPlacementManager()
+    public SchematicPlacementManager getSchematicPlacementManager()
     {
-        return getInstance().schematicPlacementManager;
+        return this.schematicPlacementManager;
     }
 
-    public static SchematicProjectsManager getSchematicProjectsManager()
+    public SchematicProjectsManager getSchematicProjectsManager()
     {
-        return getInstance().schematicProjectsManager;
+        return this.schematicProjectsManager;
     }
 
-    public static SchematicBufferManager getSchematicBufferManager()
+    public SchematicBufferManager getSchematicBufferManager()
     {
-        return getInstance().schematicBufferManager;
+        return this.schematicBufferManager;
     }
 
     @Nullable
-    public static MaterialListBase getMaterialList()
+    public MaterialListBase getMaterialList()
     {
-        return getInstance().materialList;
+        return this.materialList;
     }
 
-    public static void setMaterialList(@Nullable MaterialListBase materialList)
+    public void setMaterialList(@Nullable MaterialListBase materialList)
     {
-        MaterialListBase old = getInstance().materialList;
+        MaterialListBase old = this.materialList;
 
         if (old != null)
         {
@@ -262,52 +285,52 @@ public class DataManager implements IDirectoryCache
             }
         }
 
-        getInstance().materialList = materialList;
+        this.materialList = materialList;
     }
 
-    public static ToolMode getToolMode()
+    public ToolMode getToolMode()
     {
-        return getInstance().operationMode;
+        return this.operationMode;
     }
 
-    public static void setToolMode(ToolMode mode)
+    public void setToolMode(ToolMode mode)
     {
-        getInstance().operationMode = mode;
+        this.operationMode = mode;
     }
 
-    public static LayerRange getRenderLayerRange()
+    public LayerRange getRenderLayerRange()
     {
-        return getInstance().renderRange;
+        return this.renderRange;
     }
 
-    public static AreaSelectionSimple getSimpleArea()
+    public AreaSelectionSimple getSimpleArea()
     {
-        return getInstance().areaSimple;
+        return this.areaSimple;
     }
 
     @Override
     @Nullable
     public Path getCurrentDirectoryForContext(String context)
     {
-        return LAST_DIRECTORIES.get(context);
+        return this.LAST_DIRECTORIES.get(context);
     }
 
     @Override
     public void setCurrentDirectoryForContext(String context, Path dir)
     {
-        LAST_DIRECTORIES.put(context, dir);
+        this.LAST_DIRECTORIES.put(context, dir);
     }
 
-    public static void load()
+    public void load()
     {
-        getInstance().loadPerDimensionData();
+        this.loadPerDimensionData();
 
         Path file = getCurrentStorageFile(true);
         JsonElement element = JsonUtils.parseJsonFile(file);
 
         if (element != null && element.isJsonObject())
         {
-            LAST_DIRECTORIES.clear();
+            this.LAST_DIRECTORIES.clear();
 
             JsonObject root = element.getAsJsonObject();
 
@@ -326,7 +349,7 @@ public class DataManager implements IDirectoryCache
 
                         if (Files.exists(dir) && Files.isDirectory(dir))
                         {
-                            LAST_DIRECTORIES.put(name, dir);
+                            this.LAST_DIRECTORIES.put(name, dir);
                         }
                     }
                 }
@@ -336,69 +359,66 @@ public class DataManager implements IDirectoryCache
             {
                 try
                 {
-                    configGuiTab = ConfigGuiTab.valueOf(root.get("config_gui_tab").getAsString());
+                    this.configGuiTab = ConfigGuiTab.valueOf(root.get("config_gui_tab").getAsString());
                 }
                 catch (Exception ignored) {}
 
-                if (configGuiTab == null)
+                if (this.configGuiTab == null)
                 {
-                    configGuiTab = ConfigGuiTab.GENERIC;
+                    this.configGuiTab = ConfigGuiTab.GENERIC;
                 }
             }
 
-            createPlacementOnLoad = JsonUtils.getBooleanOrDefault(root, "create_placement_on_load", true);
+            this.createPlacementOnLoad = JsonUtils.getBooleanOrDefault(root, "create_placement_on_load", true);
         }
 
-        canSave = true;
+        this.canSave = true;
     }
 
-    public static void save()
+    public void save()
     {
-        save(false);
+        this.save(false);
     }
 
-    public static void save(boolean forceSave)
+    public void save(boolean forceSave)
     {
-        if (canSave == false && forceSave == false)
-        {
-            return;
-        }
+        if (!this.canSave && !forceSave) { return; }
 
-        getInstance().savePerDimensionData();
+        this.savePerDimensionData();
 
         JsonObject root = new JsonObject();
         JsonObject objDirs = new JsonObject();
 
-        for (Map.Entry<String, Path> entry : LAST_DIRECTORIES.entrySet())
+        for (Map.Entry<String, Path> entry : this.LAST_DIRECTORIES.entrySet())
         {
             objDirs.add(entry.getKey(), new JsonPrimitive(entry.getValue().toAbsolutePath().toString()));
         }
 
         root.add("last_directories", objDirs);
 
-        root.add("create_placement_on_load", new JsonPrimitive(createPlacementOnLoad));
-        root.add("config_gui_tab", new JsonPrimitive(configGuiTab.name()));
+        root.add("create_placement_on_load", new JsonPrimitive(this.createPlacementOnLoad));
+        root.add("config_gui_tab", new JsonPrimitive(this.configGuiTab.name()));
 
         Path file = getCurrentStorageFile(true);
         JsonUtils.writeJsonToFile(root, file);
 
-        canSave = false;
+        this.canSave = false;
     }
 
-    public static void clear()
+    public void clear()
     {
         TaskScheduler.getInstanceClient().clearTasks();
         SchematicVerifier.clearActiveVerifiers();
 
-        getSchematicPlacementManager().clear();
-        getSchematicProjectsManager().clear();
-        getSelectionManager().clear();
-        setMaterialList(null);
-        clearChatListeners();
+        this.getSchematicPlacementManager().clear();
+        this.getSchematicProjectsManager().clear();
+        this.getSelectionManager().clear();
+        this.setMaterialList(null);
+        this.clearChatListeners();
 
         InfoHud.getInstance().reset(); // remove the line providers and clear the data
-        setIsCarpetServer(false);
-        setHasServuxServer(false);
+        this.setIsCarpetServer(false);
+        this.setHasServuxServer(false);
     }
 
     private void savePerDimensionData()
@@ -511,17 +531,17 @@ public class DataManager implements IDirectoryCache
         }
     }
 
-    public static Path getDefaultBaseSchematicDirectory()
+    public Path getDefaultBaseSchematicDirectory()
     {
         return FileUtils.getRealPathIfPossible(FileUtils.getMinecraftDirectory().resolve("schematics"));
     }
 
-    public static Path getCurrentConfigDirectory()
+    public Path getCurrentConfigDirectory()
     {
         return FileUtils.getConfigDirectory().resolve(Reference.MOD_ID);
     }
 
-    public static Path getSchematicsBaseDirectory()
+    public Path getSchematicsBaseDirectory()
     {
         Path dir;
 
@@ -531,7 +551,7 @@ public class DataManager implements IDirectoryCache
         }
         else
         {
-            dir = getDefaultBaseSchematicDirectory();
+            dir = this.getDefaultBaseSchematicDirectory();
         }
 
         if (!Files.exists(dir) || !Files.isDirectory(dir))
@@ -566,9 +586,9 @@ public class DataManager implements IDirectoryCache
         return dir;
     }
 
-    public static Path getSchematicTransmitDirectory()
+    public Path getSchematicTransmitDirectory()
     {
-        Path dir = getSchematicsBaseDirectory().resolve("transmit");
+        Path dir = this.getSchematicsBaseDirectory().resolve("transmit");
 
         if (!Files.exists(dir) || !Files.isDirectory(dir))
         {
@@ -602,7 +622,7 @@ public class DataManager implements IDirectoryCache
         return dir;
     }
 
-    public static Path getAreaSelectionsBaseDirectory()
+    public Path getAreaSelectionsBaseDirectory()
     {
         Path dir;
         String name = StringUtils.getWorldOrServerName();
@@ -633,9 +653,9 @@ public class DataManager implements IDirectoryCache
         return dir;
     }
 
-    private static Path getCurrentStorageFile(boolean globalData)
+    private Path getCurrentStorageFile(boolean globalData)
     {
-        Path dir = getCurrentConfigDirectory();
+        Path dir = this.getCurrentConfigDirectory();
 
         if (!Files.exists(dir))
         {
@@ -654,14 +674,14 @@ public class DataManager implements IDirectoryCache
      * Sets the current toolItem, if itemNameIn is invalid, sets toolItem to the default minecraft:stick
      * @param itemNameIn (String representation of the item Identifier)
      */
-    public static void setToolItem(String itemNameIn)
+    public void setToolItem(String itemNameIn)
     {
-        toolItem = InventoryUtils.getItemStackFromString(itemNameIn);
+        this.toolItem = InventoryUtils.getItemStackFromString(itemNameIn);
 
-        if (toolItem == null)
+        if (this.toolItem == null)
         {
             // Fall back to a stick
-            toolItem = new ItemStack(Items.STICK);
+            this.toolItem = new ItemStack(Items.STICK);
             Configs.Generic.TOOL_ITEM.setValueFromString(BuiltInRegistries.ITEM.getKey(Items.STICK).toString());
         }
     }

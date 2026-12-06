@@ -1,16 +1,19 @@
 package fi.dy.masa.litematica.render.schematic;
 
 import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.SectionBufferBuilder;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 
 public class ChunkRenderDispatcherBuffers
 {
 	private final ByteBufferBuilderCache allocatorCache;
+	private final SectionBufferBuilderCache sectionBuilderCache;
 	private final BufferBuilderCache builderCache;
 
 	protected ChunkRenderDispatcherBuffers()
 	{
 		this.allocatorCache = new ByteBufferBuilderCache();
+		this.sectionBuilderCache = new SectionBufferBuilderCache();
 		this.builderCache = new BufferBuilderCache();
 	}
 
@@ -19,14 +22,19 @@ public class ChunkRenderDispatcherBuffers
 		return this.allocatorCache;
 	}
 
+	protected SectionBufferBuilderCache sectionBuilderCache()
+	{
+		return this.sectionBuilderCache;
+	}
+
 	protected BufferBuilderCache builderCache()
 	{
 		return this.builderCache;
 	}
 
-	protected BufferBuilder getBuilder(ChunkSectionLayer layer)
+	protected SectionBufferBuilder getBuilder(ChunkSectionLayer layer)
 	{
-		return this.builderCache().getBuilder(layer, this.allocatorCache.getAllocator(layer));
+		return this.sectionBuilderCache().getBuilder(layer, this.allocatorCache.getAllocator(layer));
 	}
 
 	protected BufferBuilder getBuilder(OverlayRenderType type)
@@ -41,6 +49,7 @@ public class ChunkRenderDispatcherBuffers
 			this.allocatorCache.resetAll();
 		}
 
+		this.sectionBuilderCache.clearAll();
 		this.builderCache.clearAll();
 	}
 }
