@@ -121,6 +121,7 @@ public class GuiSchematicLoad extends GuiSchematicBrowserBase implements ISelect
 		buttonWidth = this.getStringWidth(label) + 30;
 		button = new ButtonGeneric(x, y, buttonWidth, 20, label, type.getIcon());
 		this.addButton(button, new ButtonListenerChangeMenu(type, this.getParent()));
+		this.addCachedButton(button);
 
 		type = ButtonListenerChangeMenu.ButtonType.MAIN_MENU;
 		label = StringUtils.translate(type.getLabelKey());
@@ -128,6 +129,7 @@ public class GuiSchematicLoad extends GuiSchematicBrowserBase implements ISelect
 		x = this.getScreenWidth() - buttonWidth - 10;
 		button = new ButtonGeneric(x, y, buttonWidth, 20, label);
 		this.addButton(button, new ButtonListenerChangeMenu(type, this.getParent()));
+		this.addCachedButton(button);
 	}
 
     private int createButton(int x, int y, int width, ButtonListener.Type type)

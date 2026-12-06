@@ -2,8 +2,6 @@ package fi.dy.masa.litematica.render.schematic;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalDouble;
 
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
@@ -26,7 +24,7 @@ import net.minecraft.util.profiling.ProfilerFiller;
 public record ChunkRenderBatchDraw(
 		GpuTextureView atlasTexture,
 		Map<ChunkSectionLayer, List<ChunkRenderBatchDrawSlice>> renderMap,
-		Map<ChunkSectionLayer, List<RenderPass.Draw<GpuBufferSlice[]>>> transformMap,
+//		Map<ChunkSectionLayer, List<RenderPass.Draw<GpuBufferSlice[]>>> transformMap,
         boolean renderCollidingBlocks,
 		boolean renderTranslucent,
         int maxIndicesRequired,
@@ -36,7 +34,10 @@ public record ChunkRenderBatchDraw(
     public void draw(RenderTarget fb, final ChunkSectionLayerGroup group, final GpuSampler sampler, ProfilerFiller profiler)
     {
 //	    Litematica.LOGGER.error("ChunkRenderBatchDraw::draw({})", group.label());
-        ChunkSectionLayer[] layers = group.layers();
+	    RenderSystem.AutoStorageIndexBuffer defaultIndices = RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
+	    GpuBuffer defaultIBO = this.maxIndicesRequired() == 0 ? null : defaultIndices.getBuffer(this.maxIndicesRequired());
+	    IndexType indexType = this.maxIndicesRequired() == 0 ? null : defaultIndices.type();
+	    ChunkSectionLayer[] layers = group.layers();
         Minecraft mc = Minecraft.getInstance();
 	    boolean wf = SharedConstants.DEBUG_HOTKEYS && mc.wireframe;
 //        RenderTarget fb = mc.gameRenderer.mainRenderTarget();
@@ -62,62 +63,61 @@ public record ChunkRenderBatchDraw(
 
 			for (ChunkSectionLayer layer : layers)
 			{
-				RenderSystem.AutoStorageIndexBuffer defaultIndices = RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
-				GpuBuffer defaultIBO = this.maxIndicesRequired() == 0 ? null : defaultIndices.getBuffer(this.maxIndicesRequired());
-				IndexType indexType = this.maxIndicesRequired() == 0 ? null : defaultIndices.type();
-
 //				List<RenderPass.Draw<GpuBufferSlice[]>> draws = this.drawData().get(layer);
 				if (this.renderMap().containsKey(layer))
 				{
-					List<ChunkRenderBatchDrawSlice> slice = this.renderMap().get(layer);
-					List<RenderPass.Draw<GpuBufferSlice[]>> draws = this.transformMap.get(layer);
+					List<ChunkRenderBatchDrawSlice> batch = this.renderMap().get(layer);
 
 					profiler.popPush("draw_group_" + layer.label());
-					if (!draws.isEmpty())
+					if (!batch.isEmpty())
 					{
 						if (layer.translucent() && !mc.gameRenderer.useImprovedTransparency())
 						{
-							draws = draws.reversed();
+							batch = batch.reversed();
 						}
 
-						RenderPipeline pipeline;
+						for (ChunkRenderBatchDrawSlice slice : batch)
+						{
+							List<RenderPass.Draw<GpuBufferSlice[]>> draws = slice.draws();
+							RenderPipeline pipeline;
 
-						if (wf)
-						{
-							pipeline = this.renderCollidingBlocks()
-							           ? ChunkRenderLayers.getWireframe().getRight()
-							           : ChunkRenderLayers.getWireframe().getLeft();
-						}
-						else
-						{
-							if (this.renderTranslucent())
+							if (wf)
 							{
 								pipeline = this.renderCollidingBlocks()
-								           ? ChunkRenderLayers.PIPELINE_MAP.get(ChunkSectionLayer.TRANSLUCENT).getRight()
-								           : ChunkRenderLayers.PIPELINE_MAP.get(ChunkSectionLayer.TRANSLUCENT).getLeft();
+								           ? ChunkRenderLayers.getWireframe().getRight()
+								           : ChunkRenderLayers.getWireframe().getLeft();
 							}
 							else
 							{
-								pipeline = this.renderCollidingBlocks()
-								           ? ChunkRenderLayers.PIPELINE_MAP.get(layer).getRight()
-								           : ChunkRenderLayers.PIPELINE_MAP.get(layer).getLeft();
+								if (this.renderTranslucent())
+								{
+									pipeline = this.renderCollidingBlocks()
+									           ? ChunkRenderLayers.PIPELINE_MAP.get(ChunkSectionLayer.TRANSLUCENT).getRight()
+									           : ChunkRenderLayers.PIPELINE_MAP.get(ChunkSectionLayer.TRANSLUCENT).getLeft();
+								}
+								else
+								{
+									pipeline = this.renderCollidingBlocks()
+									           ? ChunkRenderLayers.PIPELINE_MAP.get(layer).getRight()
+									           : ChunkRenderLayers.PIPELINE_MAP.get(layer).getLeft();
+								}
 							}
+
+							pass.setPipeline(RenderSystem.getCompiledPipeline(pipeline, pass.activeSubpass()));
+                            pass.setVertexBuffer(0, slice.vbo().slice());
+
+                            if (slice.ibo() != null && slice.type() != null)
+                            {
+                                pass.setIndexBuffer(slice.ibo(), slice.type());
+                            }
+                            else if (defaultIBO != null)
+                            {
+                                pass.setIndexBuffer(defaultIBO, indexType);
+                            }
+
+							pass.drawMultipleIndexed(draws, List.of("DynamicTransforms"), this.dynamicTransforms());
+							// defaultIBO, indexType,
 						}
-
-						pass.setPipeline(RenderSystem.getCompiledPipeline(pipeline, pass.activeSubpass()));
-//						pass.setVertexBuffer(0, slice.vbo().slice());
-//
-//						if (slice.ibo() != null && slice.type() != null)
-//						{
-//							pass.setIndexBuffer(slice.ibo(), slice.type());
-//						}
-//						else if (defaultIBO != null)
-//						{
-//							pass.setIndexBuffer(defaultIBO, indexType);
-//						}
-
-						pass.drawMultipleIndexed(draws, List.of("DynamicTransforms"), this.dynamicTransforms());
-						// defaultIBO, indexType,
 					}
 				}
 			}
