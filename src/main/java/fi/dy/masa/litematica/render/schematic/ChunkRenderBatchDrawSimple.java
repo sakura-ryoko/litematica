@@ -157,13 +157,15 @@ public class ChunkRenderBatchDrawSimple
 					           : ChunkRenderLayers.PIPELINE_MAP.get(layer).getLeft();
 				}
 
-				if (layer.translucent())
+				Entry e = new Entry(layer, pipeline, buffers, chunkOrigin, renderAsTranslucent, cameraX, cameraY, cameraZ);
+
+				if (layer.translucent() || renderAsTranslucent)
 				{
-					this.translucentQueue.offer(new Entry(layer, pipeline, buffers, chunkOrigin, renderAsTranslucent, cameraX, cameraY, cameraZ));
+					this.translucentQueue.offer(e);
 				}
 				else
 				{
-					this.opaqueQueue.offer(new Entry(layer, pipeline, buffers, chunkOrigin, renderAsTranslucent, cameraX, cameraY, cameraZ));
+					this.opaqueQueue.offer(e);
 				}
 
 				count++;
@@ -187,7 +189,7 @@ public class ChunkRenderBatchDrawSimple
 
         if (entry.renderAsTranslucent())
         {
-            colorMod.set(1.0f, 0.0f, 0.0f, (float) Configs.Visuals.GHOST_BLOCK_ALPHA.getDoubleValue());
+            colorMod.set(1.0f, 1.0f, 1.0f, (float) Configs.Visuals.GHOST_BLOCK_ALPHA.getDoubleValue());
         }
 
 //        RenderTarget target = mc.gameRenderer.mainRenderTarget();
