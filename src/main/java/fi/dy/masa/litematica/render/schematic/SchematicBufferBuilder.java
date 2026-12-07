@@ -44,7 +44,7 @@ public class SchematicBufferBuilder extends BufferBuilder
 			int light = instance.getLightCoordsWithEmission(vertex, lightEmission);
 			float u = UVPair.unpackU(packedUv);
 			float v = UVPair.unpackV(packedUv);
-			this.addSchematicVertex(pos.x() + x, pos.y() + y, pos.z() + z, vertexColor, u, v, instance.overlayCoords(), light, normal.x(), normal.y(), normal.z());
+			this.addVertex(pos.x() + x, pos.y() + y, pos.z() + z, vertexColor, u, v, instance.overlayCoords(), light, normal.x(), normal.y(), normal.z());
 		}
 	}
 
@@ -64,7 +64,7 @@ public class SchematicBufferBuilder extends BufferBuilder
 			Vector3f pos = matrix.transformPosition(position, new Vector3f());
 			float u = UVPair.unpackU(packedUv);
 			float v = UVPair.unpackV(packedUv);
-			this.addSchematicVertex(pos.x(), pos.y(), pos.z(), vertexColor, u, v, instance.overlayCoords(), light, normal.x(), normal.y(), normal.z());
+			this.addVertex(pos.x(), pos.y(), pos.z(), vertexColor, u, v, instance.overlayCoords(), light, normal.x(), normal.y(), normal.z());
 		}
 	}
 

@@ -1,6 +1,5 @@
 package fi.dy.masa.litematica.render.schematic.ao;
 
-import com.mojang.blaze3d.vertex.QuadInstance;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.BlockPos;
@@ -9,6 +8,7 @@ import net.minecraft.world.level.CardinalLighting;
 import net.minecraft.world.level.block.state.BlockState;
 
 import fi.dy.masa.litematica.config.Configs;
+import fi.dy.masa.litematica.render.schematic.SchematicQuadInstance;
 
 public abstract class AOProcessor
 {
@@ -39,10 +39,10 @@ public abstract class AOProcessor
     }
 
     public abstract void prepareSmooth(final BlockAndTintGetter world, final BlockState state, final BlockPos pos,
-                                       final BakedQuad quad, final QuadInstance instance);
+                                       final BakedQuad quad, final SchematicQuadInstance instance);
 
     public abstract void prepareFlat(final BlockAndTintGetter world, final BlockState state, final BlockPos pos,
-                                     final int light, final BakedQuad quad, final QuadInstance instance);
+                                     final int light, final BakedQuad quad, final SchematicQuadInstance instance);
 
     public abstract void prepareShape(final BlockAndTintGetter world, final BlockState state, final BlockPos pos,
                                       final BakedQuad quad, final boolean useAO);

@@ -94,6 +94,8 @@ public interface IWorldSchematicRenderer
 
 	int prepareBlockLayers_Legacy(Matrix4fc matrix4fc, double cameraX, double cameraY, double cameraZ, ProfilerFiller profiler);
 
+	int prepareBlockLayers_Test(Matrix4fc matrix4fc, double cameraX, double cameraY, double cameraZ, ProfilerFiller profiler);
+
 	<T extends Comparable<T>> BlockState getFallbackState(BlockState origState);
 
 	@Nullable BlockStateModel getModelForState(BlockState state);
@@ -107,6 +109,8 @@ public interface IWorldSchematicRenderer
 	void drawBlockLayerGroup(LevelTargetBundle targets, ChunkSectionLayerGroup group);
 
 	void drawBlockLayerGroup_Legacy(LevelTargetBundle targets, ChunkSectionLayerGroup group);
+
+	void drawBlockLayerGroup_Test(LevelTargetBundle targets, ChunkSectionLayerGroup group);
 
 	void scheduleTranslucentSorting(Vec3 cameraPos, ProfilerFiller profiler);
 

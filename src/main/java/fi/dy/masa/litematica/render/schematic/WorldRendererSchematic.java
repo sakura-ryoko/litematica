@@ -114,6 +114,7 @@ public class WorldRendererSchematic implements IWorldSchematicRenderer
     private WorldSchematic world;
     private ChunkRenderDispatcherSchematic chunkRendererDispatcher;
     private ChunkRenderGpuDispatcher chunkRendererGpuDispatcher;
+    private ChunkRenderBatchDrawSimple chunkRenderBatchDrawSimple;
     private GpuBufferSlice vanillaFogBuffer;
     private GpuSampler gpuSampler;
     private ProfilerFiller profiler;
@@ -145,6 +146,7 @@ public class WorldRendererSchematic implements IWorldSchematicRenderer
     {
         this.mc = mc;
         this.renderChunkFactory = ChunkRendererSchematicVbo::new;
+        this.chunkRenderBatchDrawSimple = new ChunkRenderBatchDrawSimple();
 	    this.renderInfos = new ArrayList<>(1024);
         this.renderedEntities = new ConcurrentHashMap<>();
 		this.schematicRenderState = this.getSchematicRenderState();
@@ -349,6 +351,7 @@ public class WorldRendererSchematic implements IWorldSchematicRenderer
             this.renderDispatcher = null;
             this.profiler = null;
 
+            this.chunkRenderBatchDrawSimple.reset();
 			this.clearWorldRenderStates();
             this.getSchematicRenderState().clearUniforms();
 
@@ -418,6 +421,7 @@ public class WorldRendererSchematic implements IWorldSchematicRenderer
 
         this.chunksToUpdate.clear();
         this.renderDispatcher.stopChunkUpdates();
+        this.chunkRenderBatchDrawSimple.reset();
         this.profiler = null;
 		this.clearWorldRenderStates();
         this.vanillaFogBuffer = null;
@@ -1014,6 +1018,12 @@ public class WorldRendererSchematic implements IWorldSchematicRenderer
     }
 
     @Override
+    public int prepareBlockLayers_Test(Matrix4fc matrix4fc, double cameraX, double cameraY, double cameraZ, ProfilerFiller profiler)
+    {
+        return this.chunkRenderBatchDrawSimple.extractLoadedChunks(this, this.renderInfos, matrix4fc, cameraX, cameraY, cameraZ);
+    }
+
+    @Override
     public void drawBlockLayerGroup(LevelTargetBundle bundle, ChunkSectionLayerGroup group)
     {
         LOGGER.warn("[WorldRenderer] drawBlockLayerGroup() [{}]", group.label());
@@ -1068,6 +1078,12 @@ public class WorldRendererSchematic implements IWorldSchematicRenderer
 
             this.profiler.pop();
         }
+    }
+
+    @Override
+    public void drawBlockLayerGroup_Test(LevelTargetBundle targets, ChunkSectionLayerGroup group)
+    {
+        this.chunkRenderBatchDrawSimple.drainQueue(this, targets.main.get(), group);
     }
 
     @Override

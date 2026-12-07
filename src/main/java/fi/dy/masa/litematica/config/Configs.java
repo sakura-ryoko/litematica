@@ -269,7 +269,7 @@ public class Configs implements IConfigHandler
         public static final ConfigBooleanHotkeyed RENDER_AO_MODERN_ENABLE               = new ConfigBooleanHotkeyed("renderAOModernEnable", false, "").apply(VISUALS_KEY);
         public static final ConfigBoolean         RENDER_AREA_SELECTION_BOX_SIDES         = new ConfigBoolean("renderAreaSelectionBoxSides", true).apply(VISUALS_KEY);
         public static final ConfigBooleanHotkeyed RENDER_BLOCKS_AS_TRANSLUCENT          = new ConfigBooleanHotkeyed("renderBlocksAsTranslucent", false, "").apply(VISUALS_KEY);
-        public static final ConfigBoolean         RENDER_ENABLE_TRANSLUCENT_RESORTING     = new ConfigBoolean("renderEnableTranslucentResorting",  true).apply(VISUALS_KEY);
+        public static final ConfigBoolean         RENDER_ENABLE_TRANSLUCENT_RESORTING     = new ConfigBoolean("renderEnableTranslucentResorting",  false).apply(VISUALS_KEY);
         public static final ConfigBooleanHotkeyed RENDER_COLLIDING_SCHEMATIC_BLOCKS     = new ConfigBooleanHotkeyed("renderCollidingSchematicBlocks", false, "").apply(VISUALS_KEY);
         public static final ConfigBoolean         RENDER_ERROR_MARKER_CONNECTIONS         = new ConfigBoolean("renderErrorMarkerConnections", false).apply(VISUALS_KEY);
         public static final ConfigBoolean         RENDER_ERROR_MARKER_SIDES               = new ConfigBoolean("renderErrorMarkerSides", true).apply(VISUALS_KEY);

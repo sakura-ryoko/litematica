@@ -2,7 +2,6 @@ package fi.dy.masa.litematica.render.schematic.ao;
 
 import org.joml.Vector3fc;
 
-import com.mojang.blaze3d.vertex.QuadInstance;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.BlockPos;
@@ -10,6 +9,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.level.CardinalLighting;
 import net.minecraft.world.level.block.state.BlockState;
+
+import fi.dy.masa.litematica.render.schematic.SchematicQuadInstance;
 
 /**
  * AO Legacy AO Processor from Masa (2018)
@@ -20,7 +21,7 @@ public class AOProcessorLegacy extends AOProcessor
 	public final float[] shape = new float[AOSizeLegacy.values().length];     // field_58158
 
 	@Override
-	public void prepareSmooth(BlockAndTintGetter world, BlockState state, BlockPos center, BakedQuad quad, QuadInstance instance)
+	public void prepareSmooth(BlockAndTintGetter world, BlockState state, BlockPos center, BakedQuad quad, SchematicQuadInstance instance)
 	{
 		this.prepareShape(world, state, center, quad, true);
 		Direction face = quad.direction();
@@ -56,21 +57,37 @@ public class AOProcessorLegacy extends AOProcessor
 //			this.fs[remap.vert1] = b1 * f17 + b2 * f18 + b3 * f19 + b4 * f20;
 //			this.fs[remap.vert2] = b1 * f21 + b2 * f22 + b3 * f23 + b4 * f24;
 //			this.fs[remap.vert3] = b1 * f25 + b2 * f26 + b3 * f27 + b4 * f28;
-			instance.setBrightness(
+//			instance.setBrightness(
+//					remap.vert0,
+//					(short) ARGB.as8BitChannel(Math.clamp(b1 * f13 + b2 * f14 + b3 * f15 + b4 * f16, 0.0F, 1.0F))
+//			);
+//			instance.setBrightness(
+//					remap.vert1,
+//					(short) ARGB.as8BitChannel(Math.clamp(b1 * f17 + b2 * f18 + b3 * f19 + b4 * f20, 0.0F, 1.0F))
+//			);
+//			instance.setBrightness(
+//					remap.vert2,
+//					(short) ARGB.as8BitChannel(Math.clamp(b1 * f21 + b2 * f22 + b3 * f23 + b4 * f24, 0.0F, 1.0F))
+//			);
+//			instance.setBrightness(
+//					remap.vert3,
+//					(short) ARGB.as8BitChannel(Math.clamp(b1 * f25 + b2 * f26 + b3 * f27 + b4 * f28, 0.0F, 1.0F))
+//			);
+			instance.setColor(
 					remap.vert0,
-					(short) ARGB.as8BitChannel(Math.clamp(b1 * f13 + b2 * f14 + b3 * f15 + b4 * f16, 0.0F, 1.0F))
+					ARGB.gray(Math.clamp(b1 * f13 + b2 * f14 + b3 * f15 + b4 * f16, 0.0F, 1.0F))
 			);
-			instance.setBrightness(
+			instance.setColor(
 					remap.vert1,
-					(short) ARGB.as8BitChannel(Math.clamp(b1 * f17 + b2 * f18 + b3 * f19 + b4 * f20, 0.0F, 1.0F))
+					ARGB.gray(Math.clamp(b1 * f17 + b2 * f18 + b3 * f19 + b4 * f20, 0.0F, 1.0F))
 			);
-			instance.setBrightness(
+			instance.setColor(
 					remap.vert2,
-					(short) ARGB.as8BitChannel(Math.clamp(b1 * f21 + b2 * f22 + b3 * f23 + b4 * f24, 0.0F, 1.0F))
+					ARGB.gray(Math.clamp(b1 * f21 + b2 * f22 + b3 * f23 + b4 * f24, 0.0F, 1.0F))
 			);
-			instance.setBrightness(
+			instance.setColor(
 					remap.vert3,
-					(short) ARGB.as8BitChannel(Math.clamp(b1 * f25 + b2 * f26 + b3 * f27 + b4 * f28, 0.0F, 1.0F))
+					ARGB.gray(Math.clamp(b1 * f25 + b2 * f26 + b3 * f27 + b4 * f28, 0.0F, 1.0F))
 			);
 			int i2 = this.getAoBrightness(l, i, j1, i3);    // _tc1
 			int j2 = this.getAoBrightness(k, i, i1, i3);    // _tc2
@@ -107,11 +124,14 @@ public class AOProcessorLegacy extends AOProcessor
 			instance.setLightCoords(remap.vert1, this.getAoBrightness(k, i, i1, i3));
 			instance.setLightCoords(remap.vert2, this.getAoBrightness(k, j, k1, i3));
 			instance.setLightCoords(remap.vert3, this.getAoBrightness(l, j, l1, i3));
-			instance.setBrightness(remap.vert0, (short) ARGB.as8BitChannel(b1));
-			instance.setBrightness(remap.vert1, (short) ARGB.as8BitChannel(b2));
-			instance.setBrightness(remap.vert2, (short) ARGB.as8BitChannel(b3));
-			instance.setBrightness(remap.vert3, (short) ARGB.as8BitChannel(b4));
-
+//			instance.setBrightness(remap.vert0, (short) ARGB.as8BitChannel(b1));
+//			instance.setBrightness(remap.vert1, (short) ARGB.as8BitChannel(b2));
+//			instance.setBrightness(remap.vert2, (short) ARGB.as8BitChannel(b3));
+//			instance.setBrightness(remap.vert3, (short) ARGB.as8BitChannel(b4));
+			instance.setColor(remap.vert0, ARGB.gray(b1));
+			instance.setColor(remap.vert1, ARGB.gray(b2));
+			instance.setColor(remap.vert2, ARGB.gray(b3));
+			instance.setColor(remap.vert3, ARGB.gray(b4));
 		}
 
 //		float b = world.getShade(face, hasShade);
@@ -121,7 +141,8 @@ public class AOProcessorLegacy extends AOProcessor
 //			this.fs[index] *= b;
 //		}
 		CardinalLighting lighting = world.cardinalLighting();
-		instance.scaleBrightness(this.getDirectionalBrightness(lighting, quad, face));
+//		instance.scaleBrightness(this.getDirectionalBrightness(lighting, quad, face));
+		instance.scaleColor(this.getDirectionalBrightness(lighting, quad, face));
 	}
 
 	/**
@@ -155,7 +176,7 @@ public class AOProcessorLegacy extends AOProcessor
 	}
 
 	@Override
-	public void prepareFlat(BlockAndTintGetter world, BlockState state, BlockPos pos, int light, BakedQuad quad, QuadInstance instance)
+	public void prepareFlat(BlockAndTintGetter world, BlockState state, BlockPos pos, int light, BakedQuad quad, SchematicQuadInstance instance)
 	{
 		if (light == -1)
 		{
@@ -170,7 +191,8 @@ public class AOProcessorLegacy extends AOProcessor
 
 		CardinalLighting lighting = world.cardinalLighting();
 		float directionalBrightness = getDirectionalBrightness(lighting, quad, quad.direction());
-		instance.setBrightness((short) ARGB.as8BitChannel(directionalBrightness));
+//		instance.setBrightness((short) ARGB.as8BitChannel(directionalBrightness));
+		instance.setColor(ARGB.gray(directionalBrightness));
 	}
 
 	@Override

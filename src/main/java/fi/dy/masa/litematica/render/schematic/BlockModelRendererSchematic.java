@@ -289,7 +289,8 @@ public class BlockModelRendererSchematic
 
 			if (tintColor != -1)
 			{
-				this.quadInst.setColor(tintColor);
+//				this.quadInst.setColor(tintColor);
+				this.quadInst.multiplyColor(tintColor);
 			}
 	    }
 

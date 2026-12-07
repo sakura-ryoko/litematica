@@ -329,6 +329,6 @@ public class FluidModelRendererSchematic extends FluidRenderer
 
 	private void vertexWithOffset(final SchematicBufferBuilder builder, final float x, final float y, final float z, final int color, final float u, final float v, final int lightCoords)
 	{
-		builder.addSchematicVertex(x, (y + this.offsetY), z, color, u, v, OverlayTexture.NO_OVERLAY, lightCoords, 0.0F, 1.0F, 0.0F);
+		builder.addVertex(x, (y + this.offsetY), z, color, u, v, OverlayTexture.NO_OVERLAY, lightCoords, 0.0F, 1.0F, 0.0F);
 	}
 }
