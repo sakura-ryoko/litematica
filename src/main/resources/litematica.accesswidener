@@ -1,4 +1,5 @@
 accessWidener v2 official
+# Fluid Rendering
 accessible field net/minecraft/client/renderer/block/FluidRenderer fluidModels Lnet/minecraft/client/renderer/block/FluidStateModelSet;
 accessible method net/minecraft/client/renderer/block/FluidRenderer isNeighborSameFluid (Lnet/minecraft/world/level/material/FluidState;Lnet/minecraft/world/level/material/FluidState;)Z
 accessible method net/minecraft/client/renderer/block/FluidRenderer isFaceOccludedByState (Lnet/minecraft/core/Direction;FLnet/minecraft/world/level/block/state/BlockState;)Z
@@ -9,6 +10,25 @@ accessible method net/minecraft/client/renderer/block/FluidRenderer addWeightedH
 accessible method net/minecraft/client/renderer/block/FluidRenderer getHeight (Lnet/minecraft/client/renderer/block/BlockAndTintGetter;Lnet/minecraft/world/level/material/Fluid;Lnet/minecraft/core/BlockPos;)F
 accessible method net/minecraft/client/renderer/block/FluidRenderer getHeight (Lnet/minecraft/client/renderer/block/BlockAndTintGetter;Lnet/minecraft/world/level/material/Fluid;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/material/FluidState;)F
 accessible method net/minecraft/client/renderer/block/FluidRenderer getLightCoords (Lnet/minecraft/client/renderer/block/BlockAndTintGetter;Lnet/minecraft/core/BlockPos;)I
+# Structure Template
 accessible method net/minecraft/world/level/levelgen/structure/templatesystem/StructureTemplate <init> ()V
 accessible field net/minecraft/world/level/levelgen/structure/templatesystem/StructureTemplate author Ljava/lang/String;
 accessible method net/minecraft/world/level/levelgen/structure/templatesystem/StructureTemplate fillFromWorld (Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Vec3i;ZLjava/util/List;)V
+# SchematicRenderPass
+accessible field com/mojang/renderpearl/frontend/FrontendRenderPass backend Lcom/mojang/renderpearl/backend/api/RenderPassBackend;
+accessible field com/mojang/renderpearl/frontend/FrontendRenderPass device Lcom/mojang/renderpearl/frontend/FrontendGpuDevice;
+accessible field com/mojang/renderpearl/frontend/FrontendRenderPass deviceFeatures Lcom/mojang/renderpearl/api/device/DeviceFeatures;
+accessible field com/mojang/renderpearl/frontend/FrontendRenderPass deviceLimits Lcom/mojang/renderpearl/api/device/DeviceLimits;
+accessible field com/mojang/renderpearl/frontend/FrontendRenderPass onFinish Ljava/lang/Runnable;
+accessible field com/mojang/renderpearl/frontend/FrontendRenderPass renderArea Lcom/mojang/renderpearl/api/commands/RenderPass$RenderArea;
+accessible field com/mojang/renderpearl/frontend/FrontendRenderPass layout Lcom/mojang/renderpearl/api/pipeline/RenderPassLayout;
+accessible field com/mojang/renderpearl/frontend/FrontendRenderPass attachmentTextureViews Ljava/util/List;
+accessible field com/mojang/renderpearl/frontend/FrontendRenderPass attachmentTextures Ljava/util/List;
+accessible field com/mojang/renderpearl/frontend/FrontendRenderPass pushedDebugGroups I
+accessible field com/mojang/renderpearl/frontend/FrontendRenderPass currentSubpassIndex I
+accessible field com/mojang/renderpearl/frontend/FrontendRenderPass boundPipeline Lcom/mojang/renderpearl/frontend/FrontendRenderPipeline;
+accessible field com/mojang/renderpearl/frontend/FrontendRenderPass vertexBuffers [Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;
+accessible field com/mojang/renderpearl/frontend/FrontendRenderPass isClosed Z
+accessible field com/mojang/renderpearl/frontend/FrontendRenderPass constantsPushed Z
+accessible method com/mojang/renderpearl/frontend/FrontendRenderPass validateDraw (Ljava/util/Collection;ZZ)V
+accessible method com/mojang/renderpearl/frontend/FrontendCommandEncoder submitRenderPass ()V

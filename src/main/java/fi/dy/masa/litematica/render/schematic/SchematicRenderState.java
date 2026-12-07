@@ -6,6 +6,7 @@ import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 
+import fi.dy.masa.litematica.render.uniform.ColorModulationUniform;
 import fi.dy.masa.litematica.render.uniform.LegacyTerrainFixUniform;
 
 public class SchematicRenderState
@@ -13,8 +14,10 @@ public class SchematicRenderState
 	protected CameraRenderState cameraState;
 	protected final CopyOnWriteArrayList<BlockEntityRenderState> blockEntityStates;
 	protected final CopyOnWriteArrayList<EntityRenderState> entityStates;
-	protected ChunkRenderBatchDraw batchDraw;
+	protected ChunkRenderBatchDrawExecutor batchDraw;
+	protected ChunkRenderBatchDrawLegacy legacyBatchDraw;
 	protected LegacyTerrainFixUniform legacyTerrainFix;
+	protected ColorModulationUniform colorModulation;
 
 	protected SchematicRenderState()
 	{
@@ -22,7 +25,9 @@ public class SchematicRenderState
 		this.blockEntityStates = new CopyOnWriteArrayList<>();
 		this.entityStates = new CopyOnWriteArrayList<>();
 		this.batchDraw = null;
+		this.legacyBatchDraw = null;
 		this.legacyTerrainFix = new LegacyTerrainFixUniform();
+		this.colorModulation = new ColorModulationUniform();
 	}
 
 	protected boolean hasBatchDraw()
@@ -30,9 +35,14 @@ public class SchematicRenderState
 		return this.batchDraw != null;
 	}
 
-	protected ChunkRenderBatchDraw getBatchDraw()
+	protected ChunkRenderBatchDrawExecutor getBatchDraw()
 	{
 		return this.batchDraw;
+	}
+
+	protected ChunkRenderBatchDrawLegacy getBatchDrawLegacy()
+	{
+		return this.legacyBatchDraw;
 	}
 
 	protected void clear()
@@ -40,10 +50,11 @@ public class SchematicRenderState
 		this.blockEntityStates.clear();
 		this.entityStates.clear();
 		this.batchDraw = null;
+		this.legacyBatchDraw = null;
 	}
 
 	// Performed under `endFrame()`
-	protected void clearLegacyTerrainFixUniform()
+	protected void clearUniforms()
 	{
 		try
 		{
@@ -51,5 +62,12 @@ public class SchematicRenderState
 		}
 		catch (Exception _) {}
 		this.legacyTerrainFix = new LegacyTerrainFixUniform();
+
+		try
+		{
+			this.colorModulation.close();
+		}
+		catch (Exception _) {}
+		this.colorModulation = new ColorModulationUniform();
 	}
 }

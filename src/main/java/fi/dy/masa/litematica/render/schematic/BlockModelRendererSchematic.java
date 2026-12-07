@@ -3,10 +3,6 @@ package fi.dy.masa.litematica.render.schematic;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.mojang.blaze3d.vertex.QuadInstance;
-import net.minecraft.CrashReport;
-import net.minecraft.CrashReportCategory;
-import net.minecraft.ReportedException;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
@@ -28,7 +24,7 @@ import fi.dy.masa.litematica.render.schematic.ao.AOProcessor;
 public class BlockModelRendererSchematic
 {
 	private final List<BlockStateModelPart> parts;
-	private final QuadInstance quadInst;
+	private final SchematicQuadInstance quadInst;
 	private final BlockTintCache tintCache;
 	private final AOLightmap lightmap;
 	private BlockPos.MutableBlockPos mutablePos;
@@ -41,7 +37,7 @@ public class BlockModelRendererSchematic
 		this.lightmap = new AOLightmap();
 		this.parts = new ArrayList<>();
 		this.mutablePos = new BlockPos.MutableBlockPos();
-		this.quadInst = new QuadInstance();
+		this.quadInst = new SchematicQuadInstance();
 		this.tintCache = new BlockTintCache();
 	    this.processor = AOProcessor.get(this.lightmap);
 	    this.useAO = true;

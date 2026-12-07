@@ -31,6 +31,9 @@ public record ChunkRenderLayers()
         map.put(ChunkSectionLayer.SOLID,         Pair.of(LitematicaPipelines.LEGACY_SOLID_TERRAIN,          LitematicaPipelines.LEGACY_SOLID_TERRAIN_OFFSET));
         map.put(ChunkSectionLayer.CUTOUT,        Pair.of(LitematicaPipelines.LEGACY_CUTOUT_TERRAIN,         LitematicaPipelines.LEGACY_CUTOUT_TERRAIN_OFFSET));
         map.put(ChunkSectionLayer.TRANSLUCENT,   Pair.of(LitematicaPipelines.LEGACY_TRANSLUCENT,            LitematicaPipelines.LEGACY_TRANSLUCENT_OFFSET));
+//        map.put(ChunkSectionLayer.SOLID,         Pair.of(LitematicaPipelines.OVERRIDE_SOLID_TERRAIN,          LitematicaPipelines.OVERRIDE_SOLID_TERRAIN_OFFSET));
+//        map.put(ChunkSectionLayer.CUTOUT,        Pair.of(LitematicaPipelines.OVERRIDE_CUTOUT_TERRAIN,         LitematicaPipelines.OVERRIDE_CUTOUT_TERRAIN_OFFSET));
+//        map.put(ChunkSectionLayer.TRANSLUCENT,   Pair.of(LitematicaPipelines.OVERRIDE_TRANSLUCENT,            LitematicaPipelines.OVERRIDE_TRANSLUCENT_OFFSET));
 
         return map;
     }

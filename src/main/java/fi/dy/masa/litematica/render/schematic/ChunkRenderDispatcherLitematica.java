@@ -359,7 +359,7 @@ public class ChunkRenderDispatcherLitematica
 
             if (sorting == null)
             {
-                sorting = meshData.sortQuads(allocator, sorter, ChunkSectionLayer.TRANSLUCENT);
+                sorting = meshData.sortQuads(allocator, sorter, layer);
 
                 if (sorting == null)
                 {

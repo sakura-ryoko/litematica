@@ -20,5 +20,6 @@ public class MixinBindGroupLayouts
 	private static void registerBindGroups(CallbackInfo ci)
 	{
 		LitematicaPipelines.LEGACY_TERRAIN_GROUP = BindGroupLayout.builder().withUniform("LegacyTerrainFix", UniformType.UNIFORM_BUFFER).build();
+		LitematicaPipelines.COLOR_MODULATOR_GROUP = BindGroupLayout.builder().withUniform("ColorModulation", UniformType.UNIFORM_BUFFER).build();
 	}
 }

@@ -32,7 +32,12 @@ public class ChunkRenderDispatcherBuffers
 		return this.builderCache;
 	}
 
-	protected SectionBufferBuilder getBuilder(ChunkSectionLayer layer)
+	protected SchematicBufferBuilder getSchematicBuilder(ChunkSectionLayer layer)
+	{
+		return this.builderCache().getBuilder(layer, this.allocatorCache.getAllocator(layer));
+	}
+
+	protected SectionBufferBuilder getSectionBuilder(ChunkSectionLayer layer)
 	{
 		return this.sectionBuilderCache().getBuilder(layer, this.allocatorCache.getAllocator(layer));
 	}

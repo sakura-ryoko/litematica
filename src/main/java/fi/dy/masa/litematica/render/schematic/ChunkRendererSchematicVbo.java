@@ -7,19 +7,17 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import org.apache.logging.log4j.Logger;
 
-import com.mojang.authlib.minecraft.client.MinecraftClient;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.*;
-import net.minecraft.client.Camera;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.ByteBufferBuilder;
+import com.mojang.blaze3d.vertex.MeshData;
+import com.mojang.blaze3d.vertex.VertexSorting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.block.FluidRenderer;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.chunk.VisGraph;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
@@ -401,7 +399,7 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 					boolean translucent = Configs.Visuals.RENDER_BLOCKS_AS_TRANSLUCENT.getBooleanValue();
 					ChunkSectionLayer layer = translucent ? ChunkSectionLayer.TRANSLUCENT : quad.materialInfo().layer();
 //					LOGGER.error("blockOutput: layer: {}", layer.label());
-					SectionBufferBuilder builder = this.preRenderBlocks(pack, layer);
+					SchematicBufferBuilder builder = this.preRenderBlocks(pack, layer);
 
 					if (!data.isBlockLayerStarted(layer))
 					{
@@ -425,7 +423,7 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 //                        builder.putBlockBakedQuad(bx, by, bz, quad, inst);
 //                    }
 
-					builder.addQuad(bx, by, bz, quad, inst);
+					builder.putBlockBakedQuad(bx, by, bz, quad, inst);
 				};
 				VisGraph visGraph = new VisGraph();
 				BlockModelRendererSchematic blockRenderer = new BlockModelRendererSchematic();
@@ -586,9 +584,10 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 			{
 				this.getProfiler().popPush("render_build_fluids");
 				int offsetY = ((pos.getY() >> 4) << 4) - this.position.getY();
-				FluidRenderer.Output fluidOutput = (fluidLayer, x, y, z, quad, color, brightness, lightCoords) ->
+				IFluidOutputSchematic fluidOutput = (fluidLayer) ->
 				{
-					SectionBufferBuilder builder = this.preRenderBlocks(pack, fluidLayer);
+//					LOGGER.error("fluidOutput: layer: {}", fluidLayer.label());
+					SchematicBufferBuilder builder = this.preRenderBlocks(pack, fluidLayer);
 
 					if (!data.isBlockLayerStarted(fluidLayer))
 					{
@@ -596,7 +595,8 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 					}
 
 					// Already applied Offset
-					builder.addFluidQuad(x, y + offsetY, z, quad, color, brightness, lightCoords);
+//					builder.add(x, y + offsetY, z, quad, color, brightness, lightCoords);
+					return builder;
 				};
 
 				this.worldRenderer.renderFluid(fluidRenderer, this.schematicWorldView, stateSchematic, fluidState, pos, fluidOutput, offsetY);
@@ -1190,9 +1190,9 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 //		}
 	}
 
-	private SectionBufferBuilder preRenderBlocks(ChunkRenderDispatcherBuffers pack, ChunkSectionLayer layer)
+	private SchematicBufferBuilder preRenderBlocks(ChunkRenderDispatcherBuffers pack, ChunkSectionLayer layer)
 	{
-		return pack.getBuilder(layer);
+		return pack.getSchematicBuilder(layer);
 	}
 
 	private BufferBuilder preRenderOverlay(ChunkRenderDispatcherBuffers pack, OverlayRenderType type)
@@ -1224,9 +1224,9 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 				}
 			}
 
-			if (pack.sectionBuilderCache().hasBuilder(layer))
+			if (pack.builderCache().hasBuilder(layer))
 			{
-				SectionBufferBuilder builder = pack.getBuilder(layer);
+				SchematicBufferBuilder builder = pack.getSchematicBuilder(layer);
 				meshData = builder.build();
 
 				if (meshData == null)

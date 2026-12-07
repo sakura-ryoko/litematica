@@ -99,8 +99,8 @@ public abstract class MixinLevelRenderer
 	{
 		if (this.useOIT())
 		{
-			LitematicaRenderer.getInstance().piecewiseDrawBlockLayerGroup(this.targets.main.get(), ChunkSectionLayerGroup.OPAQUE);
-			LitematicaRenderer.getInstance().piecewiseDrawBlockLayerGroup(this.targets.main.get(), ChunkSectionLayerGroup.TRANSLUCENT);
+			LitematicaRenderer.getInstance().piecewiseDrawBlockLayerGroup(this.targets, ChunkSectionLayerGroup.OPAQUE);
+			LitematicaRenderer.getInstance().piecewiseDrawBlockLayerGroup(this.targets, ChunkSectionLayerGroup.TRANSLUCENT);
 		}
 	}
 
@@ -109,8 +109,8 @@ public abstract class MixinLevelRenderer
 	{
 		if (!this.useOIT())
 		{
-			LitematicaRenderer.getInstance().piecewiseDrawBlockLayerGroup(this.targets.main.get(), ChunkSectionLayerGroup.OPAQUE);
-			LitematicaRenderer.getInstance().piecewiseDrawBlockLayerGroup(this.targets.main.get(), ChunkSectionLayerGroup.TRANSLUCENT);
+			LitematicaRenderer.getInstance().piecewiseDrawBlockLayerGroup(this.targets, ChunkSectionLayerGroup.OPAQUE);
+			LitematicaRenderer.getInstance().piecewiseDrawBlockLayerGroup(this.targets, ChunkSectionLayerGroup.TRANSLUCENT);
 		}
 	}
 

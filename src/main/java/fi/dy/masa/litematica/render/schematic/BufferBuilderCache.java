@@ -14,7 +14,7 @@ import fi.dy.masa.malilib.mixin.render.IMixinBufferBuilder;
 
 public class BufferBuilderCache implements AutoCloseable
 {
-    private final ConcurrentHashMap<ChunkSectionLayer, BufferBuilder> blockBufferBuilders;
+    private final ConcurrentHashMap<ChunkSectionLayer, SchematicBufferBuilder> blockBufferBuilders;
     private final ConcurrentHashMap<OverlayRenderType, BufferBuilder> overlayBufferBuilders;
 
     protected BufferBuilderCache()
@@ -33,9 +33,9 @@ public class BufferBuilderCache implements AutoCloseable
         return this.overlayBufferBuilders.containsKey(type);
     }
 
-    protected BufferBuilder getBuilder(ChunkSectionLayer layer, @Nonnull ByteBufferBuilder alloc)
+    protected SchematicBufferBuilder getBuilder(ChunkSectionLayer layer, @Nonnull ByteBufferBuilder alloc)
     {
-        return this.blockBufferBuilders.computeIfAbsent(layer, (key) -> new BufferBuilder(alloc, PrimitiveTopology.QUADS, DefaultVertexFormat.BLOCK));
+        return this.blockBufferBuilders.computeIfAbsent(layer, (key) -> new SchematicBufferBuilder(alloc, PrimitiveTopology.QUADS, DefaultVertexFormat.BLOCK));
     }
 
     protected BufferBuilder getBuilder(OverlayRenderType type, @Nonnull ByteBufferBuilder alloc)
@@ -45,9 +45,9 @@ public class BufferBuilderCache implements AutoCloseable
 
     protected void clearAll()
     {
-        for (BufferBuilder buffer : this.blockBufferBuilders.values())
+        for (SchematicBufferBuilder buffer : this.blockBufferBuilders.values())
         {
-            if (((IMixinBufferBuilder) buffer).malilib_isBuilding())
+            if (buffer.isBuilding())
             {
                 MeshData built = buffer.build();
                 if (built != null) { built.close(); }

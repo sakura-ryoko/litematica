@@ -4,7 +4,6 @@ import java.util.List;
 import org.joml.Matrix4fc;
 import org.jspecify.annotations.Nullable;
 
-import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
@@ -12,9 +11,9 @@ import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.renderpearl.api.textures.GpuSampler;
 import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.renderer.LevelTargetBundle;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
-import net.minecraft.client.renderer.block.FluidRenderer;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
@@ -35,6 +34,7 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
 
 import fi.dy.masa.litematica.render.schematic.*;
+import fi.dy.masa.litematica.render.uniform.ColorModulationUniform;
 import fi.dy.masa.litematica.render.uniform.LegacyTerrainFixUniform;
 import fi.dy.masa.litematica.util.invoker.IEntityHitboxDebugRendererInvoker;
 import fi.dy.masa.litematica.world.ChunkSchematicState;
@@ -92,6 +92,8 @@ public interface IWorldSchematicRenderer
 
 	int prepareBlockLayers(Matrix4fc matrix4fc, double cameraX, double cameraY, double cameraZ, ProfilerFiller profiler);
 
+	int prepareBlockLayers_Legacy(Matrix4fc matrix4fc, double cameraX, double cameraY, double cameraZ, ProfilerFiller profiler);
+
 	<T extends Comparable<T>> BlockState getFallbackState(BlockState origState);
 
 	@Nullable BlockStateModel getModelForState(BlockState state);
@@ -100,9 +102,11 @@ public interface IWorldSchematicRenderer
 
 	boolean renderBlock(BlockModelRendererSchematic renderer, BlockAndTintGetter world, BlockState state, BlockPos pos, Vec3 offset, IBlockOutputSchematic output);
 
-	boolean renderFluid(FluidModelRendererSchematic renderer, BlockAndTintGetter world, BlockState blockState, FluidState fluidState, BlockPos pos, FluidRenderer.Output output, final float offsetY);
+	boolean renderFluid(FluidModelRendererSchematic renderer, BlockAndTintGetter world, BlockState blockState, FluidState fluidState, BlockPos pos, IFluidOutputSchematic output, final float offsetY);
 
-	void drawBlockLayerGroup(RenderTarget fb, ChunkSectionLayerGroup group);
+	void drawBlockLayerGroup(LevelTargetBundle targets, ChunkSectionLayerGroup group);
+
+	void drawBlockLayerGroup_Legacy(LevelTargetBundle targets, ChunkSectionLayerGroup group);
 
 	void scheduleTranslucentSorting(Vec3 cameraPos, ProfilerFiller profiler);
 
@@ -124,11 +128,13 @@ public interface IWorldSchematicRenderer
 
 	LegacyTerrainFixUniform getLegacyTerrainFixUniform();
 
+	ColorModulationUniform getColorModulationUniform();
+
 	GpuSampler getGpuSampler();
 
 	void closeGpuSampler();
 
-	void clearLegacyTerrainFixUniform();
+	void clearUniforms();
 
 	void clearWorldRenderStates();
 

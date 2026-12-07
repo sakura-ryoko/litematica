@@ -1,15 +1,14 @@
 package fi.dy.masa.litematica.render;
 
 import javax.annotation.Nullable;
-import org.apache.logging.log4j.Logger;
 import org.joml.Matrix4fc;
 
-import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.LevelTargetBundle;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.SubmitNodeStorage;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayerGroup;
@@ -20,7 +19,6 @@ import net.minecraft.util.debug.DebugValueAccess;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.phys.Vec3;
 
-import fi.dy.masa.litematica.Litematica;
 import fi.dy.masa.litematica.Reference;
 import fi.dy.masa.litematica.config.Configs;
 import fi.dy.masa.litematica.config.Hotkeys;
@@ -126,6 +124,11 @@ public class LitematicaRenderer
             this.getWorldRenderer().getLegacyTerrainFixUniform().endFrame();
         }
 
+        if (this.getWorldRenderer().getColorModulationUniform() != null)
+        {
+            this.getWorldRenderer().getColorModulationUniform().endFrame();
+        }
+
         // Why Iris?
 //        if (IrisCompat.isShaderActive())
 //        {
@@ -136,7 +139,7 @@ public class LitematicaRenderer
     public void onClose()
     {
 //        Litematica.LOGGER.error("LitematicaRenderer.onClose()");
-        this.getWorldRenderer().clearLegacyTerrainFixUniform();
+        this.getWorldRenderer().clearUniforms();
         this.getWorldRenderer().closeGpuSampler();
 
         // Why Iris?
@@ -303,18 +306,20 @@ public class LitematicaRenderer
             double cameraX = position.x();
             double cameraY = position.y();
             double cameraZ = position.z();
-            this.getWorldRenderer().prepareBlockLayers(matrix4fc, cameraX, cameraY, cameraZ, profiler);
+//            this.getWorldRenderer().prepareBlockLayers(matrix4fc, cameraX, cameraY, cameraZ, profiler);
+            this.getWorldRenderer().prepareBlockLayers_Legacy(matrix4fc, cameraX, cameraY, cameraZ, profiler);
             profiler.pop();
         }
     }
 
-    public void piecewiseDrawBlockLayerGroup(RenderTarget fb, ChunkSectionLayerGroup group)
+    public void piecewiseDrawBlockLayerGroup(LevelTargetBundle targets, ChunkSectionLayerGroup group)
     {
 //        LOGGER.warn("[LR] piecewiseDrawBlockLayerGroup(): group: [{}]", group.label());
         if (this.renderPiecewiseBlocks)
         {
             // Use Saved Profiler later
-            this.getWorldRenderer().drawBlockLayerGroup(fb, group);
+//            this.getWorldRenderer().drawBlockLayerGroup(targets, group);
+            this.getWorldRenderer().drawBlockLayerGroup_Legacy(targets, group);
         }
     }
 
