@@ -15,11 +15,13 @@ import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.block.ShulkerBoxBlock;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 import fi.dy.masa.malilib.registry.Registry;
 import fi.dy.masa.malilib.util.InventoryUtils;
+import fi.dy.masa.malilib.util.data.DataBlockUtils;
 import fi.dy.masa.malilib.util.data.DataEntityUtils;
 import fi.dy.masa.malilib.util.data.ItemType;
 import fi.dy.masa.malilib.util.data.tag.CompoundData;
@@ -89,11 +91,11 @@ public class MaterialListUtils
 
             // For custom item lists, total = missing (no placement state to compare against)
             list.add(new MaterialListEntry(
-                type.getStack().copy(),
-                count,           // countTotal
-                count,           // countMissing (all items are "missing" since nothing is placed)
-                0,               // countMismatched (not applicable for custom lists)
-                countAvailable   // countAvailable (from player inventory)
+                    type.getStack().copy(),
+                    count,           // countTotal
+                    count,           // countMissing (all items are "missing" since nothing is placed)
+                    0,               // countMismatched (not applicable for custom lists)
+                    countAvailable   // countAvailable (from player inventory)
             ));
         }
 
@@ -104,11 +106,15 @@ public class MaterialListUtils
     {
         Object2IntOpenHashMap<BlockState> countsTotal = new Object2IntOpenHashMap<>();
         Object2IntOpenHashMap<MaterialListEntityInfo> entitiesTotal = new Object2IntOpenHashMap<>();
+        Object2IntOpenHashMap<MaterialListBlockEntityInfo> tilesTotal = new Object2IntOpenHashMap<>();
 
         for (String regionName : subRegions)
         {
             LitematicaBlockStateContainer container = schematic.getSubRegionContainer(regionName);
             List<LitematicaSchematic.EntityInfo> entities = schematic.getEntityListForRegion(regionName);
+            // TODO
+//            Map<BlockPos, CompoundData> tiles = schematic.getBlockEntityMapForRegion(regionName);
+//            HashMap<BlockPos, BlockState> tileToState = new HashMap<>();
 
             if (container != null)
             {
@@ -124,19 +130,33 @@ public class MaterialListUtils
                         for (int x = 0; x < sizeX; ++x)
                         {
                             BlockState state = container.get(x, y, z);
+                            // TODO
+//                            BlockPos pos = new BlockPos(x, y, z);
+
+//                            if (state.hasBlockEntity() && tiles != null && tiles.containsKey(pos))
+//                            {
+//                                tileToState.put(pos, state);
+//                                continue;
+//                            }
+//                            else
+//                            {
+//                                countsTotal.addTo(state, 1);
+//                            }
+
                             countsTotal.addTo(state, 1);
                         }
                     }
                 }
             }
 
+            WorldSchematic world = SchematicWorldHandler.INSTANCE.getWorld();
+            RegistryAccess registry = SchematicWorldHandler.INSTANCE.getRegistryManager();
+
             if (entities != null && !entities.isEmpty())
             {
                 for (LitematicaSchematic.EntityInfo info : entities)
                 {
                     CompoundData data = info.nbt();
-                    WorldSchematic world = SchematicWorldHandler.INSTANCE.getWorld();
-                    RegistryAccess registry = SchematicWorldHandler.INSTANCE.getRegistryManager();
                     ItemStack pickStack = null;
                     Entity entity = null;
 
@@ -159,6 +179,35 @@ public class MaterialListUtils
                     }
                 }
             }
+
+            // TODO
+//            if (tiles != null && !tiles.isEmpty())
+//            {
+//                for (Map.Entry<BlockPos, CompoundData> entry : tiles.entrySet())
+//                {
+//                    BlockPos pos = entry.getKey();
+//                    CompoundData data = entry.getValue();
+//                    ItemStack pickStack = null;
+//                    BlockEntity te = null;
+//
+//                    if (registry != null && world != null)
+//                    {
+//                        BlockState state = tileToState.get(pos);
+//                        BlockEntityType<?> type = DataBlockUtils.getBlockEntityType(data);
+//
+//                        if (type != null)
+//                        {
+//                            pickStack = state.getCloneItemStack(world, pos, true);
+//
+//                            if (!pickStack.isEmpty() && !data.isEmpty())
+//                            {
+//                                // hasData: true for Schematic Sourced
+//                                tilesTotal.addTo(new MaterialListBlockEntityInfo(pos, state, data.copy(), pickStack.copy(), true), 1);
+//                            }
+//                        }
+//                    }
+//                }
+//            }
         }
 
         Minecraft mc = Minecraft.getInstance();
@@ -167,6 +216,7 @@ public class MaterialListUtils
 
         return getMaterialList(countsTotal, countsTotal.clone(), new Object2IntOpenHashMap<>(),
                                entitiesTotal, entitiesTotal.clone(), new Object2IntOpenHashMap<>(),
+                               tilesTotal, tilesTotal.clone(), new Object2IntOpenHashMap<>(),
                                mc.player);
     }
 
@@ -177,6 +227,9 @@ public class MaterialListUtils
             Object2IntOpenHashMap<MaterialListEntityInfo> entitiesTotal,
             Object2IntOpenHashMap<MaterialListEntityInfo> entitiesMissing,
             Object2IntOpenHashMap<MaterialListEntityInfo> entitiesMismatch,
+            Object2IntOpenHashMap<MaterialListBlockEntityInfo> tilesTotal,
+            Object2IntOpenHashMap<MaterialListBlockEntityInfo> tilesMissing,
+            Object2IntOpenHashMap<MaterialListBlockEntityInfo> tilesMismatch,
             Player player)
     {
         List<MaterialListEntry> list = new ArrayList<>();
@@ -195,6 +248,11 @@ public class MaterialListUtils
             convertEntitiesToStacks(entitiesTotal, itemTypesTotal, cache);
             convertEntitiesToStacks(entitiesMissing, itemTypesMissing, cache);
             convertEntitiesToStacks(entitiesMismatch, itemTypesMismatch, cache);
+
+            // TODO
+//            convertBlockEntityToStacks(tilesTotal, itemTypesTotal, cache);
+//            convertBlockEntityToStacks(tilesMissing, itemTypesMissing, cache);
+//            convertBlockEntityToStacks(tilesMismatch, itemTypesMismatch, cache);
 
             if (player != null)
             {
@@ -282,6 +340,36 @@ public class MaterialListUtils
 
         return false;
     }
+
+    // TODO
+    private static void convertBlockEntityToStacks(
+            Object2IntOpenHashMap<MaterialListBlockEntityInfo> tilesIn,
+            Object2IntOpenHashMap<ItemType> itemTypesOut,
+            MaterialCache cache)
+    {
+        for (MaterialListBlockEntityInfo entry : tilesIn.keySet())
+        {
+            int count = tilesIn.getInt(entry);
+            ItemStack pickStack = cache.getRequiredBuildItemForTile(entry);
+
+            if (pickStack != null && !pickStack.isEmpty())
+            {
+                BlockEntityType<?> type = DataBlockUtils.getBlockEntityType(entry.data());
+
+                boolean skipPickedItem = addBlockEntityTypeOverrides(type, itemTypesOut, pickStack, count);
+
+                if (!skipPickedItem)
+                {
+                    itemTypesOut.addTo(new ItemType(pickStack, true, false), count * pickStack.getCount());
+                }
+            }
+        }
+    }
+
+	private static boolean addBlockEntityTypeOverrides(BlockEntityType<?> type, Object2IntOpenHashMap<ItemType> itemTypesOut, ItemStack pickStack, int count)
+	{
+		return false;
+	}
 
     private static void convertStatesToStacks(
             Object2IntOpenHashMap<BlockState> blockStatesIn,

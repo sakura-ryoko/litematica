@@ -72,6 +72,11 @@ public class TaskCountBlocksPlacement extends TaskCountBlocksBase
         {
             BlockState stateClient = this.clientWorld.getBlockState(pos);
 
+            // TODO
+            if (stateSchematic.hasBlockEntity())
+            {
+            }
+
             this.countsTotal.addTo(stateSchematic, 1);
 
             if (stateClient.isAir())

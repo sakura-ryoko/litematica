@@ -13,10 +13,7 @@ import net.minecraft.world.phys.AABB;
 import fi.dy.masa.malilib.util.position.IntBoundingBox;
 import fi.dy.masa.malilib.util.position.LayerRange;
 import fi.dy.masa.litematica.data.DataManager;
-import fi.dy.masa.litematica.materials.IMaterialList;
-import fi.dy.masa.litematica.materials.MaterialListEntityInfo;
-import fi.dy.masa.litematica.materials.MaterialListEntry;
-import fi.dy.masa.litematica.materials.MaterialListUtils;
+import fi.dy.masa.litematica.materials.*;
 import fi.dy.masa.litematica.render.infohud.InfoHud;
 import fi.dy.masa.litematica.util.BlockInfoListType;
 import fi.dy.masa.litematica.util.EntityUtils;
@@ -30,6 +27,9 @@ public abstract class TaskCountBlocksBase extends TaskProcessChunkBase
     protected final Object2IntOpenHashMap<MaterialListEntityInfo> entitiesTotal = new Object2IntOpenHashMap<>();
     protected final Object2IntOpenHashMap<MaterialListEntityInfo> entitiesMissing = new Object2IntOpenHashMap<>();
     protected final Object2IntOpenHashMap<MaterialListEntityInfo> entitiesMismatch = new Object2IntOpenHashMap<>();
+    protected final Object2IntOpenHashMap<MaterialListBlockEntityInfo> tilesTotal = new Object2IntOpenHashMap<>();
+    protected final Object2IntOpenHashMap<MaterialListBlockEntityInfo> tilesMissing = new Object2IntOpenHashMap<>();
+    protected final Object2IntOpenHashMap<MaterialListBlockEntityInfo> tilesMismatch = new Object2IntOpenHashMap<>();
     protected final IMaterialList materialList;
     protected final LayerRange layerRange;
 
@@ -134,6 +134,7 @@ public abstract class TaskCountBlocksBase extends TaskProcessChunkBase
             List<MaterialListEntry> list = MaterialListUtils.getMaterialList(
                     this.countsTotal, this.countsMissing, this.countsMismatch,
                     this.entitiesTotal, this.entitiesMissing, this.entitiesMismatch,
+                    this.tilesTotal, this.tilesMissing, this.tilesMismatch,
                     this.mc.player);
 
             this.materialList.setMaterialListEntries(list);

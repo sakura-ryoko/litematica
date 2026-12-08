@@ -4,8 +4,10 @@ import java.util.IdentityHashMap;
 import java.util.Optional;
 import javax.annotation.Nullable;
 import com.google.common.collect.ImmutableList;
+import org.apache.commons.lang3.tuple.Pair;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntitySpawnRequest;
@@ -16,14 +18,21 @@ import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.SlabType;
 
+import fi.dy.masa.malilib.util.data.DataBlockUtils;
+import fi.dy.masa.malilib.util.data.tag.CompoundData;
+import fi.dy.masa.malilib.util.data.tag.converter.DataConverterNbt;
 import fi.dy.masa.malilib.util.nbt.NbtView;
+import fi.dy.masa.litematica.data.EntityDataManager;
 import fi.dy.masa.litematica.mixin.block.IMixinAbstractBlock;
 import fi.dy.masa.litematica.util.ItemUtils;
+import fi.dy.masa.litematica.world.WorldSchematic;
 
 public class MaterialCache
 {
@@ -204,18 +213,36 @@ public class MaterialCache
         }
         else
         {
-            // FIXME (Tile Entity)
-            NbtView view = NbtView.getReader(info.data(), world.registryAccess());
-            Optional<Entity> opt = EntityType.create(view.getReader(), world, new EntitySpawnRequest(EntitySpawnReason.LOAD, true));
-
-            if (opt.isPresent())
+            if (info.state().hasBlockEntity())
             {
-                Entity entity = opt.get();
-                stack = entity.getPickResult();
+                BlockEntity te = world.getChunkAt(info.pos()).getBlockEntity(info.pos());
 
-                if (stack != null && !stack.isEmpty())
+                if (te != null)
                 {
-                    info = new MaterialListBlockEntityInfo(info.pos(), info.state(), info.data(), stack.copy());
+                    stack = info.state().getCloneItemStack(world, info.pos(), true);
+
+                    if (!stack.isEmpty())
+                    {
+                        Pair<BlockEntity, CompoundData> pair = EntityDataManager.getInstance().requestBlockEntity(world, info.pos());
+                        CompoundData data;
+
+                        if (pair != null)
+                        {
+                            data = pair.getRight();
+                            BlockEntityType<?> type = DataBlockUtils.getBlockEntityType(data);
+
+                            if (type != null && !data.isEmpty())
+                            {
+                                info = new MaterialListBlockEntityInfo(info.pos(), info.state(), data.copy(), stack.copy(), true);
+                            }
+                        }
+                        else
+                        {
+                            boolean hasData = world instanceof ServerLevel || world instanceof WorldSchematic;
+                            data = DataConverterNbt.fromVanillaCompound(te.saveWithFullMetadata(world.registryAccess()));
+                            info = new MaterialListBlockEntityInfo(info.pos(), info.state(), data.copy(), stack.copy(), hasData);
+                        }
+                    }
                 }
             }
         }

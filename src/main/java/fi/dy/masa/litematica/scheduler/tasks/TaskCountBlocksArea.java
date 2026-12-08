@@ -28,6 +28,46 @@ public class TaskCountBlocksArea extends TaskCountBlocksBase
     protected void countAtPosition(BlockPos pos)
     {
         BlockState stateClient = this.clientWorld.getBlockState(pos);
+
+        // We also count AIR here
+//        if (stateClient.hasBlockEntity())
+//        {
+//            BlockEntity te = this.clientWorld.getBlockEntity(pos);
+//
+//            if (te != null)
+//            {
+//                ItemStack pickStack = stateClient.getCloneItemStack(this.clientWorld, pos, true);
+//
+//                if (!pickStack.isEmpty())
+//                {
+//                    Pair<BlockEntity, CompoundData> pair = EntityDataManager.getInstance().requestBlockEntity(this.clientWorld, pos);
+//                    MaterialListBlockEntityInfo info;
+//                    CompoundData data;
+//
+//                    if (pair != null)
+//                    {
+//                        data = pair.getRight();
+//
+//                        BlockEntityType<?> type = DataBlockUtils.getBlockEntityType(data);
+//
+//                        if (type != null && !data.isEmpty())
+//                        {
+//                            info = new MaterialListBlockEntityInfo(pos, stateClient, data.copy(), pickStack.copy(), true);
+//                            this.tilesTotal.addTo(info, 1);
+//                            return;
+//                        }
+//                    }
+//                    else
+//                    {
+//                        data = DataConverterNbt.fromVanillaCompound(te.saveWithFullMetadata(this.clientWorld.registryAccess()));
+//                        info = new MaterialListBlockEntityInfo(pos, stateClient, data.copy(), pickStack.copy(), false);
+//                        this.tilesTotal.addTo(info, 1);
+//                        return;
+//                    }
+//                }
+//            }
+//        }
+
         this.countsTotal.addTo(stateClient, 1);
     }
 

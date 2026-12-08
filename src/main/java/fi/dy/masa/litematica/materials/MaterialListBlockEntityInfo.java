@@ -6,6 +6,6 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import fi.dy.masa.malilib.util.data.tag.CompoundData;
 
-public record MaterialListBlockEntityInfo(BlockPos pos, BlockState state, CompoundData data, ItemStack pickStack)
+public record MaterialListBlockEntityInfo(BlockPos pos, BlockState state, CompoundData data, ItemStack pickStack, boolean hasData)
 {
 }
