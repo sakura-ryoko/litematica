@@ -16,6 +16,7 @@ import com.mojang.renderpearl.frontend.FrontendRenderPass;
 
 import fi.dy.masa.litematica.Litematica;
 
+@Deprecated
 public class SchematicRenderPassFrontend extends FrontendRenderPass implements SchematicRenderPass
 {
 	private boolean strict;
@@ -56,7 +57,8 @@ public class SchematicRenderPassFrontend extends FrontendRenderPass implements S
 		for (SchematicRenderPass.SchematicDraw<T> draw : draws)
 		{
 			BiConsumer<T, UniformUploader> uniformUploaderConsumer = draw.uniformUploaderConsumer();
-			if (uniformUploaderConsumer != null) {
+			if (uniformUploaderConsumer != null)
+			{
 				uniformUploaderConsumer.accept(uniformArgument, this);
 			}
 
@@ -73,7 +75,7 @@ public class SchematicRenderPassFrontend extends FrontendRenderPass implements S
 					throw new IllegalStateException("Missing index buffer");
 				}
 
-				((BaseGpuBuffer)indexBuffer).checkCanBeUsed();
+				((BaseGpuBuffer) indexBuffer).checkCanBeUsed();
 
 				if (indexBuffer.isClosed())
 				{

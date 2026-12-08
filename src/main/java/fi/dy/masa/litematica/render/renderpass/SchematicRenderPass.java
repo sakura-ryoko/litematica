@@ -8,6 +8,7 @@ import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.api.pipeline.IndexType;
 
+@Deprecated
 public interface SchematicRenderPass extends RenderPass
 {
 	boolean isStrict();

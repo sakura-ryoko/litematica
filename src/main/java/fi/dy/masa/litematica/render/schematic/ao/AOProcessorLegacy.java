@@ -10,7 +10,7 @@ import net.minecraft.util.ARGB;
 import net.minecraft.world.level.CardinalLighting;
 import net.minecraft.world.level.block.state.BlockState;
 
-import fi.dy.masa.litematica.render.schematic.SchematicQuadInstance;
+import fi.dy.masa.litematica.render.schematic.block.SchematicQuadInstance;
 
 /**
  * AO Legacy AO Processor from Masa (2018)

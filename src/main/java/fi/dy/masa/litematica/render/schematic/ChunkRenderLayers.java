@@ -38,6 +38,22 @@ public record ChunkRenderLayers()
         return map;
     }
 
+    public static RenderPipeline getPipeline(ChunkSectionLayer layer, boolean renderAsTranslucent, boolean renderCollidingBlocks)
+    {
+        if (layer != ChunkSectionLayer.SOLID && layer != ChunkSectionLayer.CUTOUT && layer != ChunkSectionLayer.TRANSLUCENT)
+        {
+            throw new IllegalArgumentException("layer must be SOLID, CUTOUT or TRANSLUCENT");
+        }
+
+        return renderAsTranslucent
+               ? (renderCollidingBlocks
+                  ? PIPELINE_MAP.get(ChunkSectionLayer.TRANSLUCENT).getRight()
+                  : PIPELINE_MAP.get(ChunkSectionLayer.TRANSLUCENT).getLeft())
+               : (renderCollidingBlocks
+                  ? PIPELINE_MAP.get(layer).getRight()
+                  : PIPELINE_MAP.get(layer).getLeft());
+    }
+
     public static Pair<RenderPipeline, RenderPipeline> getWireframe()
     {
         return Pair.of(LitematicaPipelines.LEGACY_WIREFRAME, LitematicaPipelines.LEGACY_WIREFRAME_OFFSET);

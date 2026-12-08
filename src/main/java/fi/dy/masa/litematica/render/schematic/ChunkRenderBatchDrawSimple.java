@@ -29,16 +29,21 @@ import net.minecraft.world.level.ChunkPos;
 import fi.dy.masa.litematica.Litematica;
 import fi.dy.masa.litematica.config.Configs;
 import fi.dy.masa.litematica.render.IWorldSchematicRenderer;
+import fi.dy.masa.litematica.render.schematic.buffers.ChunkRenderGpuBuffers;
+import fi.dy.masa.litematica.render.schematic.upload.ChunkRenderGpuUploader;
 
+/**
+ * If it works; so be it.
+ */
 public class ChunkRenderBatchDrawSimple
 {
 	private static final Logger LOGGER = Litematica.LOGGER;
 	private final LinkedBlockingQueue<Entry> opaqueQueue = new LinkedBlockingQueue<>();
 	private final LinkedBlockingQueue<Entry> translucentQueue = new LinkedBlockingQueue<>();
 
-	protected ChunkRenderBatchDrawSimple() {}
+	public ChunkRenderBatchDrawSimple() {}
 
-	protected void drainQueue(IWorldSchematicRenderer renderer, RenderTarget target, ChunkSectionLayerGroup group)
+	public void drainQueue(IWorldSchematicRenderer renderer, RenderTarget target, ChunkSectionLayerGroup group)
 	{
 		if (RenderSystem.isOnRenderThread())
 		{
@@ -69,7 +74,7 @@ public class ChunkRenderBatchDrawSimple
 		}
 	}
 
-	protected void reset()
+	public void reset()
 	{
 		while (!this.opaqueQueue.isEmpty())
 		{
@@ -100,8 +105,8 @@ public class ChunkRenderBatchDrawSimple
 		}
 	}
 
-	protected int extractLoadedChunks(IWorldSchematicRenderer renderer, List<ChunkRendererSchematicVbo> chunks,
-	                                  Matrix4fc matrix4fc, double cameraX, double cameraY, double cameraZ)
+	public int extractLoadedChunks(IWorldSchematicRenderer renderer, List<ChunkRendererSchematicVbo> chunks,
+	                               Matrix4fc matrix4fc, double cameraX, double cameraY, double cameraZ)
 	{
 		int startIndex = 0;
 		int stopIndex = chunks.size();
@@ -142,21 +147,7 @@ public class ChunkRenderBatchDrawSimple
 					continue;
 				}
 
-				RenderPipeline pipeline;
-
-				if (renderAsTranslucent)
-				{
-					pipeline = renderCollidingBlocks
-					           ? ChunkRenderLayers.PIPELINE_MAP.get(ChunkSectionLayer.TRANSLUCENT).getRight()
-					           : ChunkRenderLayers.PIPELINE_MAP.get(ChunkSectionLayer.TRANSLUCENT).getLeft();
-				}
-				else
-				{
-					pipeline = renderCollidingBlocks
-					           ? ChunkRenderLayers.PIPELINE_MAP.get(layer).getRight()
-					           : ChunkRenderLayers.PIPELINE_MAP.get(layer).getLeft();
-				}
-
+				RenderPipeline pipeline = ChunkRenderLayers.getPipeline(layer, renderAsTranslucent, renderCollidingBlocks);
 				Entry e = new Entry(layer, pipeline, buffers, chunkOrigin, renderAsTranslucent, cameraX, cameraY, cameraZ);
 
 				if (layer.translucent() || renderAsTranslucent)

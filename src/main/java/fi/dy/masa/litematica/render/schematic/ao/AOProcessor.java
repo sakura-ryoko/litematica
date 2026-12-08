@@ -8,7 +8,7 @@ import net.minecraft.world.level.CardinalLighting;
 import net.minecraft.world.level.block.state.BlockState;
 
 import fi.dy.masa.litematica.config.Configs;
-import fi.dy.masa.litematica.render.schematic.SchematicQuadInstance;
+import fi.dy.masa.litematica.render.schematic.block.SchematicQuadInstance;
 
 public abstract class AOProcessor
 {

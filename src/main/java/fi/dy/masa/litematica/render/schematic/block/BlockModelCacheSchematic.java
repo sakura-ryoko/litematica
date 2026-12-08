@@ -1,4 +1,4 @@
-package fi.dy.masa.litematica.render.schematic;
+package fi.dy.masa.litematica.render.schematic.block;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -71,37 +71,37 @@ public class BlockModelCacheSchematic
 		this.mc = Minecraft.getInstance();
 	}
 
-	protected RandomSource rand()
+	public RandomSource rand()
 	{
 		return RAND;
 	}
 
-	protected ModelManager modelManager()
+	public ModelManager modelManager()
 	{
 		return this.modelManager;
 	}
 
-	protected BlockModelResolver blockModelResolver()
+	public BlockModelResolver blockModelResolver()
 	{
 		return this.blockModelResolver;
 	}
 
-	protected ItemModelResolver itemModelResolver()
+	public ItemModelResolver itemModelResolver()
 	{
 		return this.itemModelResolver;
 	}
 
-	protected BlockStateModelSet blockStateModelSet()
+	public BlockStateModelSet blockStateModelSet()
 	{
 		return this.blockStateModelSet;
 	}
 
-	protected BlockModelSet blockModelSet()
+	public BlockModelSet blockModelSet()
 	{
 		return this.blockModelSet;
 	}
 
-	protected BlockColors blockColors()
+	public BlockColors blockColors()
 	{
 		if (this.blockColors == null)
 		{
@@ -111,27 +111,27 @@ public class BlockModelCacheSchematic
 		return this.blockColors;
 	}
 
-	protected FluidStateModelSet fluidStateModelSet()
+	public FluidStateModelSet fluidStateModelSet()
 	{
 		return this.fluidStateModelSet;
 	}
 
-	protected EntityModelSet entityModelSet()
+	public EntityModelSet entityModelSet()
 	{
 		return this.entityModelSet;
 	}
 
-	protected SpriteGetter spriteGetter()
+	public SpriteGetter spriteGetter()
 	{
 		return this.spriteGetter;
 	}
 
-	protected PlayerSkinRenderCache skinCache()
+	public PlayerSkinRenderCache skinCache()
 	{
 		return this.skinCache;
 	}
 
-	protected BlockEntityRenderDispatcher blockEntityRenderer()
+	public BlockEntityRenderDispatcher blockEntityRenderer()
 	{
 		if (this.blockEntityRenderDispatcher == null)
 		{
@@ -141,7 +141,7 @@ public class BlockModelCacheSchematic
 		return this.blockEntityRenderDispatcher;
 	}
 
-	protected EntityRenderDispatcher entityRenderer()
+	public EntityRenderDispatcher entityRenderer()
 	{
 		if (this.entityRenderDispatcher == null)
 		{
@@ -151,7 +151,7 @@ public class BlockModelCacheSchematic
 		return this.entityRenderDispatcher;
 	}
 
-	protected FogRenderer fogRenderer()
+	public FogRenderer fogRenderer()
 	{
 		if (this.fogRenderer == null)
 		{
@@ -205,7 +205,7 @@ public class BlockModelCacheSchematic
 		this.fogRenderer = ((IMixinGameRenderer) this.mc.gameRenderer).litematica_getFogRenderer();
 	}
 
-	protected void onLoadRenderers()
+	public void onLoadRenderers()
 	{
 		if (this.modelManager == null)
 		{

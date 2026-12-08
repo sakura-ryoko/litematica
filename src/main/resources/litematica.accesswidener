@@ -32,3 +32,23 @@ accessible field com/mojang/renderpearl/frontend/FrontendRenderPass isClosed Z
 accessible field com/mojang/renderpearl/frontend/FrontendRenderPass constantsPushed Z
 accessible method com/mojang/renderpearl/frontend/FrontendRenderPass validateDraw (Ljava/util/Collection;ZZ)V
 accessible method com/mojang/renderpearl/frontend/FrontendCommandEncoder submitRenderPass ()V
+# BufferBuilder
+accessible field com/mojang/blaze3d/vertex/BufferBuilder buffer Lcom/mojang/blaze3d/vertex/ByteBufferBuilder;
+accessible field com/mojang/blaze3d/vertex/BufferBuilder vertexPointer J
+accessible field com/mojang/blaze3d/vertex/BufferBuilder vertices I
+accessible field com/mojang/blaze3d/vertex/BufferBuilder format Lcom/mojang/blaze3d/vertex/VertexFormat;
+accessible field com/mojang/blaze3d/vertex/BufferBuilder primitiveTopology Lcom/mojang/renderpearl/api/pipeline/PrimitiveTopology;
+accessible field com/mojang/blaze3d/vertex/BufferBuilder vertexSize I
+accessible field com/mojang/blaze3d/vertex/BufferBuilder initialElementsToFill I
+accessible field com/mojang/blaze3d/vertex/BufferBuilder elementsToFill I
+accessible field com/mojang/blaze3d/vertex/BufferBuilder building Z
+accessible field com/mojang/blaze3d/vertex/BufferBuilder elementNames [Ljava/lang/String;
+accessible field com/mojang/blaze3d/vertex/BufferBuilder elements [Lcom/mojang/blaze3d/vertex/VertexFormatElement;
+accessible method com/mojang/blaze3d/vertex/BufferBuilder ensureBuilding ()V
+accessible method com/mojang/blaze3d/vertex/BufferBuilder beginVertex ()J
+accessible method com/mojang/blaze3d/vertex/BufferBuilder beginElement (I)J
+accessible method com/mojang/blaze3d/vertex/BufferBuilder endLastVertex ()V
+# MeshData
+accessible field com/mojang/blaze3d/vertex/MeshData vertexBuffer Lcom/mojang/blaze3d/vertex/ByteBufferBuilder$Result;
+accessible field com/mojang/blaze3d/vertex/MeshData indexBuffer Lcom/mojang/blaze3d/vertex/ByteBufferBuilder$Result;
+accessible field com/mojang/blaze3d/vertex/MeshData drawState Lcom/mojang/blaze3d/vertex/MeshData$DrawState;

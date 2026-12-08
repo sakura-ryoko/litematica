@@ -11,7 +11,7 @@ import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.level.CardinalLighting;
 import net.minecraft.world.level.block.state.BlockState;
 
-import fi.dy.masa.litematica.render.schematic.SchematicQuadInstance;
+import fi.dy.masa.litematica.render.schematic.block.SchematicQuadInstance;
 
 /**
  * A "Modern" AO Processor based upon 24w36a through 1.21.11+ that utilizes the "brightness cache"

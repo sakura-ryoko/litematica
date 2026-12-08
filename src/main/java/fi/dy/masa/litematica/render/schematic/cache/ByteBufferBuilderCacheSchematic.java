@@ -1,4 +1,4 @@
-package fi.dy.masa.litematica.render.schematic;
+package fi.dy.masa.litematica.render.schematic.cache;
 
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
@@ -8,17 +8,20 @@ import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
+import fi.dy.masa.litematica.render.schematic.ChunkRenderLayers;
+import fi.dy.masa.litematica.render.schematic.OverlayRenderType;
+
 @Environment(EnvType.CLIENT)
-public class ByteBufferBuilderCache implements AutoCloseable
+public class ByteBufferBuilderCacheSchematic implements AutoCloseable
 {
-    protected static final List<ChunkSectionLayer> BLOCK_LAYERS = ChunkRenderLayers.BLOCK_RENDER_LAYERS;
-    protected static final List<OverlayRenderType> TYPES = ChunkRenderLayers.TYPES;
-    protected static final int EXPECTED_TOTAL_SIZE;
+    public static final List<ChunkSectionLayer> BLOCK_LAYERS = ChunkRenderLayers.BLOCK_RENDER_LAYERS;
+    public static final List<OverlayRenderType> TYPES = ChunkRenderLayers.TYPES;
+    public static final int EXPECTED_TOTAL_SIZE;
     private final ConcurrentHashMap<ChunkSectionLayer, ByteBufferBuilder> blockCache;
     private final ConcurrentHashMap<OverlayRenderType, ByteBufferBuilder> overlayCache;
     private boolean clear;
 
-    protected ByteBufferBuilderCache()
+    public ByteBufferBuilderCacheSchematic()
     {
 	    this.blockCache = new ConcurrentHashMap<>(BLOCK_LAYERS.size(), 0.9f, 1);
 		this.overlayCache = new ConcurrentHashMap<>(TYPES.size(), 0.9f, 1);
@@ -49,29 +52,29 @@ public class ByteBufferBuilderCache implements AutoCloseable
         this.clear = true;
     }
 
-    protected boolean hasBuffer(ChunkSectionLayer layer)
+    public boolean hasBuffer(ChunkSectionLayer layer)
     {
         return this.blockCache.containsKey(layer);
     }
 
-    protected boolean hasBuffer(OverlayRenderType type)
+    public boolean hasBuffer(OverlayRenderType type)
     {
         return this.overlayCache.containsKey(type);
     }
 
-    protected ByteBufferBuilder getAllocator(ChunkSectionLayer layer)
+    public ByteBufferBuilder getAllocator(ChunkSectionLayer layer)
     {
         this.clear = false;
         return this.blockCache.computeIfAbsent(layer, l -> new ByteBufferBuilder(l.bufferSize()));
     }
 
-    protected ByteBufferBuilder getAllocator(OverlayRenderType type)
+    public ByteBufferBuilder getAllocator(OverlayRenderType type)
     {
         this.clear = false;
         return this.overlayCache.computeIfAbsent(type, t -> new ByteBufferBuilder(t.expectedBufferSize()));
     }
 
-    protected void closeByBlockLayer(ChunkSectionLayer layer)
+    public void closeByBlockLayer(ChunkSectionLayer layer)
     {
         try
         {
@@ -85,7 +88,7 @@ public class ByteBufferBuilderCache implements AutoCloseable
         catch (Exception ignored) {}
     }
 
-    protected void closeByType(OverlayRenderType type)
+    public void closeByType(OverlayRenderType type)
     {
         try
         {
@@ -99,9 +102,9 @@ public class ByteBufferBuilderCache implements AutoCloseable
         catch (Exception ignored) {}
     }
 
-    protected boolean isClear() { return this.clear; }
+    public boolean isClear() { return this.clear; }
 
-    protected void resetAll()
+    public void resetAll()
     {
         try
         {
@@ -113,7 +116,7 @@ public class ByteBufferBuilderCache implements AutoCloseable
         this.clear = true;
     }
 
-    protected void clearAll()
+    public void clearAll()
     {
         try
         {
@@ -125,7 +128,7 @@ public class ByteBufferBuilderCache implements AutoCloseable
         this.clear = true;
     }
 
-    protected void closeAll()
+    public void closeAll()
     {
         for (ByteBufferBuilder alloc : this.blockCache.values())
         {

@@ -1,4 +1,4 @@
-package fi.dy.masa.litematica.render.schematic;
+package fi.dy.masa.litematica.render.schematic.upload;
 
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -15,19 +15,19 @@ public class ChunkRenderGpuDispatcher
 	protected final WorldSchematic world;
 	protected final IWorldSchematicRenderer renderer;
 
-	protected ChunkRenderGpuDispatcher(WorldSchematic world, IWorldSchematicRenderer renderer)
+	public ChunkRenderGpuDispatcher(WorldSchematic world, IWorldSchematicRenderer renderer)
 	{
 		this.uploaders = new ConcurrentHashMap<>(1024, 0.9f, 2);
 		this.world = world;
 		this.renderer = renderer;
 	}
 
-	protected int size()
+	public int size()
 	{
 		return this.uploaders.size();
 	}
 
-	protected ChunkRenderGpuUploader addOrGetUploader(final int cx, final int cz)
+	public ChunkRenderGpuUploader addOrGetUploader(final int cx, final int cz)
 	{
 		final long index = ChunkPos.pack(cx, cz);
 
@@ -35,7 +35,7 @@ public class ChunkRenderGpuDispatcher
 		{
 			if (!this.uploaders.containsKey(index))
 			{
-				ChunkRenderGpuUploader uploader = new ChunkRenderGpuUploader(this.world, this.renderer);
+				ChunkRenderGpuUploader uploader = new ChunkRenderGpuUploader(this.world);
 
 				uploader.setPosition(cx << 4, this.world.getMinY(), cz << 4);
 
@@ -55,7 +55,7 @@ public class ChunkRenderGpuDispatcher
 		return null;
 	}
 
-	protected void removeUploader(final int cx, final int cz)
+	public void removeUploader(final int cx, final int cz)
 	{
 		final long index = ChunkPos.pack(cx, cz);
 
@@ -77,7 +77,7 @@ public class ChunkRenderGpuDispatcher
 		}
 	}
 
-	protected void destroy()
+	public void destroy()
 	{
 		for (ChunkRenderGpuUploader uploader : this.uploaders.values())
 		{

@@ -1,4 +1,4 @@
-package fi.dy.masa.litematica.render.schematic;
+package fi.dy.masa.litematica.render.schematic.block;
 
 import java.util.ArrayList;
 import java.util.List;

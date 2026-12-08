@@ -1,4 +1,4 @@
-package fi.dy.masa.litematica.render.schematic;
+package fi.dy.masa.litematica.render.schematic.block;
 
 import org.jspecify.annotations.NonNull;
 
@@ -24,6 +24,7 @@ import net.minecraft.world.phys.Vec3;
 
 import fi.dy.masa.litematica.config.Configs;
 import fi.dy.masa.litematica.data.DataManager;
+import fi.dy.masa.litematica.render.schematic.buffers.BufferBuilderSchematic;
 
 public class FluidModelRendererSchematic extends FluidRenderer
 {
@@ -35,7 +36,7 @@ public class FluidModelRendererSchematic extends FluidRenderer
 		this.offsetY = 0.0f;
 	}
 
-	protected void setYOffset(float yOffset)
+	public void setYOffset(float yOffset)
 	{
 		this.offsetY = yOffset;
 	}
@@ -88,7 +89,7 @@ public class FluidModelRendererSchematic extends FluidRenderer
 		{
 			FluidModel model = this.fluidModels.get(fluidState);
 			ChunkSectionLayer layer = model.layer();
-			SchematicBufferBuilder builder = output.getBuilder(layer);
+			BufferBuilderSchematic builder = output.getBuilder(layer);
 			int tintColor = model.tintSource() != null ? model.tintSource().colorInWorld(blockState, level, pos) : -1;
 			CardinalLighting cardinalLighting = level.cardinalLighting();
 			Fluid type = fluidState.getType();
@@ -301,7 +302,7 @@ public class FluidModelRendererSchematic extends FluidRenderer
 		}
 	}
 
-	private void addFaceWithOffset(SchematicBufferBuilder builder,
+	private void addFaceWithOffset(BufferBuilderSchematic builder,
 	                               final float x0, final float y0, final float z0,
 	                               final float u0, final float v0,
 	                               final float x1, final float y1, final float z1,
@@ -327,7 +328,7 @@ public class FluidModelRendererSchematic extends FluidRenderer
 		}
 	}
 
-	private void vertexWithOffset(final SchematicBufferBuilder builder, final float x, final float y, final float z, final int color, final float u, final float v, final int lightCoords)
+	private void vertexWithOffset(final BufferBuilderSchematic builder, final float x, final float y, final float z, final int color, final float u, final float v, final int lightCoords)
 	{
 		builder.addVertex(x, (y + this.offsetY), z, color, u, v, OverlayTexture.NO_OVERLAY, lightCoords, 0.0F, 1.0F, 0.0F);
 	}

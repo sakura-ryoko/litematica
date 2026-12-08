@@ -19,6 +19,7 @@ import org.apache.logging.log4j.Logger;
 import org.jetbrains.annotations.NotNull;
 import fi.dy.masa.litematica.Litematica;
 import fi.dy.masa.litematica.render.LitematicaRenderer;
+import fi.dy.masa.litematica.render.schematic.upload.ChunkRenderGpuUploader;
 
 public class ChunkRenderWorkerLitematica
 {
@@ -66,7 +67,7 @@ public class ChunkRenderWorkerLitematica
         else
         {
             ChunkRenderTaskSchematic.Type taskType = task.getType();
-	        ChunkRenderDispatcherBuffers pack = this.chunkRenderDispatcher.allocateBufferPack();
+	        ChunkRenderDispatcherBufferPack pack = this.chunkRenderDispatcher.allocateBufferPack();
             ChunkPos cp = task.getChunkPos();
             ChunkRenderGpuUploader uploader = LitematicaRenderer.getInstance()
                                                                 .getWorldRenderer()

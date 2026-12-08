@@ -18,7 +18,6 @@ import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.api.pipeline.IndexType;
-import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import com.mojang.renderpearl.api.textures.AddressMode;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.renderpearl.api.textures.GpuSampler;
@@ -88,12 +87,16 @@ import fi.dy.masa.malilib.util.position.LayerRange;
 import fi.dy.masa.litematica.Litematica;
 import fi.dy.masa.litematica.Reference;
 import fi.dy.masa.litematica.compat.iris.IrisCompat;
-import fi.dy.masa.litematica.compat.iris.IrisRenderingFix;
 import fi.dy.masa.litematica.config.Configs;
 import fi.dy.masa.litematica.config.Hotkeys;
 import fi.dy.masa.litematica.data.DataManager;
 import fi.dy.masa.litematica.render.IWorldSchematicRenderer;
 import fi.dy.masa.litematica.render.renderpass.SchematicRenderPass;
+import fi.dy.masa.litematica.render.schematic.block.*;
+import fi.dy.masa.litematica.render.schematic.buffers.ChunkRenderGpuBuffers;
+import fi.dy.masa.litematica.render.schematic.block.BlockModelCacheSchematic;
+import fi.dy.masa.litematica.render.schematic.upload.ChunkRenderGpuDispatcher;
+import fi.dy.masa.litematica.render.schematic.upload.ChunkRenderGpuUploader;
 import fi.dy.masa.litematica.render.uniform.ColorModulationUniform;
 import fi.dy.masa.litematica.render.uniform.LegacyTerrainFixUniform;
 import fi.dy.masa.litematica.util.invoker.IAvatarInvoker;
@@ -653,233 +656,8 @@ public class WorldRendererSchematic implements IWorldSchematicRenderer
         this.profiler = profiler;
     }
 
-//    @Override
-//    public void uploadRemainingBuffers(long finishTimeNano, DeltaTracker deltaTracker,
-//                                       double cameraX, double cameraY, double cameraZ,
-//                                       ProfilerFiller profiler)
-//    {
-//        LOGGER.warn("[WorldRenderer] uploadRemainingBuffers()");
-//        this.profiler = profiler;
-//        if (RenderSystem.isOnRenderThread())
-//        {
-//            profiler.push("upload_remaining_buffers");
-//            this.needsUpdate |= this.renderDispatcher.runChunkUploads(finishTimeNano);
-//            profiler.pop();
-//        }
-//    }
-
     @Override
-    public int prepareBlockLayers(Matrix4fc modelMatrix, double cameraX, double cameraY, double cameraZ, ProfilerFiller profiler)
-    {
-        LOGGER.warn("[WorldRenderer] prepareBlockLayers");
-        this.profiler = profiler;
-//        RenderSystem.assertOnRenderThread();
-        profiler.push("layer_multi_phase");
-        Map<ChunkSectionLayer, List<ChunkRenderBatchDrawGroupIndexed>> renderMap = Util.makeEnumMap(ChunkSectionLayer.class, l -> new ReferenceArrayList<>());
-        List<DynamicGpuData.ChunkSectionInfo> transformValues = new ArrayList<>();
-        int count = 0;
-
-        profiler.popPush("layer_setup");
-        boolean startedDrawing = false;
-        int indexCount = this.extractBlockLayersIndexed(renderMap, transformValues);
-
-        profiler.popPush("layer_iteration");
-        Map<ChunkSectionLayer, List<ChunkRenderBatchDrawGroupSeparate>> drawMap = Util.makeEnumMap(ChunkSectionLayer.class, l -> new ReferenceArrayList<>());
-        @SuppressWarnings("deprecation")
-        GpuTextureView blockAtlas = this.mc.getTextureManager().getTexture(TextureAtlas.LOCATION_BLOCKS).textureView();
-        int atlasWidth = blockAtlas.getWidth(0);        // todo 4096
-        int atlasHeight = blockAtlas.getHeight(0);      // todo 2048
-
-        boolean renderAsTranslucent = Configs.Visuals.RENDER_BLOCKS_AS_TRANSLUCENT.getBooleanValue();
-        boolean renderCollidingBlocks = Configs.Visuals.RENDER_COLLIDING_SCHEMATIC_BLOCKS.getBooleanValue();
-        Vector4f colorMod = new Vector4f(1.0F, 1.0F, 1.0F, 1.0F);
-
-        if (renderAsTranslucent)
-        {
-            colorMod = new Vector4f(1.0F, 1.0F, 1.0F, (float) Configs.Visuals.GHOST_BLOCK_ALPHA.getDoubleValue());
-        }
-
-        for (ChunkSectionLayer layer : ChunkSectionLayer.values())
-        {
-            List<ChunkRenderBatchDrawGroupIndexed> indexedGroup = renderMap.get(layer);
-
-            if (layer.translucent())
-            {
-                indexedGroup = indexedGroup.reversed();
-            }
-
-            for (ChunkRenderBatchDrawGroupIndexed indexedEntry : indexedGroup)
-            {
-                List<DynamicGpuData.IndexedDraw> indexedDraws = indexedEntry.draws();
-
-                if (layer.translucent())
-                {
-                    indexedDraws = indexedDraws.reversed();
-                }
-
-                List<RenderPass.Draw<GpuBufferSlice[]>> draws = new ArrayList<>(indexedDraws.size());
-
-                for (DynamicGpuData.IndexedDraw drawEntry : indexedDraws)
-                {
-                    int index = drawEntry.baseInstance();
-
-                    draws.add(
-                            new RenderPass.Draw<>(
-                                    drawEntry.firstIndex(), drawEntry.indexCount(),
-                                    drawEntry.baseVertex(),
-                                    (ubos, uploader) -> uploader.setUniform("ChunkSection", ubos[index])
-                            )
-                    );
-                }
-
-                drawMap.get(layer).add(
-                        new ChunkRenderBatchDrawGroupSeparate(indexedEntry.vbo(), indexedEntry.ibo(), indexedEntry.type(), draws)
-                );
-
-                startedDrawing = true;
-                ++count;
-            }
-        }
-
-        if (startedDrawing)
-        {
-            profiler.popPush("fill_uniforms");      // , (int) cameraX, (int) cameraY, (int) cameraZ
-            GpuBufferSlice terrainTransformUBO = RenderSystem.getDynamicUniforms().writeTerrainTransform(modelMatrix, atlasWidth, atlasHeight);
-            this.getSchematicRenderState().colorModulation.updateBuffer(colorMod);
-//            this.getSchematicRenderState().legacyTerrainFix.updateBuffer(atlasWidth, atlasHeight, 1.0f);
-            GpuBufferSlice[] transformSlices = RenderSystem.getDynamicUniforms()
-                                                           .writeChunkSections(
-                                                                   transformValues.toArray(new DynamicGpuData.ChunkSectionInfo[0])
-                                                           );
-
-            RenderSystem.AutoStorageIndexBuffer defaultIndex = RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
-
-            if (indexCount != 0)
-            {
-                defaultIndex.requestIndexCount(indexCount);
-            }
-
-            profiler.popPush("fill_batch_draw");
-            this.getSchematicRenderState().batchDraw = new ChunkRenderBatchDrawExecutor(blockAtlas, drawMap,
-                                                                                        renderCollidingBlocks, renderAsTranslucent,
-                                                                                        indexCount, transformSlices, terrainTransformUBO,
-                                                                                        this.getSchematicRenderState().colorModulation.getCurrentBufferSlice()
-            );
-            this.shouldDraw = true;
-        }
-
-        LOGGER.warn("[WorldRenderer] prepareBlockLayers(): startedDrawing: [{}], count: [{}]", startedDrawing, count);
-        profiler.pop();     // layer+ X
-
-        return count;
-    }
-
-	private int extractBlockLayersIndexed(final Map<ChunkSectionLayer, List<ChunkRenderBatchDrawGroupIndexed>> renderMap, final List<DynamicGpuData.ChunkSectionInfo> transformValues)
-	{
-        ConcurrentHashMap<Integer, ChunkRenderBatchDrawGroupIndexed> cache = new ConcurrentHashMap<>();
-		int largestCount = 0;
-//        final long now = System.currentTimeMillis();
-        int lastGroupHash = 0;
-//        int formatBytes = BindGroupLayouts.TERRAIN_VERTEX_TEXEL_FORMAT.blockSize();
-        int totalExtracted = 0;
-
-        try
-        {
-            int startIndex = 0;
-            int stopIndex = this.renderInfos.size();
-            int increment = 1;
-
-            for (int i = startIndex; i != stopIndex; i += increment)
-            {
-                final ChunkRendererSchematicVbo renderer = this.renderInfos.get(i);
-                final ChunkRenderDataSchematic data = renderer.getChunkRenderData();
-                final ChunkMeshDataSchematic chunkMeshData = data.getMeshDataCache();
-                final BlockPos chunkOrigin = renderer.getOrigin();
-                final ChunkPos chunkPos = renderer.getChunkPos();
-                final ChunkRenderGpuUploader gpuUploader = this.chunkRendererGpuDispatcher.addOrGetUploader(chunkPos.x(), chunkPos.z());
-
-                for (ChunkSectionLayer layer : ChunkSectionLayer.values())
-                {
-                    if (!data.isBlockLayerEmpty(layer))
-                    {
-                        ChunkRenderGpuBuffers buffers = gpuUploader.buffersOrNull(layer);
-
-                        if (buffers == null || buffers.isClosed() || !chunkMeshData.hasMeshData(layer))
-                        {
-                            LOGGER.error("extractBlockLayersIndexed(): Layer [{}], ChunkOrigin [{}], NO BUFFERS!", layer.name(), chunkOrigin.toShortString());
-                            continue;
-                        }
-
-                        int combinedHash = 173;
-                        GpuBuffer vertexBuffer = buffers.vertexBuffer;
-                        combinedHash = 31 * combinedHash + vertexBuffer.hashCode();
-                        GpuBuffer indexBuffer;
-                        IndexType indexType;
-
-                        if (buffers.getIndexBuffer() == null)
-                        {
-                            if (buffers.getIndexCount() > largestCount)
-                            {
-                                largestCount = buffers.getIndexCount();
-                            }
-
-                            indexBuffer = null;
-                            indexType = null;
-                        }
-                        else
-                        {
-                            indexBuffer = buffers.getIndexBuffer();
-                            indexType = buffers.getIndexType();
-                            combinedHash = 31 * combinedHash + indexBuffer.hashCode();
-                            combinedHash = 31 * combinedHash + indexType.hashCode();
-                        }
-
-                        int transformCount = transformValues.size();
-
-                        transformValues.add(
-                                new DynamicGpuData.ChunkSectionInfo(chunkOrigin.getX(), chunkOrigin.getY(), chunkOrigin.getZ(), 1.0f, 0, 0)
-                        );
-
-                        ChunkRenderBatchDrawGroupIndexed group = null;
-
-                        if (layer.translucent())
-                        {
-                            if (combinedHash == lastGroupHash)
-                            {
-                                group = renderMap.get(layer).getLast();
-                            }
-
-                            lastGroupHash = combinedHash;
-                        }
-                        else
-                        {
-                            group = cache.getOrDefault(combinedHash, null);
-                        }
-
-                        if (group == null)
-                        {
-                            group = new ChunkRenderBatchDrawGroupIndexed(vertexBuffer.slice(), indexBuffer != null ? indexBuffer.slice() : null, indexType != null ? indexType : null, new ArrayList<>());
-                            cache.put(combinedHash, group);
-                            renderMap.get(layer).add(group);
-                        }
-
-                        group.draws().add(new DynamicGpuData.IndexedDraw(buffers.getIndexCount(), 1, 0, 0, transformCount));
-                        totalExtracted++;
-                    }
-                    else
-                    {
-                        LOGGER.warn("[WorldRenderer] extractBlockLayers(): layer: {} -- EMPTY!", layer.label());
-                    }
-                }
-            }
-        }
-        catch (Exception ignored) {}
-
-        LOGGER.error("[WorldRenderer] extractBlockLayers(): Total Extracted: {}", totalExtracted);
-
-        return largestCount;
-	}
-
+    @Deprecated
 	public int prepareBlockLayers_Legacy(Matrix4fc matrix4fc, double cameraX, double cameraY, double cameraZ, ProfilerFiller profiler)
     {
         LOGGER.warn("[WorldRenderer] prepareBlockLayers_legacy()");
@@ -899,7 +677,7 @@ public class WorldRendererSchematic implements IWorldSchematicRenderer
         int count = 0;
         boolean renderAsTranslucent = Configs.Visuals.RENDER_BLOCKS_AS_TRANSLUCENT.getBooleanValue();
         boolean renderCollidingBlocks = Configs.Visuals.RENDER_COLLIDING_SCHEMATIC_BLOCKS.getBooleanValue();
-        @SuppressWarnings("deprecation")
+//        @SuppressWarnings("deprecation")
         GpuTextureView blockAtlas = this.mc.getTextureManager().getTexture(TextureAtlas.LOCATION_BLOCKS).textureView();
 		int atlasWidth = blockAtlas.getWidth(0);        // todo 4096
 	    int atlasHeight = blockAtlas.getHeight(0);      // todo 2048
@@ -1003,11 +781,12 @@ public class WorldRendererSchematic implements IWorldSchematicRenderer
                                                            );
 
             profiler.popPush("fill_batch_draw");
-            this.getSchematicRenderState().legacyBatchDraw = new ChunkRenderBatchDrawLegacy(blockAtlas, renderMap,
-                                                                                            renderCollidingBlocks, renderAsTranslucent,
-                                                                                            indexCount, transformSlices,
-                                                                                            this.getSchematicRenderState().legacyTerrainFix.getCurrentBufferSlice()
+            this.getSchematicRenderState().batchDraw = new ChunkRenderBatchDrawLegacy(blockAtlas, renderMap,
+                                                                                      renderCollidingBlocks, renderAsTranslucent,
+                                                                                      indexCount, transformSlices,
+                                                                                      this.getSchematicRenderState().legacyTerrainFix.getCurrentBufferSlice()
             );
+
             this.shouldDraw = true;
         }
 
@@ -1018,40 +797,7 @@ public class WorldRendererSchematic implements IWorldSchematicRenderer
     }
 
     @Override
-    public int prepareBlockLayers_Test(Matrix4fc matrix4fc, double cameraX, double cameraY, double cameraZ, ProfilerFiller profiler)
-    {
-        return this.chunkRenderBatchDrawSimple.extractLoadedChunks(this, this.renderInfos, matrix4fc, cameraX, cameraY, cameraZ);
-    }
-
-    @Override
-    public void drawBlockLayerGroup(LevelTargetBundle bundle, ChunkSectionLayerGroup group)
-    {
-        LOGGER.warn("[WorldRenderer] drawBlockLayerGroup() [{}]", group.label());
-        if (this.getSchematicRenderState().hasBatchDraw() && this.shouldDraw)
-        {
-            this.profiler.push(Reference.MOD_ID + "_batch_draw_" + group.label());
-
-            // Disable fog in the Schematic World
-            RenderSystem.setShaderFog(this.getEmptyFogBuffer());
-//            this.closeGpuSampler();
-            GpuSampler sampler = this.getGpuSampler();
-
-            if (IrisCompat.isShaderActive() && !IrisRenderingFix.INSTANCE.wasWarned)
-            {
-                InfoUtils.showGuiOrInGameMessage(Message.MessageType.WARNING, "litematica.message.warn.shaders_on");
-                IrisRenderingFix.INSTANCE.wasWarned = true;
-            }
-
-//            this.dumpSampler(sampler);
-
-            this.getSchematicRenderState().getBatchDraw().draw(bundle, group, sampler, this.profiler);
-            RenderSystem.setShaderFog(this.vanillaFogBuffer);
-
-            this.profiler.pop();
-        }
-    }
-
-    @Override
+    @Deprecated
     public void drawBlockLayerGroup_Legacy(LevelTargetBundle bundle, ChunkSectionLayerGroup group)
     {
         LOGGER.warn("[WorldRenderer] drawBlockLayerGroup_Legacy() [{}]", group.label());
@@ -1064,10 +810,10 @@ public class WorldRendererSchematic implements IWorldSchematicRenderer
 //            this.closeGpuSampler();
             GpuSampler sampler = this.getGpuSampler();
 
-            if (IrisCompat.isShaderActive() && !IrisRenderingFix.INSTANCE.wasWarned)
+            if (IrisCompat.isShaderActive() && !IrisCompat.wasWarned)
             {
                 InfoUtils.showGuiOrInGameMessage(Message.MessageType.WARNING, "litematica.message.warn.shaders_on");
-                IrisRenderingFix.INSTANCE.wasWarned = true;
+                IrisCompat.wasWarned = true;
             }
 
 //            this.dumpSampler(sampler);
@@ -1081,8 +827,22 @@ public class WorldRendererSchematic implements IWorldSchematicRenderer
     }
 
     @Override
-    public void drawBlockLayerGroup_Test(LevelTargetBundle targets, ChunkSectionLayerGroup group)
+    public int prepareBlockLayers(Matrix4fc matrix4fc, double cameraX, double cameraY, double cameraZ, ProfilerFiller profiler)
     {
+        // If it works; it works.
+        return this.chunkRenderBatchDrawSimple.extractLoadedChunks(this, this.renderInfos, matrix4fc, cameraX, cameraY, cameraZ);
+    }
+
+    @Override
+    public void drawBlockLayerGroup(LevelTargetBundle targets, ChunkSectionLayerGroup group)
+    {
+        if (IrisCompat.isShaderActive() && !IrisCompat.wasWarned)
+        {
+            InfoUtils.showGuiOrInGameMessage(Message.MessageType.WARNING, "litematica.message.warn.shaders_on");
+            IrisCompat.wasWarned = true;
+        }
+
+        // If it works; it works.
         this.chunkRenderBatchDrawSimple.drainQueue(this, targets.main.get(), group);
     }
 

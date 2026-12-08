@@ -1,4 +1,4 @@
-package fi.dy.masa.litematica.render.schematic;
+package fi.dy.masa.litematica.render.schematic.buffers;
 
 import java.util.function.Supplier;
 import org.jetbrains.annotations.Nullable;
@@ -9,13 +9,13 @@ import com.mojang.renderpearl.api.pipeline.IndexType;
 public class ChunkRenderGpuBuffers implements AutoCloseable
 {
     private final Supplier<String> name;
-    protected volatile GpuBuffer vertexBuffer;
+    public volatile GpuBuffer vertexBuffer;
     @Nullable
-    protected volatile GpuBuffer indexBuffer;
+    public volatile GpuBuffer indexBuffer;
     private volatile int indexCount;
     private volatile IndexType indexType;
 
-    protected ChunkRenderGpuBuffers(Supplier<String> name,
+    public ChunkRenderGpuBuffers(Supplier<String> name,
                                     GpuBuffer vertexBuffer,
                                     @Nullable GpuBuffer indexBuffer,
                                     int indexCount, IndexType indexType)
@@ -27,48 +27,48 @@ public class ChunkRenderGpuBuffers implements AutoCloseable
         this.indexType = indexType;
     }
 
-    protected String getName()
+    public String getName()
     {
         return this.name.get();
     }
 
-    protected GpuBuffer getVertexBuffer()
+    public GpuBuffer getVertexBuffer()
     {
         return this.vertexBuffer;
     }
 
     @Nullable
-    protected GpuBuffer getIndexBuffer()
+    public GpuBuffer getIndexBuffer()
     {
         return this.indexBuffer;
     }
 
-    protected void setIndexBuffer(@Nullable GpuBuffer indexBuffer)
+    public void setIndexBuffer(@Nullable GpuBuffer indexBuffer)
     {
         this.indexBuffer = indexBuffer;
     }
 
-    protected int getIndexCount()
+    public int getIndexCount()
     {
         return this.indexCount;
     }
 
-    protected IndexType getIndexType()
+    public IndexType getIndexType()
     {
         return this.indexType;
     }
 
-    protected void setIndexType(IndexType indexType)
+    public void setIndexType(IndexType indexType)
     {
         this.indexType = indexType;
     }
 
-    protected void setIndexCount(int indexCount)
+    public void setIndexCount(int indexCount)
     {
         this.indexCount = indexCount;
     }
 
-    protected void setVertexBuffer(GpuBuffer vertexBuffer)
+    public void setVertexBuffer(GpuBuffer vertexBuffer)
     {
         this.vertexBuffer = vertexBuffer;
     }

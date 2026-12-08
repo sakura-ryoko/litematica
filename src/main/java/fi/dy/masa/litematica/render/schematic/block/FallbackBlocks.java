@@ -1,4 +1,4 @@
-package fi.dy.masa.litematica.render.schematic;
+package fi.dy.masa.litematica.render.schematic.block;
 
 import java.util.HashMap;
 import net.minecraft.resources.Identifier;

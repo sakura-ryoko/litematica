@@ -1,4 +1,4 @@
-package fi.dy.masa.litematica.render.schematic;
+package fi.dy.masa.litematica.render.schematic.block;
 
 import com.mojang.blaze3d.vertex.QuadInstance;
 import net.minecraft.util.ARGB;

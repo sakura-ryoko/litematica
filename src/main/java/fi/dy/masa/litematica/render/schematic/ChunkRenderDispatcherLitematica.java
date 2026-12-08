@@ -18,6 +18,8 @@ import net.minecraft.world.phys.Vec3;
 
 import fi.dy.masa.litematica.Litematica;
 import fi.dy.masa.litematica.config.Configs;
+import fi.dy.masa.litematica.render.schematic.buffers.MeshDataSchematic;
+import fi.dy.masa.litematica.render.schematic.upload.ChunkRenderGpuUploader;
 
 public class ChunkRenderDispatcherLitematica
 {
@@ -25,7 +27,7 @@ public class ChunkRenderDispatcherLitematica
 
     private final PriorityBlockingQueue<ChunkRenderTaskSchematic> queueChunkUpdates;
     private final Queue<PendingUpload> queueChunkUploads;
-	private final Queue<ChunkRenderDispatcherBuffers> freeBufferPacks;
+	private final Queue<ChunkRenderDispatcherBufferPack> freeBufferPacks;
     private final ChunkRenderWorkerLitematica renderWorker;
     private Vec3 cameraPos;
 
@@ -38,13 +40,13 @@ public class ChunkRenderDispatcherLitematica
         this.renderWorker = new ChunkRenderWorkerLitematica(this);
     }
 
-	protected ChunkRenderDispatcherBuffers allocateBufferPack()
+	protected ChunkRenderDispatcherBufferPack allocateBufferPack()
 	{
-		ChunkRenderDispatcherBuffers pack = this.freeBufferPacks.poll();
-		return pack != null ? pack : new ChunkRenderDispatcherBuffers();
+		ChunkRenderDispatcherBufferPack pack = this.freeBufferPacks.poll();
+		return pack != null ? pack : new ChunkRenderDispatcherBufferPack();
 	}
 
-	protected void freeBufferPack(ChunkRenderDispatcherBuffers pack)
+	protected void freeBufferPack(ChunkRenderDispatcherBufferPack pack)
 	{
 		pack.reset();
 		this.freeBufferPacks.offer(pack);
@@ -224,7 +226,7 @@ public class ChunkRenderDispatcherLitematica
     }
 
     protected ListenableFuture<Object> uploadChunkBlocks(final ChunkSectionLayer layer, final ChunkRenderDataSchematic compiledChunk,
-                                                         ChunkRenderDispatcherBuffers pack, ChunkRenderGpuUploader uploader,
+                                                         ChunkRenderDispatcherBufferPack pack, ChunkRenderGpuUploader uploader,
                                                          final double distanceSq, boolean resortOnly)
     {
 //        LOGGER.warn("[Dispatch] uploadChunkBlocks layer [{}]", layer.label());
@@ -270,7 +272,7 @@ public class ChunkRenderDispatcherLitematica
     }
 
     protected ListenableFuture<Object> uploadChunkOverlay(final OverlayRenderType type, final ChunkRenderDataSchematic compiledChunk,
-                                                          ChunkRenderDispatcherBuffers pack, ChunkRenderGpuUploader uploader,
+                                                          ChunkRenderDispatcherBufferPack pack, ChunkRenderGpuUploader uploader,
                                                           final double distanceSq, boolean resortOnly)
     {
 //        LOGGER.warn("[Dispatch] uploadChunkOverlay type [{}]", type.name());
@@ -318,7 +320,7 @@ public class ChunkRenderDispatcherLitematica
     }
 
     private void uploadVertexBufferByBlockLayer(final ChunkSectionLayer layer, final ChunkRenderDataSchematic compiledChunk,
-                                                ChunkRenderDispatcherBuffers pack, ChunkRenderGpuUploader uploader,
+                                                ChunkRenderDispatcherBufferPack pack, ChunkRenderGpuUploader uploader,
                                                 final VertexSorting sorter, boolean resortOnly)
             throws InterruptedException
     {
@@ -327,7 +329,7 @@ public class ChunkRenderDispatcherLitematica
 
         ByteBufferBuilder allocator = pack.allocatorCache().getAllocator(layer);
         final ChunkMeshDataSchematic chunkMeshData = compiledChunk.getMeshDataCache();
-        MeshData meshData = chunkMeshData.getMeshDataOrNull(layer);
+        MeshDataSchematic meshData = chunkMeshData.getMeshDataOrNull(layer);
         boolean useResorting = Configs.Visuals.RENDER_ENABLE_TRANSLUCENT_RESORTING.getBooleanValue();
 
         if (allocator == null)
@@ -359,7 +361,7 @@ public class ChunkRenderDispatcherLitematica
 
             if (sorting == null)
             {
-                sorting = meshData.sortQuads(allocator, sorter, layer);
+                sorting = meshData.sortQuadsSchematic(allocator, sorter);   // , layer
 
                 if (sorting == null)
                 {
@@ -386,7 +388,7 @@ public class ChunkRenderDispatcherLitematica
     }
 
     private void uploadVertexBufferByType(final OverlayRenderType type, final ChunkRenderDataSchematic compiledChunk,
-                                          ChunkRenderDispatcherBuffers pack, ChunkRenderGpuUploader uploader,
+                                          ChunkRenderDispatcherBufferPack pack, ChunkRenderGpuUploader uploader,
                                           final VertexSorting sorter, boolean resortOnly)
             throws InterruptedException
     {
@@ -394,7 +396,7 @@ public class ChunkRenderDispatcherLitematica
 //        profiler.push("upload_vbo_overlay_"+type.name());
         ByteBufferBuilder allocator = pack.allocatorCache().getAllocator(type);
         final ChunkMeshDataSchematic chunkMeshData = compiledChunk.getMeshDataCache();
-        MeshData meshData = chunkMeshData.getMeshDataOrNull(type);
+        MeshDataSchematic meshData = chunkMeshData.getMeshDataOrNull(type);
         boolean useResorting = false;
 
         if (allocator == null)
@@ -426,7 +428,7 @@ public class ChunkRenderDispatcherLitematica
 
             if (sorting == null)
             {
-                sorting = meshData.sortQuads(allocator, sorter, ChunkSectionLayer.TRANSLUCENT);
+                sorting = meshData.sortQuadsSchematic(allocator, sorter);   // , ChunkSectionLayer.TRANSLUCENT
 
                 if (sorting == null)
                 {

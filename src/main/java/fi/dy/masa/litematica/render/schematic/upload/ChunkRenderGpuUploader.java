@@ -1,4 +1,4 @@
-package fi.dy.masa.litematica.render.schematic;
+package fi.dy.masa.litematica.render.schematic.upload;
 
 import java.util.function.Supplier;
 import javax.annotation.Nonnull;
@@ -7,7 +7,6 @@ import org.apache.logging.log4j.Logger;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
-import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.VertexSorting;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.commands.CommandEncoder;
@@ -20,58 +19,59 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import fi.dy.masa.litematica.Litematica;
-import fi.dy.masa.litematica.render.IWorldSchematicRenderer;
+import fi.dy.masa.litematica.render.schematic.OverlayRenderType;
+import fi.dy.masa.litematica.render.schematic.buffers.ChunkRenderGpuBuffers;
+import fi.dy.masa.litematica.render.schematic.buffers.MeshDataSchematic;
+import fi.dy.masa.litematica.render.schematic.cache.GpuBufferCacheSchematic;
 import fi.dy.masa.litematica.world.WorldSchematic;
 
 public class ChunkRenderGpuUploader
 {
 	private static final Logger LOGGER = Litematica.LOGGER;
-	protected volatile WorldSchematic world;
-	protected final IWorldSchematicRenderer worldRenderer;
-	protected final BlockPos.MutableBlockPos position;
-	protected final BlockPos.MutableBlockPos chunkRelativePos;
-	protected ChunkPos chunkPosition;
+	private final WorldSchematic world;
+	private final BlockPos.MutableBlockPos position;
+	private final BlockPos.MutableBlockPos chunkRelativePos;
+	private ChunkPos chunkPosition;
 	private AABB boundingBox;
 
-	private final GpuBufferCache gpuBufferCache;
+	private final GpuBufferCacheSchematic gpuBufferCacheSchematic;
 
-	protected ChunkRenderGpuUploader(WorldSchematic world, IWorldSchematicRenderer worldRenderer)
+	public ChunkRenderGpuUploader(WorldSchematic world)
 	{
 		this.world = world;
-		this.worldRenderer = worldRenderer;
 		this.position = new BlockPos.MutableBlockPos();
 		this.chunkRelativePos = new BlockPos.MutableBlockPos();
-		this.gpuBufferCache = new GpuBufferCache();
+		this.gpuBufferCacheSchematic = new GpuBufferCacheSchematic();
 	}
 
-	protected boolean isEmpty()
+	public boolean isEmpty()
 	{
-		return this.gpuBufferCache.isEmpty();
+		return this.gpuBufferCacheSchematic.isEmpty();
 	}
 
-	protected boolean hasBuffers(ChunkSectionLayer layer)
+	public boolean hasBuffers(ChunkSectionLayer layer)
 	{
-		return this.gpuBufferCache.hasBuffers(layer);
+		return this.gpuBufferCacheSchematic.hasBuffers(layer);
 	}
 
-	protected boolean hasBuffers(OverlayRenderType type)
+	public boolean hasBuffers(OverlayRenderType type)
 	{
-		return this.gpuBufferCache.hasBuffers(type);
+		return this.gpuBufferCacheSchematic.hasBuffers(type);
 	}
 
-	protected @Nullable ChunkRenderGpuBuffers buffersOrNull(ChunkSectionLayer layer)
+	public @Nullable ChunkRenderGpuBuffers buffersOrNull(ChunkSectionLayer layer)
 	{
-		return this.gpuBufferCache.getBuffersOrNull(layer);
+		return this.gpuBufferCacheSchematic.getBuffersOrNull(layer);
 	}
 
-	protected @Nullable ChunkRenderGpuBuffers buffersOrNull(OverlayRenderType type)
+	public @Nullable ChunkRenderGpuBuffers buffersOrNull(OverlayRenderType type)
 	{
-		return this.gpuBufferCache.getBuffersOrNull(type);
+		return this.gpuBufferCacheSchematic.getBuffersOrNull(type);
 	}
 
-	protected GpuBufferCache gpuBufferCache()
+	public GpuBufferCacheSchematic gpuBufferCache()
 	{
-		return this.gpuBufferCache;
+		return this.gpuBufferCacheSchematic;
 	}
 
 	public BlockPos origin()
@@ -79,7 +79,7 @@ public class ChunkRenderGpuUploader
 		return this.position.immutable();
 	}
 
-	protected ChunkPos chunkPos()
+	public ChunkPos chunkPos()
 	{
 		if (this.chunkPosition == null)
 		{
@@ -102,7 +102,7 @@ public class ChunkRenderGpuUploader
 		return this.boundingBox;
 	}
 
-	protected void setPosition(int x, int y, int z)
+	public void setPosition(int x, int y, int z)
 	{
 		if (x != this.position.getX() ||
 			y != this.position.getY() ||
@@ -115,29 +115,29 @@ public class ChunkRenderGpuUploader
 		}
 	}
 
-	protected VertexSorting createVertexSorter(float x, float y, float z)
+	public VertexSorting createVertexSorter(float x, float y, float z)
 	{
 		return VertexSorting.byDistance(x, y, z);
 	}
 
-	protected VertexSorting createVertexSorter(Vec3 pos)
+	public VertexSorting createVertexSorter(Vec3 pos)
 	{
 		return VertexSorting.byDistance((float) pos.x(), (float) pos.y(), (float) pos.z());
 	}
 
-	protected VertexSorting createVertexSorter(Vec3 pos, BlockPos origin)
+	public VertexSorting createVertexSorter(Vec3 pos, BlockPos origin)
 	{
 		return VertexSorting.byDistance((float) (pos.x - (double) origin.getX()), (float) (pos.y - (double) origin.getY()), (float) (pos.z - (double) origin.getZ()));
 	}
 
-	protected VertexSorting createVertexSorter(Camera camera)
+	public VertexSorting createVertexSorter(Camera camera)
 	{
 		Vec3 vec3d = camera.position();
 
 		return this.createVertexSorter(vec3d, this.origin());
 	}
 
-	protected void uploadBuffersByLayer(ChunkSectionLayer layer, @Nonnull MeshData meshData, boolean useResorting)
+	public void uploadBuffersByLayer(ChunkSectionLayer layer, @Nonnull MeshDataSchematic meshData, boolean useResorting)
 	{
 //        LOGGER.warn("[GPU] uploadBuffersByLayer() Layer [{}], IndexCount [{}]", layer.label(), meshData.drawState().indexCount());
 		ChunkRenderGpuBuffers gpuBuffers = this.buffersOrNull(layer);
@@ -213,7 +213,7 @@ public class ChunkRenderGpuUploader
 //            LOGGER.warn("[GPU] uploadBuffersByLayer() Layer [{}], INDEX COUNT/TYPE --> SAVE", layer.label());
 			gpuBuffers.setIndexCount(meshData.drawState().indexCount());
 			gpuBuffers.setIndexType(meshData.drawState().indexType());
-            this.gpuBufferCache.saveBuffers(layer, gpuBuffers);
+            this.gpuBufferCacheSchematic.saveBuffers(layer, gpuBuffers);
 		}
 		else
 		{
@@ -232,8 +232,8 @@ public class ChunkRenderGpuUploader
 					) : null;
 
 //            LOGGER.warn("[GPU] uploadBuffersByLayer() Layer [{}], NEW VERTEX BUFFER --> SAVE", layer.label());
-			this.gpuBufferCache.saveBuffers(layer,
-			                                new ChunkRenderGpuBuffers(name, vertexBuffer, indexBuffer,
+			this.gpuBufferCacheSchematic.saveBuffers(layer,
+			                                         new ChunkRenderGpuBuffers(name, vertexBuffer, indexBuffer,
 			                                                          meshData.drawState().indexCount(),
 			                                                          meshData.drawState().indexType())
 			);
@@ -243,7 +243,7 @@ public class ChunkRenderGpuUploader
         meshData.close();
 	}
 
-	protected void uploadBuffersByType(OverlayRenderType type, @Nonnull MeshData meshData, boolean useResorting)
+	public void uploadBuffersByType(OverlayRenderType type, @Nonnull MeshDataSchematic meshData, boolean useResorting)
 	{
 //        LOGGER.warn("[GPU] uploadBuffersByType() Overlay [{}], IndexCount [{}]", type.name(), meshData.drawState().indexCount());
 		ChunkRenderGpuBuffers gpuBuffers = this.buffersOrNull(type);
@@ -320,7 +320,7 @@ public class ChunkRenderGpuUploader
 //            LOGGER.warn("[GPU] uploadBuffersByType() Overlay [{}], INDEX COUNT/TYPE --> SAVE", type.name());
 			gpuBuffers.setIndexCount(meshData.drawState().indexCount());
 			gpuBuffers.setIndexType(meshData.drawState().indexType());
-            this.gpuBufferCache.saveBuffers(type, gpuBuffers);
+            this.gpuBufferCacheSchematic.saveBuffers(type, gpuBuffers);
 		}
 		else
 		{
@@ -339,8 +339,8 @@ public class ChunkRenderGpuUploader
                                 ) : null;
 
 //            LOGGER.warn("[GPU] uploadBuffersByType() Overlay [{}], NEW VERTEX BUFFER --> SAVE", type.name());
-			this.gpuBufferCache.saveBuffers(type,
-			                                new ChunkRenderGpuBuffers(name, vertexBuffer, indexBuffer,
+			this.gpuBufferCacheSchematic.saveBuffers(type,
+			                                         new ChunkRenderGpuBuffers(name, vertexBuffer, indexBuffer,
 			                                                          meshData.drawState().indexCount(),
 			                                                          meshData.drawState().indexType())
 			);
@@ -350,7 +350,7 @@ public class ChunkRenderGpuUploader
         meshData.close();
 	}
 
-	protected void uploadIndexByBlockLayer(ChunkSectionLayer layer, @Nonnull ByteBufferBuilder.Result buffer)
+	public void uploadIndexByBlockLayer(ChunkSectionLayer layer, @Nonnull ByteBufferBuilder.Result buffer)
 	{
 //        LOGGER.warn("[GPU] uploadIndexByLayer() Layer [{}] --> BEGIN", layer.label());
 		if (this.hasBuffers(layer))
@@ -383,7 +383,7 @@ public class ChunkRenderGpuUploader
         buffer.close();
 	}
 
-	protected void uploadIndexByType(OverlayRenderType type, @Nonnull ByteBufferBuilder.Result buffer)
+	public void uploadIndexByType(OverlayRenderType type, @Nonnull ByteBufferBuilder.Result buffer)
 	{
 //        LOGGER.warn("[GPU] uploadIndexByType() Overlay [{}] --> BEGIN", type.name());
 		if (this.hasBuffers(type))
@@ -416,8 +416,8 @@ public class ChunkRenderGpuUploader
         buffer.close();
 	}
 
-	protected void clear()
+	public void clear()
 	{
-		this.gpuBufferCache.clearAll();
+		this.gpuBufferCacheSchematic.clearAll();
 	}
 }

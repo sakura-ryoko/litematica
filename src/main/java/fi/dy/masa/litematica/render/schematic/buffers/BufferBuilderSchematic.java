@@ -1,34 +1,34 @@
-package fi.dy.masa.litematica.render.schematic;
+package fi.dy.masa.litematica.render.schematic.buffers;
 
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.ByteBufferBuilder;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.*;
+import com.mojang.renderpearl.api.pipeline.IndexType;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import net.minecraft.client.model.geom.builders.UVPair;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 
-import fi.dy.masa.malilib.mixin.render.IMixinBufferBuilder;
+import fi.dy.masa.litematica.render.schematic.block.SchematicQuadInstance;
 
-public class SchematicBufferBuilder extends BufferBuilder
+public class BufferBuilderSchematic extends BufferBuilder
 {
-	public SchematicBufferBuilder(ByteBufferBuilder buffer, PrimitiveTopology primitiveTopology, VertexFormat format)
+	public BufferBuilderSchematic(ByteBufferBuilder buffer, PrimitiveTopology primitiveTopology, VertexFormat format)
 	{
 		super(buffer, primitiveTopology, format);
 	}
 
 	public ByteBufferBuilder getBuffer()
 	{
-		return ((IMixinBufferBuilder) this).malilib_getBuffer();
+		return this.buffer;
 	}
 
 	public boolean isBuilding()
 	{
-		return ((IMixinBufferBuilder) this).malilib_isBuilding();
+		return this.building;
 	}
 
 	public void putBlockBakedQuad(final float x, final float y, final float z, final BakedQuad quad, final SchematicQuadInstance instance)
@@ -40,11 +40,11 @@ public class SchematicBufferBuilder extends BufferBuilder
 		{
 			Vector3fc pos = quad.position(vertex);
 			long packedUv = quad.packedUV(vertex);
-			int vertexColor = instance.getBrightness(vertex);
+			int vertexColor = instance.getColor(vertex);
 			int light = instance.getLightCoordsWithEmission(vertex, lightEmission);
 			float u = UVPair.unpackU(packedUv);
 			float v = UVPair.unpackV(packedUv);
-			this.addVertex(pos.x() + x, pos.y() + y, pos.z() + z, vertexColor, u, v, instance.overlayCoords(), light, normal.x(), normal.y(), normal.z());
+			this.addSchematicVertex(pos.x() + x, pos.y() + y, pos.z() + z, vertexColor, u, v, instance.overlayCoords(), light, normal.x(), normal.y(), normal.z());
 		}
 	}
 
@@ -59,12 +59,12 @@ public class SchematicBufferBuilder extends BufferBuilder
 		{
 			Vector3fc position = quad.position(vertex);
 			long packedUv = quad.packedUV(vertex);
-			int vertexColor = instance.getBrightness(vertex);
+			int vertexColor = instance.getColor(vertex);
 			int light = instance.getLightCoordsWithEmission(vertex, lightEmission);
 			Vector3f pos = matrix.transformPosition(position, new Vector3f());
 			float u = UVPair.unpackU(packedUv);
 			float v = UVPair.unpackV(packedUv);
-			this.addVertex(pos.x(), pos.y(), pos.z(), vertexColor, u, v, instance.overlayCoords(), light, normal.x(), normal.y(), normal.z());
+			this.addSchematicVertex(pos.x(), pos.y(), pos.z(), vertexColor, u, v, instance.overlayCoords(), light, normal.x(), normal.y(), normal.z());
 		}
 	}
 
@@ -82,5 +82,48 @@ public class SchematicBufferBuilder extends BufferBuilder
 		this.setOverlay(overlayCoords);
 		this.setLight(lightCoords);
 		this.setNormal(nx, ny, nz);
+	}
+
+	public @Nullable MeshDataSchematic buildSchematicMesh()
+	{
+		this.ensureBuilding();
+		this.endLastVertex();
+
+		MeshDataSchematic mesh = this.storeSchematicMesh();
+
+		this.building = false;
+		this.vertexPointer = -1L;
+
+		return mesh;
+	}
+
+	public @NonNull MeshDataSchematic buildSchematicMeshOrThrow()
+	{
+		MeshDataSchematic buffer = this.buildSchematicMesh();
+
+		if (buffer == null)
+		{
+			throw new IllegalStateException("BufferBuilder was empty");
+		}
+		else
+		{
+			return buffer;
+		}
+	}
+
+	private @Nullable MeshDataSchematic storeSchematicMesh()
+	{
+		if (this.vertices == 0) { return null; }
+		ByteBufferBuilder.Result vertexBuffer = this.buffer.build();
+		if (vertexBuffer == null) { return null; }
+
+		PrimitiveTopology topology = this.primitiveTopology;
+		int indices = topology.indexCount(this.vertices);
+		IndexType indexType = IndexType.least(this.vertices);
+		return new MeshDataSchematic(vertexBuffer,
+		                             new MeshData.DrawState(this.vertices, indices,
+		                                                    topology, indexType),
+		                             this.format
+		);
 	}
 }

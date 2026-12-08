@@ -1,4 +1,4 @@
-package fi.dy.masa.litematica.render.schematic;
+package fi.dy.masa.litematica.render.schematic.cache;
 
 import java.util.concurrent.ConcurrentHashMap;
 import javax.annotation.Nonnull;
@@ -6,28 +6,31 @@ import javax.annotation.Nullable;
 
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 
-public class GpuBufferCache implements AutoCloseable
+import fi.dy.masa.litematica.render.schematic.OverlayRenderType;
+import fi.dy.masa.litematica.render.schematic.buffers.ChunkRenderGpuBuffers;
+
+public class GpuBufferCacheSchematic implements AutoCloseable
 {
     private final ConcurrentHashMap<ChunkSectionLayer, ChunkRenderGpuBuffers> blockBuffers;
     private final ConcurrentHashMap<OverlayRenderType, ChunkRenderGpuBuffers> overlayBuffers;
 
-    protected GpuBufferCache()
+    public GpuBufferCacheSchematic()
     {
-	    this.blockBuffers = new ConcurrentHashMap<>(ByteBufferBuilderCache.BLOCK_LAYERS.size(), 0.9f, 1);
-	    this.overlayBuffers = new ConcurrentHashMap<>(ByteBufferBuilderCache.TYPES.size(), 0.9f, 1);
+	    this.blockBuffers = new ConcurrentHashMap<>(ByteBufferBuilderCacheSchematic.BLOCK_LAYERS.size(), 0.9f, 1);
+	    this.overlayBuffers = new ConcurrentHashMap<>(ByteBufferBuilderCacheSchematic.TYPES.size(), 0.9f, 1);
     }
 
-    protected boolean hasBuffers(ChunkSectionLayer layer)
+    public boolean hasBuffers(ChunkSectionLayer layer)
     {
         return this.blockBuffers.containsKey(layer);
     }
 
-    protected boolean hasBuffers(OverlayRenderType type)
+    public boolean hasBuffers(OverlayRenderType type)
     {
         return this.overlayBuffers.containsKey(type);
     }
 
-    protected void saveBuffers(ChunkSectionLayer layer, @Nonnull ChunkRenderGpuBuffers newBuffer)
+    public void saveBuffers(ChunkSectionLayer layer, @Nonnull ChunkRenderGpuBuffers newBuffer)
     {
         ChunkRenderGpuBuffers remove = this.blockBuffers.put(layer, newBuffer);
 
@@ -44,7 +47,7 @@ public class GpuBufferCache implements AutoCloseable
         }
     }
 
-    protected void saveBuffers(OverlayRenderType type, @Nonnull ChunkRenderGpuBuffers newBuffer)
+    public void saveBuffers(OverlayRenderType type, @Nonnull ChunkRenderGpuBuffers newBuffer)
     {
         ChunkRenderGpuBuffers remove = this.overlayBuffers.put(type, newBuffer);
 
@@ -62,18 +65,18 @@ public class GpuBufferCache implements AutoCloseable
     }
 
     @Nullable
-    protected ChunkRenderGpuBuffers getBuffersOrNull(ChunkSectionLayer layer)
+    public ChunkRenderGpuBuffers getBuffersOrNull(ChunkSectionLayer layer)
     {
         return this.blockBuffers.get(layer);
     }
 
     @Nullable
-    protected ChunkRenderGpuBuffers getBuffersOrNull(OverlayRenderType type)
+    public ChunkRenderGpuBuffers getBuffersOrNull(OverlayRenderType type)
     {
         return this.overlayBuffers.get(type);
     }
 
-    protected void clearAll()
+    public void clearAll()
     {
 //        Litematica.LOGGER.warn("GpuBufferCache clearAll()");
         this.blockBuffers.forEach(
@@ -107,7 +110,7 @@ public class GpuBufferCache implements AutoCloseable
         this.overlayBuffers.clear();
     }
 
-    protected boolean isEmpty()
+    public boolean isEmpty()
     {
         return this.blockBuffers.isEmpty() && this.overlayBuffers.isEmpty();
     }

@@ -7,7 +7,6 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import org.apache.logging.log4j.Logger;
 
-import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.VertexSorting;
@@ -48,6 +47,11 @@ import fi.dy.masa.litematica.config.Hotkeys;
 import fi.dy.masa.litematica.data.DataManager;
 import fi.dy.masa.litematica.render.IWorldSchematicRenderer;
 import fi.dy.masa.litematica.render.RenderUtils;
+import fi.dy.masa.litematica.render.schematic.block.*;
+import fi.dy.masa.litematica.render.schematic.buffers.BufferBuilderSchematic;
+import fi.dy.masa.litematica.render.schematic.block.BlockModelCacheSchematic;
+import fi.dy.masa.litematica.render.schematic.buffers.MeshDataSchematic;
+import fi.dy.masa.litematica.render.schematic.cache.ChunkCacheSchematic;
 import fi.dy.masa.litematica.schematic.placement.SchematicPlacementManager.PlacementPart;
 import fi.dy.masa.litematica.util.IgnoreBlockRegistry;
 import fi.dy.masa.litematica.util.OverlayType;
@@ -129,7 +133,7 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 		return this.existingOverlays;
 	}
 
-	protected ChunkRenderDataSchematic getChunkRenderData()
+	public ChunkRenderDataSchematic getChunkRenderData()
 	{
 		return this.chunkRenderData;
 	}
@@ -191,7 +195,7 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 		return this.position;
 	}
 
-	protected ChunkPos getChunkPos()
+	public ChunkPos getChunkPos()
 	{
 		if (this.chunkPosition == null)
 		{
@@ -253,7 +257,7 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 		//this.world = null;
 	}
 
-	protected void resortTransparency(ChunkRenderTaskSchematic task, ChunkRenderDispatcherBuffers pack)
+	protected void resortTransparency(ChunkRenderTaskSchematic task, ChunkRenderDispatcherBufferPack pack)
 	{
 		this.getProfiler().push("resort_task");
 		ChunkRenderDataSchematic data = task.getChunkRenderData();
@@ -327,7 +331,7 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 		this.profiler = null;
 	}
 
-	protected void rebuildChunk(ChunkRenderTaskSchematic task, ChunkRenderDispatcherBuffers pack)
+	protected void rebuildChunk(ChunkRenderTaskSchematic task, ChunkRenderDispatcherBufferPack pack)
 	{
 //        LOGGER.warn("[VBO] rebuildChunk() pos [{}]", this.position.toShortString());
 //        this.profiler = profiler;
@@ -355,6 +359,7 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 		}
 
 		pack.builderCache().clearAll();
+		pack.sectionBuilderCache().clearAll();
 
 		BlockPos posChunk = this.position;
 		LayerRange range = DataManager.getRenderLayerRange();
@@ -399,32 +404,16 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 					boolean translucent = Configs.Visuals.RENDER_BLOCKS_AS_TRANSLUCENT.getBooleanValue();
 					ChunkSectionLayer layer = translucent ? ChunkSectionLayer.TRANSLUCENT : quad.materialInfo().layer();
 //					LOGGER.error("blockOutput: layer: {}", layer.label());
-					SchematicBufferBuilder builder = this.preRenderBlocks(pack, layer);
+					BufferBuilderSchematic builder = this.preRenderBlocks(pack, layer);
 
 					if (!data.isBlockLayerStarted(layer))
 					{
 						data.setBlockLayerStarted(layer);
 					}
 
-//                    if (translucent)
-//                    {
-//                        // Force as Translucent.
-//                        final BakedQuad.MaterialInfo mat = quad.materialInfo();
-//                        final BakedQuad.MaterialInfo newMat = new BakedQuad.MaterialInfo(mat.sprite(), layer, Sheets.translucentBlockItemSheet(), mat.tintIndex(), mat.shade(), mat.lightEmission());
-//                        final BakedQuad newQuad = new BakedQuad(
-//                                quad.position0(), quad.position1(), quad.position2(), quad.position3(),
-//                                quad.packedUV0(), quad.packedUV1(), quad.packedUV2(), quad.packedUV3(),
-//                                quad.direction(), newMat);
-//
-//                        builder.putBlockBakedQuad(bx, by, bz, newQuad, inst);
-//                    }
-//                    else
-//                    {
-//                        builder.putBlockBakedQuad(bx, by, bz, quad, inst);
-//                    }
-
 					builder.putBlockBakedQuad(bx, by, bz, quad, inst);
 				};
+
 				VisGraph visGraph = new VisGraph();
 				BlockModelRendererSchematic blockRenderer = new BlockModelRendererSchematic();
 				FluidModelRendererSchematic fluidRenderer = new FluidModelRendererSchematic(BlockModelCacheSchematic.INSTANCE.fluidStateModelSet());
@@ -544,7 +533,7 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 	                                      BlockPos pos,
 	                                      @Nonnull ChunkRenderDataSchematic data,
 	                                      @Nonnull ChunkMeshDataSchematic chunkMeshData,
-	                                      ChunkRenderDispatcherBuffers pack,
+	                                      ChunkRenderDispatcherBufferPack pack,
 	                                      IBlockOutputSchematic blockOutput,
 	                                      Vec3 offset, VisGraph visGraph)
 	{
@@ -586,8 +575,8 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 				int offsetY = ((pos.getY() >> 4) << 4) - this.position.getY();
 				IFluidOutputSchematic fluidOutput = (fluidLayer) ->
 				{
-//					LOGGER.error("fluidOutput: layer: {}", fluidLayer.label());
-					SchematicBufferBuilder builder = this.preRenderBlocks(pack, fluidLayer);
+//					LOGGER.warn("fluidOutput: layer: {}", fluidLayer.label());
+					BufferBuilderSchematic builder = this.preRenderBlocks(pack, fluidLayer);
 
 					if (!data.isBlockLayerStarted(fluidLayer))
 					{
@@ -677,7 +666,7 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 	protected void renderOverlay(OverlayType type, BlockPos pos, BlockState stateSchematic, boolean missing,
 	                             @Nonnull ChunkRenderDataSchematic data,
 	                             @Nonnull ChunkMeshDataSchematic chunkMeshData,
-	                             ChunkRenderDispatcherBuffers pack)
+	                             ChunkRenderDispatcherBufferPack pack)
 	{
 		this.getProfiler().push("render_overlay");
 		boolean useDefault = false;
@@ -689,7 +678,7 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 		{
 			this.getProfiler().push("overlay_sides");
 			overlayType = OverlayRenderType.QUAD;
-			BufferBuilder bufferOverlayQuads = this.preRenderOverlay(pack, overlayType);
+			BufferBuilderSchematic bufferOverlayQuads = this.preRenderOverlay(pack, overlayType);
 
 			if (!data.isOverlayTypeStarted(overlayType))
 			{
@@ -805,7 +794,7 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 			useDefault = false;
 //			overlayType = useFakeOutlines ? OverlayRenderType.FAKE_OUTLINE : OverlayRenderType.OUTLINE;
 			overlayType = OverlayRenderType.FAKE_OUTLINE;
-			BufferBuilder bufferOverlayOutlines = this.preRenderOverlay(pack, overlayType);
+			BufferBuilderSchematic bufferOverlayOutlines = this.preRenderOverlay(pack, overlayType);
 
 			if (!data.isOverlayTypeStarted(overlayType))
 			{
@@ -942,7 +931,7 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 		return this.chunkRelativePos.set(pos.getX() & 0xF, pos.getY() - this.position.getY(), pos.getZ() & 0xF);
 	}
 
-	protected void renderOverlayReducedEdges(BlockPos pos, OverlayType[][][] adjTypes, OverlayType typeSelf, float lineWidth, BufferBuilder bufferOverlayOutlines)
+	protected void renderOverlayReducedEdges(BlockPos pos, OverlayType[][][] adjTypes, OverlayType typeSelf, float lineWidth, BufferBuilderSchematic bufferOverlayOutlines)
 	{
 		OverlayType[] neighborTypes = new OverlayType[4];
 		Vec3i[] neighborPositions = new Vec3i[4];
@@ -1190,12 +1179,12 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 //		}
 	}
 
-	private SchematicBufferBuilder preRenderBlocks(ChunkRenderDispatcherBuffers pack, ChunkSectionLayer layer)
+	private BufferBuilderSchematic preRenderBlocks(ChunkRenderDispatcherBufferPack pack, ChunkSectionLayer layer)
 	{
 		return pack.getSchematicBuilder(layer);
 	}
 
-	private BufferBuilder preRenderOverlay(ChunkRenderDispatcherBuffers pack, OverlayRenderType type)
+	private BufferBuilderSchematic preRenderOverlay(ChunkRenderDispatcherBufferPack pack, OverlayRenderType type)
 	{
 		this.existingOverlays.add(type);
 		this.hasOverlay = true;
@@ -1205,18 +1194,18 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 	private void postRenderBlocks(ChunkSectionLayer layer, float x, float y, float z,
 	                              @Nonnull ChunkRenderDataSchematic chunkRenderData,
 	                              @Nonnull ChunkMeshDataSchematic chunkMeshData,
-	                              ChunkRenderDispatcherBuffers pack)
+	                              ChunkRenderDispatcherBufferPack pack)
 			throws RuntimeException
 	{
 //        LOGGER.warn("[VBO] postRenderBlocks(): layer: [{}]", layer.label());
 
 		if (!chunkRenderData.isBlockLayerEmpty(layer))
 		{
-			MeshData meshData;
+			MeshDataSchematic meshData;
 
 			if (chunkMeshData.hasMeshData(layer))
 			{
-				MeshData oldMesh = chunkMeshData.getMeshDataOrNull(layer);
+				MeshDataSchematic oldMesh = chunkMeshData.getMeshDataOrNull(layer);
 
 				if (oldMesh != null)
 				{
@@ -1226,8 +1215,8 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 
 			if (pack.builderCache().hasBuilder(layer))
 			{
-				SchematicBufferBuilder builder = pack.getSchematicBuilder(layer);
-				meshData = builder.build();
+				BufferBuilderSchematic builder = pack.getSchematicBuilder(layer);
+				meshData = builder.buildSchematicMesh();
 
 				if (meshData == null)
 				{
@@ -1275,18 +1264,18 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 	private void postRenderOverlay(OverlayRenderType type, float x, float y, float z,
 	                               @Nonnull ChunkRenderDataSchematic chunkRenderData,
 	                               @Nonnull ChunkMeshDataSchematic chunkMeshData,
-	                               ChunkRenderDispatcherBuffers pack)
+	                               ChunkRenderDispatcherBufferPack pack)
 			throws RuntimeException
 	{
 //        LOGGER.warn("[VBO] postRenderOverlay(): overlay type: [{}]", type.name());
 
 		if (!chunkRenderData.isOverlayTypeEmpty(type))
 		{
-			MeshData meshData;
+			MeshDataSchematic meshData;
 
 			if (chunkMeshData.hasMeshData(type))
 			{
-				MeshData oldMesh = chunkMeshData.getMeshDataOrNull(type);
+				MeshDataSchematic oldMesh = chunkMeshData.getMeshDataOrNull(type);
 
 				if (oldMesh != null)
 				{
@@ -1296,8 +1285,8 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 
 			if (pack.builderCache().hasBuilder(type))
 			{
-				BufferBuilder builder = pack.getBuilder(type);
-				meshData = builder.build();
+				BufferBuilderSchematic builder = pack.getBuilder(type);
+				meshData = builder.buildSchematicMesh();
 
 				if (meshData == null)
 				{
@@ -1337,7 +1326,7 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 	private void resortRenderBlocks(ChunkSectionLayer layer, float x, float y, float z,
 	                                @Nonnull ChunkRenderDataSchematic chunkRenderData,
 	                                @Nonnull ChunkMeshDataSchematic chunkMeshData,
-	                                ChunkRenderDispatcherBuffers pack)
+	                                ChunkRenderDispatcherBufferPack pack)
 			throws InterruptedException
 	{
 //        LOGGER.warn("[VBO] resortRenderBlocks() layer [{}]", layer.label());
@@ -1345,7 +1334,7 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 		if (!chunkRenderData.isBlockLayerEmpty(layer))
 		{
 			ByteBufferBuilder allocator = pack.allocatorCache().getAllocator(layer);
-			MeshData meshData;
+			MeshDataSchematic meshData;
 
 			if (allocator == null)
 			{
@@ -1375,7 +1364,7 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 
 				if (!chunkMeshData.hasTransparentSortingDataForBlockLayer(layer))
 				{
-					sortingData = meshData.sortQuads(allocator, sorter, layer);
+					sortingData = meshData.sortQuadsSchematic(allocator, sorter);   // , layer
 
 					if (sortingData == null)
 					{
@@ -1401,7 +1390,7 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 	private void resortRenderOverlay(OverlayRenderType type, float x, float y, float z,
 	                                 @Nonnull ChunkRenderDataSchematic chunkRenderData,
 	                                 @Nonnull ChunkMeshDataSchematic chunkMeshData,
-	                                 ChunkRenderDispatcherBuffers pack)
+	                                 ChunkRenderDispatcherBufferPack pack)
             throws InterruptedException
 	{
 //        LOGGER.warn("[VBO] resortRenderOverlay() overlay type [{}]", type.name());
@@ -1409,7 +1398,7 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 		if (!chunkRenderData.isOverlayTypeEmpty(type))
 		{
 			ByteBufferBuilder allocator = pack.allocatorCache().getAllocator(type);
-			MeshData meshData;
+			MeshDataSchematic meshData;
 
 			if (allocator == null)
 			{
@@ -1439,7 +1428,7 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 
                 if (!chunkMeshData.hasTransparentSortingDataForOverlay(type))
                 {
-                    sortingData = meshData.sortQuads(allocator, sorter, ChunkSectionLayer.TRANSLUCENT);
+                    sortingData = meshData.sortQuadsSchematic(allocator, sorter);   // , ChunkSectionLayer.TRANSLUCENT
 
                     if (sortingData == null)
                     {

@@ -14,11 +14,10 @@ import net.minecraft.client.TextureFilteringMethod;
 import net.minecraft.client.renderer.MappableRingBuffer;
 
 import fi.dy.masa.litematica.Reference;
-import fi.dy.masa.litematica.compat.iris.IrisCompat;
 
 public class LegacyTerrainFixUniform implements AutoCloseable
 {
-	private static final int UBO_SIZE = new Std140SizeCalculator().putIVec2().putFloat().putInt().putInt().get();
+	private static final int UBO_SIZE = new Std140SizeCalculator().putIVec2().putFloat().putInt().get();
 	private final MappableRingBuffer ubo;
 
 	public LegacyTerrainFixUniform()
@@ -31,7 +30,7 @@ public class LegacyTerrainFixUniform implements AutoCloseable
 			this.fillBuffer(buffer, 0,
 			                Integer.MAX_VALUE, Integer.MAX_VALUE,
 			                Float.MAX_VALUE,
-			                Integer.MAX_VALUE, Integer.MAX_VALUE);
+			                Integer.MAX_VALUE);
 		}
 	}
 
@@ -51,11 +50,11 @@ public class LegacyTerrainFixUniform implements AutoCloseable
 		}
 
 		final int useRGSS = Minecraft.getInstance().options.textureFiltering().get() == TextureFilteringMethod.RGSS ? 1 : 0;
-		final int hasShadersOn = IrisCompat.isShaderActive() ? 1 : 0;
+//		final int hasShadersOn = IrisCompat.isShaderActive() ? 1 : 0;
 
 		try (GpuBufferSlice.MappedView mappedView = this.ubo.currentBuffer().map(false, true))
 		{
-			this.fillBuffer(mappedView.data(), 0, atlasWidth, atlasHeight, chunkVisibility, useRGSS, hasShadersOn);
+			this.fillBuffer(mappedView.data(), 0, atlasWidth, atlasHeight, chunkVisibility, useRGSS);
 		}
 	}
 
@@ -63,10 +62,10 @@ public class LegacyTerrainFixUniform implements AutoCloseable
 	                       final int offset,
 	                       int atlasWidth, int atlasHeight,
 	                       float chunkVisibility,
-	                       int useRGSS, int hasShadersOn)
+	                       int useRGSS)
 	{
 		buffer.position(offset);
-		Std140Builder.intoBuffer(buffer).putIVec2(atlasWidth, atlasHeight).putFloat(chunkVisibility).putInt(useRGSS).putInt(hasShadersOn);
+		Std140Builder.intoBuffer(buffer).putIVec2(atlasWidth, atlasHeight).putFloat(chunkVisibility).putInt(useRGSS);
 	}
 
 	/**

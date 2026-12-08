@@ -31,15 +31,15 @@ vec4 calculateFinalColor(vec4 color) {
 
 void main() {
     vec4 color = vec4(1, 1, 1, 1);
-//    vec4 color = sampleNearest(Sampler0, texCoord0, 1.0f / TextureSize) * vertexColor * ColorModulator;
-    if (hasShadersOn == 1) {
-        color = sampleNearest(Sampler0, texCoord0, 1.0f / TextureSize) * vertexColor * ColorModulator;
-    } else {
-        color = (UseRgss == 1 ? sampleRGSS(Sampler0, texCoord0, 1.0f / TextureSize) : sampleNearest(Sampler0, texCoord0, 1.0f / TextureSize)) * vertexColor * ColorModulator;
-        #ifndef OIT_ALPHA_ONLY
-        color = mix(FogColor * vec4(1, 1, 1, color.a), color, chunkVisibility);
-        #endif
-    }
+    color = sampleNearest(Sampler0, texCoord0, 1.0f / TextureSize) * vertexColor * ColorModulator;
+//    if (hasShadersOn == 1) {
+//        color = sampleNearest(Sampler0, texCoord0, 1.0f / TextureSize) * vertexColor * ColorModulator;
+//    } else {
+//        color = (UseRgss == 1 ? sampleRGSS(Sampler0, texCoord0, 1.0f / TextureSize) : sampleNearest(Sampler0, texCoord0, 1.0f / TextureSize)) * vertexColor * ColorModulator;
+//        #ifndef OIT_ALPHA_ONLY
+//        color = mix(FogColor * vec4(1, 1, 1, color.a), color, chunkVisibility);
+//        #endif
+//    }
     #ifdef ALPHA_CUTOUT
     if (color.a < ALPHA_CUTOUT) {
         discard;

@@ -1,4 +1,4 @@
-package fi.dy.masa.litematica.render.schematic;
+package fi.dy.masa.litematica.render.schematic.block;
 
 import java.util.List;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
@@ -20,7 +20,7 @@ public class BlockTintCache
 	private int lastTintValue;
 	private boolean initialized;
 
-	protected BlockTintCache()
+	public BlockTintCache()
 	{
 		this.tintSources = new ObjectArrayList<>();
 		this.tintValues = new IntArrayList();
@@ -29,7 +29,7 @@ public class BlockTintCache
 		this.initialized = false;
 	}
 
-	protected void onReloadResources()
+	public void onReloadResources()
 	{
 		this.blockColors = BlockModelCacheSchematic.INSTANCE.blockColors();
 	}
@@ -44,7 +44,7 @@ public class BlockTintCache
 		return this.blockColors;
 	}
 
-	protected int get(final BlockAndTintGetter world, final BlockState state, final BlockPos pos, final int tintIndex)
+	public int get(final BlockAndTintGetter world, final BlockState state, final BlockPos pos, final int tintIndex)
 	{
 		if (this.lastTintIndex == tintIndex)
 		{
@@ -106,7 +106,7 @@ public class BlockTintCache
 		}
 	}
 
-	protected void resetTintCache()
+	public void resetTintCache()
 	{
 		this.lastTintIndex = -1;
 

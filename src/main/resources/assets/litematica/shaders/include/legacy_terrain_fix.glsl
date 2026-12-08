@@ -3,5 +3,5 @@ layout(std140) uniform LegacyTerrainFix {
 //    ivec3 ChunkPosition;
     float ChunkVisibility;
     int UseRgss;
-    int hasShadersOn;
+//    int hasShadersOn;
 };

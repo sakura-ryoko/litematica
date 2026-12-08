@@ -34,6 +34,11 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
 
 import fi.dy.masa.litematica.render.schematic.*;
+import fi.dy.masa.litematica.render.schematic.block.BlockModelRendererSchematic;
+import fi.dy.masa.litematica.render.schematic.block.FluidModelRendererSchematic;
+import fi.dy.masa.litematica.render.schematic.block.IBlockOutputSchematic;
+import fi.dy.masa.litematica.render.schematic.block.IFluidOutputSchematic;
+import fi.dy.masa.litematica.render.schematic.upload.ChunkRenderGpuDispatcher;
 import fi.dy.masa.litematica.render.uniform.ColorModulationUniform;
 import fi.dy.masa.litematica.render.uniform.LegacyTerrainFixUniform;
 import fi.dy.masa.litematica.util.invoker.IEntityHitboxDebugRendererInvoker;
@@ -88,13 +93,9 @@ public interface IWorldSchematicRenderer
 
 	void capturePreMainValues(CameraRenderState camera, GpuBufferSlice fogBuffer, ProfilerFiller profiler);
 
-//	void uploadRemainingBuffers(long finishTimeNano, DeltaTracker deltaTracker, double cameraX, double cameraY, double cameraZ, ProfilerFiller profiler);
-
-	int prepareBlockLayers(Matrix4fc matrix4fc, double cameraX, double cameraY, double cameraZ, ProfilerFiller profiler);
-
 	int prepareBlockLayers_Legacy(Matrix4fc matrix4fc, double cameraX, double cameraY, double cameraZ, ProfilerFiller profiler);
 
-	int prepareBlockLayers_Test(Matrix4fc matrix4fc, double cameraX, double cameraY, double cameraZ, ProfilerFiller profiler);
+	int prepareBlockLayers(Matrix4fc matrix4fc, double cameraX, double cameraY, double cameraZ, ProfilerFiller profiler);
 
 	<T extends Comparable<T>> BlockState getFallbackState(BlockState origState);
 
@@ -106,11 +107,9 @@ public interface IWorldSchematicRenderer
 
 	boolean renderFluid(FluidModelRendererSchematic renderer, BlockAndTintGetter world, BlockState blockState, FluidState fluidState, BlockPos pos, IFluidOutputSchematic output, final float offsetY);
 
-	void drawBlockLayerGroup(LevelTargetBundle targets, ChunkSectionLayerGroup group);
-
 	void drawBlockLayerGroup_Legacy(LevelTargetBundle targets, ChunkSectionLayerGroup group);
 
-	void drawBlockLayerGroup_Test(LevelTargetBundle targets, ChunkSectionLayerGroup group);
+	void drawBlockLayerGroup(LevelTargetBundle targets, ChunkSectionLayerGroup group);
 
 	void scheduleTranslucentSorting(Vec3 cameraPos, ProfilerFiller profiler);
 

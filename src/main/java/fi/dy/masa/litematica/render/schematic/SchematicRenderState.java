@@ -14,8 +14,8 @@ public class SchematicRenderState
 	protected CameraRenderState cameraState;
 	protected final CopyOnWriteArrayList<BlockEntityRenderState> blockEntityStates;
 	protected final CopyOnWriteArrayList<EntityRenderState> entityStates;
-	protected ChunkRenderBatchDrawExecutor batchDraw;
-	protected ChunkRenderBatchDrawLegacy legacyBatchDraw;
+	@Deprecated
+	protected ChunkRenderBatchDrawLegacy batchDraw;
 	protected LegacyTerrainFixUniform legacyTerrainFix;
 	protected ColorModulationUniform colorModulation;
 
@@ -25,24 +25,20 @@ public class SchematicRenderState
 		this.blockEntityStates = new CopyOnWriteArrayList<>();
 		this.entityStates = new CopyOnWriteArrayList<>();
 		this.batchDraw = null;
-		this.legacyBatchDraw = null;
 		this.legacyTerrainFix = new LegacyTerrainFixUniform();
 		this.colorModulation = new ColorModulationUniform();
 	}
 
+	@Deprecated
 	protected boolean hasBatchDraw()
 	{
 		return this.batchDraw != null;
 	}
 
-	protected ChunkRenderBatchDrawExecutor getBatchDraw()
-	{
-		return this.batchDraw;
-	}
-
+	@Deprecated
 	protected ChunkRenderBatchDrawLegacy getBatchDrawLegacy()
 	{
-		return this.legacyBatchDraw;
+		return this.batchDraw;
 	}
 
 	protected void clear()
@@ -50,7 +46,6 @@ public class SchematicRenderState
 		this.blockEntityStates.clear();
 		this.entityStates.clear();
 		this.batchDraw = null;
-		this.legacyBatchDraw = null;
 	}
 
 	// Performed under `endFrame()`

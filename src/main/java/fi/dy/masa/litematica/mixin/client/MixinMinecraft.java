@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import fi.dy.masa.litematica.data.DataManager;
-import fi.dy.masa.litematica.render.schematic.BlockModelCacheSchematic;
+import fi.dy.masa.litematica.render.schematic.block.BlockModelCacheSchematic;
 import fi.dy.masa.litematica.schematic.placement.PlacementManagerDaemonHandler;
 
 @Mixin(value = Minecraft.class)

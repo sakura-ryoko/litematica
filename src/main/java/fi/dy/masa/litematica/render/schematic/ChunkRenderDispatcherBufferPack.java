@@ -1,28 +1,32 @@
 package fi.dy.masa.litematica.render.schematic;
 
-import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.SectionBufferBuilder;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 
-public class ChunkRenderDispatcherBuffers
+import fi.dy.masa.litematica.render.schematic.buffers.BufferBuilderSchematic;
+import fi.dy.masa.litematica.render.schematic.cache.BufferBuilderCache;
+import fi.dy.masa.litematica.render.schematic.cache.ByteBufferBuilderCacheSchematic;
+import fi.dy.masa.litematica.render.schematic.cache.SectionBufferBuilderCacheSchematic;
+
+public class ChunkRenderDispatcherBufferPack
 {
-	private final ByteBufferBuilderCache allocatorCache;
-	private final SectionBufferBuilderCache sectionBuilderCache;
+	private final ByteBufferBuilderCacheSchematic allocatorCache;
+	private final SectionBufferBuilderCacheSchematic sectionBuilderCache;
 	private final BufferBuilderCache builderCache;
 
-	protected ChunkRenderDispatcherBuffers()
+	protected ChunkRenderDispatcherBufferPack()
 	{
-		this.allocatorCache = new ByteBufferBuilderCache();
-		this.sectionBuilderCache = new SectionBufferBuilderCache();
+		this.allocatorCache = new ByteBufferBuilderCacheSchematic();
+		this.sectionBuilderCache = new SectionBufferBuilderCacheSchematic();
 		this.builderCache = new BufferBuilderCache();
 	}
 
-	protected ByteBufferBuilderCache allocatorCache()
+	protected ByteBufferBuilderCacheSchematic allocatorCache()
 	{
 		return this.allocatorCache;
 	}
 
-	protected SectionBufferBuilderCache sectionBuilderCache()
+	protected SectionBufferBuilderCacheSchematic sectionBuilderCache()
 	{
 		return this.sectionBuilderCache;
 	}
@@ -32,7 +36,7 @@ public class ChunkRenderDispatcherBuffers
 		return this.builderCache;
 	}
 
-	protected SchematicBufferBuilder getSchematicBuilder(ChunkSectionLayer layer)
+	protected BufferBuilderSchematic getSchematicBuilder(ChunkSectionLayer layer)
 	{
 		return this.builderCache().getBuilder(layer, this.allocatorCache.getAllocator(layer));
 	}
@@ -42,7 +46,7 @@ public class ChunkRenderDispatcherBuffers
 		return this.sectionBuilderCache().getBuilder(layer, this.allocatorCache.getAllocator(layer));
 	}
 
-	protected BufferBuilder getBuilder(OverlayRenderType type)
+	protected BufferBuilderSchematic getBuilder(OverlayRenderType type)
 	{
 		return this.builderCache().getBuilder(type, this.allocatorCache.getAllocator(type));
 	}

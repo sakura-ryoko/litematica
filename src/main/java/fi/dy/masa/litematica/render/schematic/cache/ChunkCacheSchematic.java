@@ -1,4 +1,4 @@
-package fi.dy.masa.litematica.render.schematic;
+package fi.dy.masa.litematica.render.schematic.cache;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -25,12 +25,12 @@ public class ChunkCacheSchematic implements BlockAndTintGetter, LightChunkGetter
 {
     private static final BlockState AIR = Blocks.AIR.defaultBlockState();
 
-    protected final Level world;
-    protected final ClientLevel worldClient;
-    protected int chunkStartX;
-    protected int chunkStartZ;
-    protected LevelChunk[][] chunkArray;
-    protected boolean empty;
+    public final Level world;
+    private final ClientLevel worldClient;
+    private final int chunkStartX;
+    private final int chunkStartZ;
+    private final LevelChunk[][] chunkArray;
+    private boolean empty;
 
     public ChunkCacheSchematic(@Nonnull Level worldIn, @Nonnull ClientLevel clientWorld, @Nonnull BlockPos pos, int expand)
     {

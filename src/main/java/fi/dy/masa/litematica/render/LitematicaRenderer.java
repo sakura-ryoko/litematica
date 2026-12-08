@@ -308,7 +308,7 @@ public class LitematicaRenderer
             double cameraZ = position.z();
 //            this.getWorldRenderer().prepareBlockLayers(matrix4fc, cameraX, cameraY, cameraZ, profiler);
 //            this.getWorldRenderer().prepareBlockLayers_Legacy(matrix4fc, cameraX, cameraY, cameraZ, profiler);
-            this.getWorldRenderer().prepareBlockLayers_Test(matrix4fc, cameraX, cameraY, cameraZ, profiler);
+            this.getWorldRenderer().prepareBlockLayers(matrix4fc, cameraX, cameraY, cameraZ, profiler);
             profiler.pop();
         }
     }
@@ -321,7 +321,7 @@ public class LitematicaRenderer
             // Use Saved Profiler later
 //            this.getWorldRenderer().drawBlockLayerGroup(targets, group);
 //            this.getWorldRenderer().drawBlockLayerGroup_Legacy(targets, group);
-            this.getWorldRenderer().drawBlockLayerGroup_Test(targets, group);
+            this.getWorldRenderer().drawBlockLayerGroup(targets, group);
         }
     }
 

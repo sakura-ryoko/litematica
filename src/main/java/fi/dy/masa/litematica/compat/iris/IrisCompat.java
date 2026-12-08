@@ -12,6 +12,7 @@ public class IrisCompat
 {
 	private static boolean isIrisLoaded = false;
 	private static String irisVersion = "";
+	public static boolean wasWarned = false;
 
 	public static void register()
 	{
