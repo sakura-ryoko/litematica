@@ -1182,6 +1182,7 @@
     "litematica.message.warn.material_list.no_player_inv": "Warning: Material List has been generated without a player inventory.\nCollected item counts are not available to be loaded.",
     "litematica.message.warn.pickblock.no_suitable_slot_found": "ブロック選択に適したホットバースロットがありません！\n§e一般 -> ブロック選択対象スロット§6 の設定を確認してください．\n§eブロック選択での除外§6 の設定により，耐久値のあるアイテムやツールの持ち替えが拒否されている場合もあります．",
     "litematica.message.warn.pickblock.no_valid_slots_configured": "§e一般 -> ブロック選択対象スロット§6 の設定にホットバースロットが登録されていません！",
+    "litematica.message.warn.sandbox_enabled": "Note: You have a Custom Schematics Directory configured outside of your Minecraft folder while a Modrinth Sandbox was detected.\nPlease be sure that the directory is whitelisted in your client.",
     "litematica.message.warn.schematic_blocks_rendering_disabled": "警告: 図面ブロックの描画が無効になっています．\n表示 -> %s または ショートカット -> %s を確認してください．",
     "litematica.message.warn.schematic_load_non_litematica": "警告: 非Litematica形式の図面を直接読み込んだ場合，\n作成された配置は永続的には保存されません．\nまた，大規模な図面の場合，図面タイプの変換によるラグが発生します．\n\nそのため，図面をインポートし，図面管理メニューから\nLitematica形式で保存することを推奨します．\nまたは，MCEditやLitematicaの貼り付けモードを使用して\n元の図面を一時的なワールドに貼り付け，\nそこから新しいLitematica図面を作成することを推奨します．\nこの際，可能であれば複数の子領域を使用して\n建築物を正確に捉えるのが理想的です．",
     "litematica.message.warn.schematic_rebuild_placement_not_selected": "対象となる配置が選択されていません．\n「すべて置換」ショートカットは，クリックした配置内の選択中の子領域にのみ機能します．そのため，特定の子領域内のブロックを置換する場合には，その子領域を選択する必要があります．図面全体(すべての子領域)で置換を実施する場合には，子領域ではなく配置全体を選択する必要があります．\nまた，置換は現在のレイヤ描画設定で制限された領域内に対してのみ行われます．",

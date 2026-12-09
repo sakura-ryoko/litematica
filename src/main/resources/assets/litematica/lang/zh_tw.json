@@ -1182,6 +1182,7 @@
     "litematica.message.warn.material_list.no_player_inv": "警告：生成材料清單時未計算玩家背包。\n已經收集的物品數量無法載入。",
     "litematica.message.warn.pickblock.no_suitable_slot_found": "沒有可用的欄位來放置方塊！\n檢查 [通用] -> §e[快捷選擇欄位]§r 設定項。\n這也取決於 §e[避免選擇耐久物品/工具]§6 設定，只要某個欄位中有具有耐久度的物品，投影將不會選取它用來放置方塊",
     "litematica.message.warn.pickblock.no_valid_slots_configured": "[通用] -> §e[快捷選擇欄位]§6 中的設定無效！",
+    "litematica.message.warn.sandbox_enabled": "Note: You have a Custom Schematics Directory configured outside of your Minecraft folder while a Modrinth Sandbox was detected.\nPlease be sure that the directory is whitelisted in your client.",
     "litematica.message.warn.schematic_blocks_rendering_disabled": "警告：原理圖塊呈現目前被停用\n查看視覺效果 -> %s，or 或者快速鍵 -> %s ['%s']",
     "litematica.message.warn.schematic_load_non_litematica": "警告：當你直接載入非 Litematica 原理圖時，建立的放置將不會是持久的\n此外，如果你需要多次載入原理圖檔案，那麼每次載入時都會發生結構類型轉換的卡頓（尤其是大型結構）\n\n因此，建議透過 原理圖管理器 選單匯入結構並將其儲存為 Litematica 格式，或者使用 MCEdit 或 Litematica 的貼上模式將原始結構貼上到一個臨時世界中，然後從中建立一個新的 Litematica 結構檔案\n建議使用多個子區域來框選建築",
     "litematica.message.warn.schematic_rebuild_placement_not_selected": "目前未選擇目標展示位置。\n[全部取代] 快速鍵僅適用於您點擊的放置的目前選定子區域。因此，要僅取代一個子區域中的塊，請選擇該子區域。\n要取代整個原理圖（所有子區域），請選擇整個位置而不是其子區域。 \n這些方塊也僅在目前「繪製層」設定限制的區域內被取代",
