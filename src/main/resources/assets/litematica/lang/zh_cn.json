@@ -1182,7 +1182,7 @@
     "litematica.message.warn.material_list.no_player_inv": "警告：材料列表已生成，但未包含玩家物品栏。\n已收集的物品数量无法加载。",
     "litematica.message.warn.pickblock.no_suitable_slot_found": "未找到合适的快捷栏槽位执行选取方块操作！\n请检查通用设置里的“ §e可选取方块的物品栏位（pickBlockableSlots）§r”。\n根据“§e选取方块时避开XX（pickBlockAvoid*）§6”配置，\n选取方块功能可能会拒绝替换槽位中的任何工具或其他可损耗物品。",
     "litematica.message.warn.pickblock.no_valid_slots_configured": "§6你没有在通用设置里的“ §e可选取方块的物品栏位（pickBlockableSlots）§6”配置任何物品栏位",
-    "litematica.message.warn.sandbox_enabled": "Note: You have a Custom Schematics Directory configured outside of your Minecraft folder while a Modrinth Sandbox was detected.\nPlease be sure that the directory is whitelisted in your client.",
+    "litematica.message.warn.sandbox_enabled": "注意：你配置了一个位于 Minecraft 文件夹之外的自定义原理图目录，同时检测到了 Modrinth 沙盒。\n请确保该目录已在你的客户端中被加入白名单。",
     "litematica.message.warn.schematic_blocks_rendering_disabled": "§6警告：原理图方块渲染已禁用\n请查看 视觉效果 -> %s\n或快捷键 -> %s ['%s']§r",
     "litematica.message.warn.schematic_load_non_litematica": "§6警告：直接加载非Litematica原理图时：\n• 创建的原理图不会持久保存\n• 多次加载大型原理图会导致转换卡顿\n\n建议操作：\n1. 通过原理图管理器导入并保存为Litematica格式\n2. 使用MCEdit或粘贴模式将原图导入临时世界\n3. 创建包含多个子区域的新原理图§r",
     "litematica.message.warn.schematic_rebuild_placement_not_selected": "§6警告：目标放置原理图未选中\n替换快捷键仅对当前选中的子区域生效\n完整替换需选中整个放置原理图\n替换范围也受当前渲染层限制§r",
