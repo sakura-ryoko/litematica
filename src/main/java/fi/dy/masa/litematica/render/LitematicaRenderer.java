@@ -161,7 +161,8 @@ public class LitematicaRenderer
 //            if (!IrisCompat.isShadowPassActive())
 //            {
                 // this.getCamera()
-                this.getWorldRenderer().renderBlockOverlays(camera, profiler);
+//                this.getWorldRenderer().renderBlockOverlays_Legacy(camera, profiler);
+            this.getWorldRenderer().renderBlockOverlays(camera, profiler);
 //            }
 
             profiler.pop();

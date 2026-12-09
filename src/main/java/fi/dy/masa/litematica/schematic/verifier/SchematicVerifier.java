@@ -176,7 +176,7 @@ public class SchematicVerifier extends TaskBase implements IInfoHudRenderer
 
     public int getTotalErrors()
     {
-        return this.getMismatchedBlocks() +
+        return  this.getMismatchedBlocks() +
                 this.getMismatchedStates() +
                 this.getExtraBlocks() +
                 this.getMissingBlocks() +

@@ -3,10 +3,7 @@ package fi.dy.masa.litematica.render.schematic;
 import java.util.List;
 import java.util.concurrent.LinkedBlockingQueue;
 import org.apache.logging.log4j.Logger;
-import org.joml.Matrix4f;
-import org.joml.Matrix4fc;
-import org.joml.Vector3f;
-import org.joml.Vector4f;
+import org.joml.*;
 
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
@@ -28,6 +25,7 @@ import net.minecraft.world.level.ChunkPos;
 
 import fi.dy.masa.litematica.Litematica;
 import fi.dy.masa.litematica.config.Configs;
+import fi.dy.masa.litematica.config.Hotkeys;
 import fi.dy.masa.litematica.render.IWorldSchematicRenderer;
 import fi.dy.masa.litematica.render.schematic.buffers.ChunkRenderGpuBuffers;
 import fi.dy.masa.litematica.render.schematic.upload.ChunkRenderGpuUploader;
@@ -40,6 +38,7 @@ public class ChunkRenderBatchDrawSimple
 	private static final Logger LOGGER = Litematica.LOGGER;
 	private final LinkedBlockingQueue<Entry> opaqueQueue = new LinkedBlockingQueue<>();
 	private final LinkedBlockingQueue<Entry> translucentQueue = new LinkedBlockingQueue<>();
+	private final LinkedBlockingQueue<OverlayEntry> overlayQueue = new LinkedBlockingQueue<>();
 
 	public ChunkRenderBatchDrawSimple() {}
 
@@ -74,6 +73,22 @@ public class ChunkRenderBatchDrawSimple
 		}
 	}
 
+	public void drainOverlayQueue(IWorldSchematicRenderer renderer, RenderTarget target)
+	{
+		if (RenderSystem.isOnRenderThread())
+		{
+			while (!this.overlayQueue.isEmpty())
+			{
+				OverlayEntry entry = this.overlayQueue.poll();
+
+				if (entry != null)
+				{
+					this.drawOverlayEntryInternal(entry, renderer, target);
+				}
+			}
+		}
+	}
+
 	public void reset()
 	{
 		while (!this.opaqueQueue.isEmpty())
@@ -93,6 +108,20 @@ public class ChunkRenderBatchDrawSimple
 		while (!this.translucentQueue.isEmpty())
 		{
 			Entry entry = this.translucentQueue.poll();
+
+			if (entry != null)
+			{
+				try
+				{
+					entry.buffers().close();
+				}
+				catch (Exception _) {}
+			}
+		}
+
+		while (!this.overlayQueue.isEmpty())
+		{
+			OverlayEntry entry = this.overlayQueue.poll();
 
 			if (entry != null)
 			{
@@ -158,6 +187,27 @@ public class ChunkRenderBatchDrawSimple
 				{
 					this.opaqueQueue.offer(e);
 				}
+
+				count++;
+			}
+		}
+
+		for (OverlayRenderType type : OverlayRenderType.values())
+		{
+			if (!data.isOverlayTypeEmpty(type))
+			{
+				ChunkRenderGpuBuffers buffers = gpuUploader.buffersOrNull(type);
+
+				if (buffers == null || buffers.isClosed() || !chunkMeshData.hasMeshData(type))
+				{
+					continue;
+				}
+
+				boolean renderThrough = Configs.Visuals.SCHEMATIC_OVERLAY_RENDER_THROUGH.getBooleanValue() || Hotkeys.RENDER_OVERLAY_THROUGH_BLOCKS.getKeybind().isKeybindHeld();
+				RenderPipeline pipeline = renderThrough ? type.renderThrough() : type.pipeline();
+				OverlayEntry e = new OverlayEntry(type, pipeline, buffers, chunkOrigin, renderAsTranslucent, cameraX, cameraY, cameraZ);
+
+				this.overlayQueue.offer(e);
 
 				count++;
 			}
@@ -244,9 +294,83 @@ public class ChunkRenderBatchDrawSimple
         }
 	}
 
+	private void drawOverlayEntryInternal(OverlayEntry entry, IWorldSchematicRenderer renderer, RenderTarget target)
+			throws RuntimeException
+	{
+		Vector4f colorMod = new Vector4f(1f, 1f, 1f, 1f);
+		Vector3f modelOffset = new Vector3f();
+		Matrix4f texMatrix = new Matrix4f();
+//		float[] offset = new float[]{0.3f, 0.0f, 0.6f};
+
+		final OverlayRenderType type = entry.type();
+		RenderPipeline pipeline = entry.pipeline();
+		ChunkRenderGpuBuffers buffers = entry.buffers();
+		final BlockPos origin = entry.origin();
+		final double cameraX = entry.cameraX();
+		final double cameraY = entry.cameraY();
+		final double cameraZ = entry.cameraZ();
+
+		GpuTextureView texture1 = target.getColorTextureView();
+		GpuTextureView texture2 = target.hasDepth() ? target.getDepthTextureView() : null;
+		RenderSystem.AutoStorageIndexBuffer shapeIndexBuffer = RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
+		GpuBuffer indexBuffer;
+		IndexType indexType;
+
+		if (buffers.getIndexBuffer() == null)
+		{
+			if (buffers.getIndexCount() > 0)
+			{
+				indexBuffer = shapeIndexBuffer.getBuffer(buffers.getIndexCount());
+				indexType = shapeIndexBuffer.type();
+			}
+			else
+			{
+				LOGGER.error("ChunkRenderBatchDrawSimple#drawOverlayEntryInternal() [{}] --> setup IndexBuffer --> NO INDEX COUNT!", buffers.getName());
+				return;
+			}
+		}
+		else
+		{
+			indexBuffer = buffers.getIndexBuffer();
+			indexType = buffers.getIndexType();
+		}
+
+		Matrix4fStack matrix4fStack = RenderSystem.getModelViewStack();
+
+		matrix4fStack.pushMatrix();
+		matrix4fStack.translate((float) (origin.getX() - cameraX), (float) (origin.getY() - cameraY), (float) (origin.getZ() - cameraZ));
+
+		GpuBufferSlice gpuSlice = RenderSystem.getDynamicUniforms()
+		                                      .writeTransform(
+				                                      RenderSystem.getModelViewMatrixCopy(),
+				                                      colorMod, modelOffset, texMatrix);
+
+		// Attach Frame buffers
+		try (RenderPass pass = RenderSystem.getDevice()
+		                                   .createCommandEncoder()
+		                                   .createRenderPass(() -> "litematica:drawOverlayInternal/schematic_" + type.name(),
+		                                                     RenderPassLayouts.COLOR_DEPTH, texture1, texture2))
+		{
+			pass.setPipeline(RenderSystem.getCompiledPipeline(pipeline, pass.activeSubpass()));
+			RenderSystem.bindDefaultUniforms(pass);
+			pass.setUniform("DynamicTransforms", gpuSlice);
+			pass.setVertexBuffer(0, buffers.getVertexBuffer().slice());
+			pass.setIndexBuffer(indexBuffer, indexType);
+			pass.drawIndexed(buffers.getIndexCount(), 1, 0, 0, 0);
+		}
+
+		matrix4fStack.popMatrix();
+	}
+
 	public record Entry(ChunkSectionLayer layer, RenderPipeline pipeline, ChunkRenderGpuBuffers buffers,
 	                    BlockPos origin, boolean renderAsTranslucent,
 	                    double cameraX, double cameraY, double cameraZ)
+	{
+	}
+
+	public record OverlayEntry(OverlayRenderType type, RenderPipeline pipeline, ChunkRenderGpuBuffers buffers,
+	                           BlockPos origin, boolean renderAsTranslucent,
+	                           double cameraX, double cameraY, double cameraZ)
 	{
 	}
 }

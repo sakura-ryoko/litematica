@@ -69,32 +69,14 @@ public abstract class MixinDebugScreenOverlay
 		{
 			if (LitematicaDebugHud.INSTANCE.getMode() == DebugHudMode.DEFAULT)
 			{
+				if (this.minecraft.debugEntries.isCurrentlyEnabled(LitematicaDebugHud.LITEMATICA_KEY)) { return; }
 				List<String> list = LitematicaDebugHud.INSTANCE.getDebugLines();
 
 				if (!list.isEmpty())
 				{
-//					displayer.addToGroup(LitematicaDebugHud.LITEMATICA_GROUP, list);
 					DebugGroupContents content = new DebugGroupContents(LitematicaDebugHud.LITEMATICA_GROUP);
-
 					content.lines().addAll(list);
 					this.leftColumn.add(content, graphics, this.font, scaledScreenWidth);
-
-//					int size = leftPriority.lines().size();
-//
-//					if (size > 3)
-//					{
-//						size -= 3;
-//					}
-//					else
-//					{
-//						size = 0;
-//						// Insert mode, but do not go beyond '0'
-//					}
-//
-//					for (String entry : list)
-//					{
-//						leftPriority.lines().add(size++, entry);
-//					}
 				}
 			}
 		}

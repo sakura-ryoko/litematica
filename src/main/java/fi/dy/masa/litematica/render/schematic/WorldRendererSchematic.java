@@ -980,12 +980,20 @@ public class WorldRendererSchematic implements IWorldSchematicRenderer
     public void renderBlockOverlays(Camera camera, ProfilerFiller profiler)
     {
 //        LOGGER.warn("[WorldRenderer] renderBlockOverlays()");
+        this.chunkRenderBatchDrawSimple.drainOverlayQueue(this, this.mc.gameRenderer.mainRenderTarget());
+    }
+
+    @Override
+    public void renderBlockOverlays_Legacy(Camera camera, ProfilerFiller profiler)
+    {
+//        LOGGER.warn("[WorldRenderer] renderBlockOverlays()");
         this.profiler = profiler;
         this.renderBlockOverlay(OverlayRenderType.QUAD, camera, profiler);
         this.renderBlockOverlay(OverlayRenderType.FAKE_OUTLINE, camera, profiler);
 //        this.renderBlockOverlay(OverlayRenderType.OUTLINE, camera, profiler);
     }
 
+    @Deprecated
     protected void renderBlockOverlay(OverlayRenderType type, Camera camera, ProfilerFiller profiler)
     {
 //        LOGGER.warn("[WorldRenderer] renderBlockOverlay() [{}]", type.name());
@@ -1099,6 +1107,7 @@ public class WorldRendererSchematic implements IWorldSchematicRenderer
     }
 
     // Probably not the most efficient way; but it works.
+    @Deprecated
     private void drawOverlayInternal(OverlayRenderType type,
                                      RenderPipeline pipeline,
                                      ChunkRenderGpuBuffers buffers,

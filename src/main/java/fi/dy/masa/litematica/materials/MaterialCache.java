@@ -40,8 +40,8 @@ public class MaterialCache
 
     protected final IdentityHashMap<BlockState, ItemStack> buildItemsForStates = new IdentityHashMap<>();
     protected final IdentityHashMap<BlockState, ItemStack> displayItemsForStates = new IdentityHashMap<>();
-    protected final IdentityHashMap<MaterialListBlockEntityInfo, ItemStack> buildItemsForTiles = new IdentityHashMap<>();
-    protected final IdentityHashMap<MaterialListBlockEntityInfo, ItemStack> displayItemsForTiles = new IdentityHashMap<>();
+    protected final IdentityHashMap<MaterialListBlockEntityInfo, ItemStack> buildItemsForBlockEntities = new IdentityHashMap<>();
+    protected final IdentityHashMap<MaterialListBlockEntityInfo, ItemStack> displayItemsForBlockEntities = new IdentityHashMap<>();
     protected final IdentityHashMap<MaterialListEntityInfo, ItemStack> buildItemsForEntities = new IdentityHashMap<>();
     protected final IdentityHashMap<MaterialListEntityInfo, ItemStack> displayItemsForEntities = new IdentityHashMap<>();
 
@@ -56,8 +56,8 @@ public class MaterialCache
     {
         this.buildItemsForStates.clear();
         this.displayItemsForStates.clear();
-        this.buildItemsForTiles.clear();
-        this.displayItemsForTiles.clear();
+        this.buildItemsForBlockEntities.clear();
+        this.displayItemsForBlockEntities.clear();
         this.buildItemsForEntities.clear();
         this.displayItemsForEntities.clear();
     }
@@ -98,30 +98,30 @@ public class MaterialCache
         return stack;
     }
 
-    public ItemStack getRequiredBuildItemForTile(MaterialListBlockEntityInfo info)
+    public ItemStack getRequiredBuildItemForBlockEntity(MaterialListBlockEntityInfo info)
     {
-        return this.getRequiredBuildItemForTile(info, null);
+        return this.getRequiredBuildItemForBlockEntity(info, null);
     }
 
-    public ItemStack getRequiredBuildItemForTile(MaterialListBlockEntityInfo info, @Nullable Level world)
+    public ItemStack getRequiredBuildItemForBlockEntity(MaterialListBlockEntityInfo info, @Nullable Level world)
     {
-        ItemStack stack = this.buildItemsForTiles.get(info);
+        ItemStack stack = this.buildItemsForBlockEntities.get(info);
 
         if (stack == null || ItemUtils.isStale(stack))
         {
-            stack = this.getItemForTileFromWorld(info, world, true);
+            stack = this.getItemForBlockEntityFromWorld(info, world, true);
         }
 
         return stack;
     }
 
-    public ItemStack getItemForDisplayNameForTile(MaterialListBlockEntityInfo info)
+    public ItemStack getItemForDisplayNameForBlockEntity(MaterialListBlockEntityInfo info)
     {
-        ItemStack stack = this.displayItemsForTiles.get(info);
+        ItemStack stack = this.displayItemsForBlockEntities.get(info);
 
         if (stack == null || ItemUtils.isStale(stack))
         {
-            stack = this.getItemForTileFromWorld(info, false);
+            stack = this.getItemForBlockEntityFromWorld(info, false);
         }
 
         return stack;
@@ -198,12 +198,12 @@ public class MaterialCache
         return stack;
     }
 
-    protected ItemStack getItemForTileFromWorld(MaterialListBlockEntityInfo info, boolean isBuildItem)
+    protected ItemStack getItemForBlockEntityFromWorld(MaterialListBlockEntityInfo info, boolean isBuildItem)
     {
-        return this.getItemForTileFromWorld(info, null, isBuildItem);
+        return this.getItemForBlockEntityFromWorld(info, null, isBuildItem);
     }
 
-    protected ItemStack getItemForTileFromWorld(MaterialListBlockEntityInfo info, @Nullable Level world, boolean isBuildItem)
+    protected ItemStack getItemForBlockEntityFromWorld(MaterialListBlockEntityInfo info, @Nullable Level world, boolean isBuildItem)
     {
         ItemStack stack = null;
 
@@ -254,11 +254,11 @@ public class MaterialCache
 
         if (isBuildItem)
         {
-            this.buildItemsForTiles.put(info, stack);
+            this.buildItemsForBlockEntities.put(info, stack);
         }
         else
         {
-            this.displayItemsForTiles.put(info, stack);
+            this.displayItemsForBlockEntities.put(info, stack);
         }
 
         return stack;
@@ -318,7 +318,7 @@ public class MaterialCache
         {
             return true;
         }
-        // Block Entity Stuff
+        // Block Entity Stuff?
 //        else if (block instanceof LecternBlock && state.get(LecternBlock.HAS_BOOK))
 //        {
 //            return true;

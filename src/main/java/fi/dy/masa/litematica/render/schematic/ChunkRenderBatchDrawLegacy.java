@@ -26,6 +26,7 @@ import net.minecraft.util.profiling.ProfilerFiller;
 import fi.dy.masa.litematica.render.renderpass.SchematicRenderPass;
 import fi.dy.masa.litematica.render.renderpass.SchematicRenderPassFrontend;
 
+@Deprecated
 public record ChunkRenderBatchDrawLegacy(
 		GpuTextureView atlasTexture,
 		Map<ChunkSectionLayer, List<SchematicRenderPass.SchematicDraw<GpuBufferSlice[]>>> drawData,

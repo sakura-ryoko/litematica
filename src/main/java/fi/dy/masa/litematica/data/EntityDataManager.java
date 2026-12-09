@@ -287,7 +287,7 @@ public class EntityDataManager implements IClientTickHandler, IDataSyncer
             this.lastOpCheck = now;
 
             // Re-Register connection [OPTIONAL]
-//            this.reRegisterServux();
+            this.reRegisterServux();
         }
 
         // Clear data

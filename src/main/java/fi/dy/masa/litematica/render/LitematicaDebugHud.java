@@ -19,7 +19,6 @@ import net.minecraft.world.level.chunk.LevelChunk;
 
 import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.util.StringUtils;
-import fi.dy.masa.malilib.util.game.DebugHudUtils;
 import fi.dy.masa.litematica.Reference;
 import fi.dy.masa.litematica.config.Configs;
 import fi.dy.masa.litematica.data.DataManager;
@@ -35,6 +34,7 @@ public class LitematicaDebugHud implements DebugScreenEntry
 	public static final ResourceKey<DebugScreenEntry> LITEMATICA_KEY = ResourceKey.create(ClientRegistries.DEBUG_SCREEN_ENTRY, LITEMATICA_DEBUG);
 	public static final DebugGroup LITEMATICA_GROUP = DebugGroup.Builder.titled(Reference.MOD_NAME).build();
 	public static final LitematicaDebugHud INSTANCE = new LitematicaDebugHud();
+	public static boolean SHOULD_RENDER = true;
 
 	private LitematicaDebugHud() {}
 
@@ -48,14 +48,7 @@ public class LitematicaDebugHud implements DebugScreenEntry
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.debugEntries == null) { return; }
 
-		if (this.getMode() == DebugHudMode.VANILLA)
-		{
-			DebugHudUtils.register(LITEMATICA_KEY, LitematicaDebugHud.INSTANCE);
-		}
-		else if (this.getMode() != DebugHudMode.VANILLA)
-		{
-			DebugHudUtils.unregister(LITEMATICA_KEY);
-		}
+		SHOULD_RENDER = this.getMode() != DebugHudMode.NONE;
 	}
 
 	@Override
@@ -77,11 +70,12 @@ public class LitematicaDebugHud implements DebugScreenEntry
 	@Override
 	public boolean isAllowed(boolean reducedDebugInfo)
 	{
-		return true;
+		return SHOULD_RENDER && this.getMode() != DebugHudMode.DEFAULT;     // This hides it from the "F3 + F6" menu
 	}
 
 	public List<String> getDebugLines()
 	{
+		if (!SHOULD_RENDER) { return new ArrayList<>(); }
 		WorldSchematic worldSchematic = SchematicWorldHandler.getSchematicWorld();
 		List<String> list = new ArrayList<>();
 		String pre = GuiBase.TXT_GOLD;

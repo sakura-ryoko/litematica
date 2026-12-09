@@ -1,7 +1,7 @@
 package fi.dy.masa.litematica.compat.iris;
 
-//import net.irisshaders.iris.api.v0.IrisApi;
-//import net.irisshaders.iris.api.v0.IrisProgram;
+import net.irisshaders.iris.api.v0.IrisApi;
+import net.irisshaders.iris.api.v0.IrisProgram;
 
 import fi.dy.masa.malilib.MaLiLibFabricData;
 import fi.dy.masa.malilib.compat.ModIds;
@@ -32,20 +32,20 @@ public class IrisCompat
 
 	public static boolean isShaderActive()
 	{
-//		if (hasIris())
-//		{
-//			return IrisApi.getInstance().isShaderPackInUse();
-//		}
+		if (hasIris())
+		{
+			return IrisApi.getInstance().isShaderPackInUse();
+		}
 
 		return false;
 	}
 
 	public static boolean isShadowPassActive()
 	{
-//		if (hasIris())
-//		{
-//			return IrisApi.getInstance().isRenderingShadowPass();
-//		}
+		if (hasIris())
+		{
+			return IrisApi.getInstance().isRenderingShadowPass();
+		}
 
 		return false;
 	}
@@ -54,21 +54,21 @@ public class IrisCompat
 	{
 		if (hasIris())
 		{
-//			Litematica.LOGGER.info("Assigning Litematica Pipelines to Iris Programs:");
-//
-//			// LEGACY_TERRAIN
-//			IrisApi.getInstance().assignPipeline(LitematicaPipelines.LEGACY_SOLID_TERRAIN, IrisProgram.TERRAIN_SOLID);
-//			IrisApi.getInstance().assignPipeline(LitematicaPipelines.LEGACY_WIREFRAME, IrisProgram.LINES);
-//			IrisApi.getInstance().assignPipeline(LitematicaPipelines.LEGACY_CUTOUT_TERRAIN, IrisProgram.TERRAIN_CUTOUT);
-//
-//			// LEGACY_TERRAIN_OFFSET
-//			IrisApi.getInstance().assignPipeline(LitematicaPipelines.LEGACY_SOLID_TERRAIN_OFFSET, IrisProgram.TERRAIN_SOLID);
-//			IrisApi.getInstance().assignPipeline(LitematicaPipelines.LEGACY_WIREFRAME_OFFSET, IrisProgram.LINES);
-//			IrisApi.getInstance().assignPipeline(LitematicaPipelines.LEGACY_CUTOUT_TERRAIN_OFFSET, IrisProgram.TERRAIN_CUTOUT);
-//
-//			// LEGACY_TERRAIN_TRANSLUCENT
-//			IrisApi.getInstance().assignPipeline(LitematicaPipelines.LEGACY_TRANSLUCENT, IrisProgram.TRANSLUCENT);
-//			IrisApi.getInstance().assignPipeline(LitematicaPipelines.LEGACY_TRANSLUCENT_OFFSET, IrisProgram.TRANSLUCENT);
+			Litematica.LOGGER.info("Assigning Litematica Pipelines to Iris Programs:");
+
+			// LEGACY_TERRAIN
+			IrisApi.getInstance().assignPipeline(LitematicaPipelines.LEGACY_SOLID_TERRAIN, IrisProgram.TERRAIN_SOLID);
+			IrisApi.getInstance().assignPipeline(LitematicaPipelines.LEGACY_WIREFRAME, IrisProgram.LINES);
+			IrisApi.getInstance().assignPipeline(LitematicaPipelines.LEGACY_CUTOUT_TERRAIN, IrisProgram.TERRAIN_CUTOUT);
+
+			// LEGACY_TERRAIN_OFFSET
+			IrisApi.getInstance().assignPipeline(LitematicaPipelines.LEGACY_SOLID_TERRAIN_OFFSET, IrisProgram.TERRAIN_SOLID);
+			IrisApi.getInstance().assignPipeline(LitematicaPipelines.LEGACY_WIREFRAME_OFFSET, IrisProgram.LINES);
+			IrisApi.getInstance().assignPipeline(LitematicaPipelines.LEGACY_CUTOUT_TERRAIN_OFFSET, IrisProgram.TERRAIN_CUTOUT);
+
+			// LEGACY_TERRAIN_TRANSLUCENT
+			IrisApi.getInstance().assignPipeline(LitematicaPipelines.LEGACY_TRANSLUCENT, IrisProgram.TRANSLUCENT);
+			IrisApi.getInstance().assignPipeline(LitematicaPipelines.LEGACY_TRANSLUCENT_OFFSET, IrisProgram.TRANSLUCENT);
 		}
 	}
 }

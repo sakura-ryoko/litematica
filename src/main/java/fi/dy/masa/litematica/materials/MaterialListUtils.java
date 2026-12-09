@@ -112,7 +112,7 @@ public class MaterialListUtils
         {
             LitematicaBlockStateContainer container = schematic.getSubRegionContainer(regionName);
             List<LitematicaSchematic.EntityInfo> entities = schematic.getEntityListForRegion(regionName);
-            // TODO
+            // TODO (Need to finish Task / Verifier shenanigans)
 //            Map<BlockPos, CompoundData> tiles = schematic.getBlockEntityMapForRegion(regionName);
 //            HashMap<BlockPos, BlockState> tileToState = new HashMap<>();
 
@@ -180,7 +180,7 @@ public class MaterialListUtils
                 }
             }
 
-            // TODO
+            // TODO (Need to finish Task / Verifier shenanigans)
 //            if (tiles != null && !tiles.isEmpty())
 //            {
 //                for (Map.Entry<BlockPos, CompoundData> entry : tiles.entrySet())
@@ -249,7 +249,7 @@ public class MaterialListUtils
             convertEntitiesToStacks(entitiesMissing, itemTypesMissing, cache);
             convertEntitiesToStacks(entitiesMismatch, itemTypesMismatch, cache);
 
-            // TODO
+            // TODO (Need to finish Task / Verifier shenanigans)
 //            convertBlockEntityToStacks(tilesTotal, itemTypesTotal, cache);
 //            convertBlockEntityToStacks(tilesMissing, itemTypesMissing, cache);
 //            convertBlockEntityToStacks(tilesMismatch, itemTypesMismatch, cache);
@@ -341,7 +341,7 @@ public class MaterialListUtils
         return false;
     }
 
-    // TODO
+    // TODO (Need to finish Task / Verifier shenanigans)
     private static void convertBlockEntityToStacks(
             Object2IntOpenHashMap<MaterialListBlockEntityInfo> tilesIn,
             Object2IntOpenHashMap<ItemType> itemTypesOut,
@@ -350,7 +350,7 @@ public class MaterialListUtils
         for (MaterialListBlockEntityInfo entry : tilesIn.keySet())
         {
             int count = tilesIn.getInt(entry);
-            ItemStack pickStack = cache.getRequiredBuildItemForTile(entry);
+            ItemStack pickStack = cache.getRequiredBuildItemForBlockEntity(entry);
 
             if (pickStack != null && !pickStack.isEmpty())
             {

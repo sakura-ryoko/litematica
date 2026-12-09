@@ -36,6 +36,7 @@
         "easyplace.MixinMinecraft_easyPlace",
         "entity.MixinAbstractSignEditScreen",
         "entity.MixinClientMannequin",
+        "hud.MixinDebugScreenEntries",
         "hud.MixinDebugScreenEntryList",
         "hud.MixinDebugScreenOverlay",
         "model.IMixinBlockModelSet",
