@@ -90,8 +90,8 @@ public class WidgetMaterialListEntry extends WidgetListEntrySortable<MaterialLis
 
         for (MaterialListEntry entry : materials)
         {
-            int countTotal = entry.getCountTotal() * multiplier;
-            int countMissing = multiplier == 1 ? entry.getCountMissing() : countTotal;
+            long countTotal = entry.getCountTotal(multiplier);
+            long countMissing = entry.getCountMissing(multiplier);
 
             maxNameLength   = Math.max(maxNameLength,   StringUtils.getStringWidth(entry.getStack().getHoverName().getString()));
             maxCountLength1 = Math.max(maxCountLength1, StringUtils.getStringWidth(String.valueOf(countTotal)));
@@ -239,8 +239,8 @@ public class WidgetMaterialListEntry extends WidgetListEntrySortable<MaterialLis
         else if (this.entry != null)
         {
             int multiplier = this.materialList.getMultiplier();
-            int countTotal = this.entry.getCountTotal() * multiplier;
-            int countMissing = multiplier == 1 ? this.entry.getCountMissing() : countTotal;
+            long countTotal = this.entry.getCountTotal(multiplier);
+            long countMissing = this.entry.getCountMissing(multiplier);
             int countAvailable = this.entry.getCountAvailable();
             String green = GuiBase.TXT_GREEN;
             String gold = GuiBase.TXT_GOLD;
@@ -251,7 +251,8 @@ public class WidgetMaterialListEntry extends WidgetListEntrySortable<MaterialLis
             this.drawString(ctx, x2, y, color, String.valueOf(countTotal));
 
             pre = countMissing == 0 ? green : (countAvailable >= countMissing ? gold : red);
-            this.drawString(ctx, x3, y, color, pre + String.valueOf(countMissing));
+            long displayedMissing = this.materialList.getHideAvailable() ? this.entry.getCountToCollect(multiplier) : countMissing;
+            this.drawString(ctx, x3, y, color, pre + String.valueOf(displayedMissing));
 
             pre = countAvailable >= countMissing ? green : red;
             this.drawString(ctx, x4, y, color, pre + String.valueOf(countAvailable));
@@ -282,8 +283,9 @@ public class WidgetMaterialListEntry extends WidgetListEntrySortable<MaterialLis
             ItemStack stack = this.entry.getStack();
             String stackName = stack.getHoverName().getString();
             int multiplier = this.materialList.getMultiplier();
-            int total = this.entry.getCountTotal() * multiplier;
-            int missing = multiplier == 1 ? this.entry.getCountMissing() : total;
+            long total = this.entry.getCountTotal(multiplier);
+            long missing = this.materialList.getHideAvailable() ? this.entry.getCountToCollect(multiplier) :
+                           this.entry.getCountMissing(multiplier);
             String strCountTotal = this.getFormattedCountString(total, stack.getMaxStackSize());
             String strCountMissing = this.getFormattedCountString(missing, stack.getMaxStackSize());
 
@@ -331,10 +333,10 @@ public class WidgetMaterialListEntry extends WidgetListEntrySortable<MaterialLis
         }
     }
 
-    private String getFormattedCountString(int total, int maxStackSize)
+    private String getFormattedCountString(long total, int maxStackSize)
     {
-        int stacks = total / maxStackSize;
-        int remainder = total % maxStackSize;
+        long stacks = total / maxStackSize;
+        long remainder = total % maxStackSize;
         double boxCount = (double) total / (27D * maxStackSize);
         String strCount;
 

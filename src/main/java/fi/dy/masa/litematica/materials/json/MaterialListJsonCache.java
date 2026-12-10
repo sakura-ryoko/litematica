@@ -10,7 +10,6 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.util.Mth;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeBookCategory;
@@ -20,7 +19,6 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import fi.dy.masa.malilib.data.CachedTagUtils;
 import org.apache.commons.lang3.tuple.Pair;
-import org.apache.commons.lang3.tuple.Triple;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.PrimitiveCodec;
@@ -95,7 +93,7 @@ public class MaterialListJsonCache
         if (!this.entriesCombined.isEmpty())
         {
             Holder<Item> item = input.rawItem();
-            final int total = input.total();
+            long total = input.total();
             List<Result> results = input.results();
 
             // Check for existing item matches
@@ -106,7 +104,7 @@ public class MaterialListJsonCache
                 if (entry.rawItem().equals(item))
                 {
                     // Combine steps
-                    this.entriesCombined.set(i, new Entry(item, (entry.total() + total), List.of(), this.combineResults(results, entry.results(), addResultTotals)));
+                    this.entriesCombined.set(i, new Entry(item, Math.addExact(entry.total(), total), List.of(), this.combineResults(results, entry.results(), addResultTotals)));
                     return;
                 }
             }
@@ -130,8 +128,8 @@ public class MaterialListJsonCache
 
         if (CachedTagUtils.matchItemTag(CachedTagManager.UNPACKED_BLOCK_ITEMS_KEY, baseItem))
         {
-            final int total = currentItem.total();
-            Triple<Holder<Item>, Float, Integer> pair = MaterialListJsonOverrides.INSTANCE.matchPackingOverride(baseItem, total);
+            long total = currentItem.total();
+            Pair<Holder<Item>, Integer> pair = MaterialListJsonOverrides.INSTANCE.matchPackingOverride(baseItem);
             ResourceKey<Item> ironNugget = BuiltInRegistries.ITEM.wrapAsHolder(Items.IRON_NUGGET).unwrapKey().orElseThrow();
             ResourceKey<Item> goldNugget = BuiltInRegistries.ITEM.wrapAsHolder(Items.GOLD_NUGGET).unwrapKey().orElseThrow();
             List<Entry> list = new ArrayList<>();
@@ -139,12 +137,8 @@ public class MaterialListJsonCache
             // Repack Nuggets into Ingots first
             if (baseItem.is(ironNugget.identifier()) || baseItem.is(goldNugget.identifier()))
             {
-                final int floor = Mth.floor(pair.getMiddle());
-                final int multiplier = pair.getRight();
-                final float remainCalc = multiplier * (pair.getMiddle() - floor);
-                final int remainder = Math.round(remainCalc);
-
-//                LOGGER.error("combineUnpackedItems(): (Nuggets/{}) total: [{}] // pair [{}] --> floor [{}], mul [{}], remainCalc [{}], remainder [{}]", baseItem.getIdAsString(), total, pair.getLeft().getIdAsString(), floor, multiplier, remainCalc, remainder);
+                final long floor = total / pair.getRight();
+                final long remainder = total % pair.getRight();
 
                 // Add remainder
                 if (remainder > 0)
@@ -154,18 +148,15 @@ public class MaterialListJsonCache
 
                 // Advance to next
                 baseItem = pair.getLeft();
-                pair = MaterialListJsonOverrides.INSTANCE.matchPackingOverride(baseItem, (floor));
+                total = floor;
+                pair = MaterialListJsonOverrides.INSTANCE.matchPackingOverride(baseItem);
             }
 
-            if (!pair.getLeft().is(baseItem.unwrapKey().orElseThrow()) && pair.getMiddle() > 0.0F)
+            if (!pair.getLeft().is(baseItem.unwrapKey().orElseThrow()) && total > 0)
             {
                 // Check if it's div by 9, then check if div by 4; or else mul by 1
-                final int floor = Mth.floor(pair.getMiddle());
-                final int multiplier = pair.getRight();
-                final float remainCalc = multiplier * (pair.getMiddle() - floor);
-                final int remainder = Math.round(remainCalc);
-
-//                LOGGER.error("combineUnpackedItems(): (Other Packed/{}) total: [{}] // pair [{}] --> floor [{}], mul [{}], remainCalc [{}], remainder [{}]", baseItem.getIdAsString(), total, pair.getLeft().getIdAsString(), floor, multiplier, remainCalc, remainder);
+                final long floor = total / pair.getRight();
+                final long remainder = total % pair.getRight();
 
                 // Add remainder
                 if (remainder > 0)
@@ -199,56 +190,29 @@ public class MaterialListJsonCache
      */
     public List<Step> combineSteps(List<Step> left, List<Step> right)
     {
+        if (left.isEmpty()) return right;
+        var byItem = com.google.common.collect.ArrayListMultimap.<Holder<Item>, Step>create();
+        for (Step entry : right) byItem.put(entry.stepItem(), entry);
+
         List<Step> list = new ArrayList<>();
-        List<Integer> ignores = new ArrayList<>();
-
-//        LOGGER.info("combineSteps: left [{}], right [{}]", left.size(), right.size());
-
-        if (left.isEmpty() && !right.isEmpty())
-        {
-            return right;
-        }
-
+        var matchedItems = new java.util.HashSet<Holder<Item>>();
         for (Step entry : left)
         {
-            Holder<Item> item = entry.stepItem();
-            final int count = entry.count();
-            boolean matched = false;
-
-//            LOGGER.info("combineSteps: left[{}]: [{}]", i, item.getIdAsString());
-            for (int j = 0; j < right.size(); j++)
+            List<Step> matches = byItem.get(entry.stepItem());
+            if (matches.isEmpty()) list.add(entry);
+            else
             {
-                Step otherEntry = right.get(j);
-
-//                LOGGER.info("left[{}]: [{}] // right[{}]: [{}]", i, item.getIdAsString(), j, otherEntry.stepItem().getIdAsString());
-                if (item.equals(otherEntry.stepItem()))
+                matchedItems.add(entry.stepItem());
+                for (Step match : matches)
                 {
-                    Step newEntry = new Step(item, (count + otherEntry.count()), entry.type(), entry.category(), entry.networkId());
-//                    newEntry.debug();
-                    ignores.add(j);
-                    list.add(newEntry);
-                    matched = true;
+                    list.add(new Step(entry.stepItem(), Math.addExact(entry.count(), match.count()), entry.type(), entry.category(), entry.networkId()));
                 }
             }
-
-            if (!matched)
-            {
-                list.add(entry);
-            }
         }
-
-        for (int i = 0; i < right.size(); i++)
+        for (Step entry : right)
         {
-            Step entry = right.get(i);
-//            LOGGER.info("ignores: // right[{}]: [{}] (Contains: {})", i, entry.stepItem().getIdAsString(), ignores.contains(i));
-
-            if (!ignores.contains(i))
-            {
-                list.add(entry);
-            }
+            if (!matchedItems.contains(entry.stepItem())) list.add(entry);
         }
-
-//        LOGGER.info("combineSteps: combined [{}]", list.size());
         return list;
     }
 
@@ -260,56 +224,29 @@ public class MaterialListJsonCache
      */
     public List<Result> combineResults(List<Result> left, List<Result> right, boolean addResultTotals)
     {
+        if (left.isEmpty()) return right;
+        var byItem = com.google.common.collect.ArrayListMultimap.<Holder<Item>, Result>create();
+        for (Result entry : right) byItem.put(entry.resultItem(), entry);
+
         List<Result> list = new ArrayList<>();
-        List<Integer> ignores = new ArrayList<>();
-
-//        LOGGER.info("combineResults: left [{}], right [{}]", left.size(), right.size());
-
-        if (left.isEmpty() && !right.isEmpty())
-        {
-            return right;
-        }
-
+        var matchedItems = new java.util.HashSet<Holder<Item>>();
         for (Result entry : left)
         {
-            Holder<Item> item = entry.resultItem();
-            final int count = entry.total();
-            boolean matched = false;
-
-//            LOGGER.info("combineResults: left[{}]: [{}]", i, item.getIdAsString());
-            for (int j = 0; j < right.size(); j++)
+            List<Result> matches = byItem.get(entry.resultItem());
+            if (matches.isEmpty()) list.add(entry);
+            else
             {
-                Result otherEntry = right.get(j);
-
-//                LOGGER.info("left[{}]: [{}] // right[{}]: [{}]", i, item.getIdAsString(), j, otherEntry.stepItem().getIdAsString());
-                if (item.equals(otherEntry.resultItem()))
+                matchedItems.add(entry.resultItem());
+                for (Result match : matches)
                 {
-                    Result newEntry = new Result(item, addResultTotals ? (count + otherEntry.total()) : count);
-//                    newEntry.debug();
-                    ignores.add(j);
-                    list.add(newEntry);
-                    matched = true;
+                    list.add(new Result(entry.resultItem(), addResultTotals ? Math.addExact(entry.total(), match.total()) : entry.total()));
                 }
             }
-
-            if (!matched)
-            {
-                list.add(entry);
-            }
         }
-
-        for (int i = 0; i < right.size(); i++)
+        for (Result entry : right)
         {
-            Result entry = right.get(i);
-//            LOGGER.info("ignores: // right[{}]: [{}] (Contains: {})", i, entry.resultItem().getIdAsString(), ignores.contains(i));
-
-            if (!ignores.contains(i))
-            {
-                list.add(entry);
-            }
+            if (!matchedItems.contains(entry.resultItem())) list.add(entry);
         }
-
-//        LOGGER.info("combineResults: combined [{}]", list.size());
         return list;
     }
 
@@ -352,7 +289,7 @@ public class MaterialListJsonCache
     public Pair<Step, List<Step>> buildStepsBase(MaterialListJsonBase base, List<Step> lastSteps, Result result)
     {
         Holder<Item> resultItem = base.getInput();
-        final int total = base.getCount();
+        long total = base.getCount();
 
 //        if (result != null)
 //        {
@@ -474,7 +411,7 @@ public class MaterialListJsonCache
     public Pair<Step, List<MaterialListJsonBase>> buildStepsEntryEach(Holder<Item> resultItem, MaterialListJsonEntry materials, RecipeBookUtils.Type typeIn)
     {
         Holder<Item> stepItem = materials.getInputItem();
-        final int stepCount = materials.getTotal();
+        final long stepCount = materials.getTotal();
 
 //        LOGGER.debug("buildStepsEntryEach: resultItem: [{}], typeIn [{}]", resultItem.getIdAsString(), typeIn.name());
 
@@ -710,12 +647,12 @@ public class MaterialListJsonCache
         }
     }
 
-    public record Step(Holder<Item> stepItem, Integer count, RecipeBookUtils.Type type, String category, Integer networkId)
+    public record Step(Holder<Item> stepItem, long count, RecipeBookUtils.Type type, String category, Integer networkId)
     {
         public static final Codec<Step> CODEC = RecordCodecBuilder.create(
                 inst -> inst.group(
                         Item.CODEC.fieldOf("StepItem").forGetter(get -> get.stepItem),
-                        PrimitiveCodec.INT.fieldOf("StepCount").forGetter(get -> get.count),
+                        PrimitiveCodec.LONG.fieldOf("StepCount").forGetter(get -> get.count),
                         RecipeBookUtils.Type.CODEC.fieldOf("RecipeType").forGetter(get -> get.type),
                         PrimitiveCodec.STRING.fieldOf("RecipeCategory").forGetter(get -> get.category),
                         PrimitiveCodec.INT.fieldOf("RecipeId").forGetter(get -> get.networkId)
@@ -739,12 +676,12 @@ public class MaterialListJsonCache
 //        }
     }
 
-    public record Result(Holder<Item> resultItem, Integer total)
+    public record Result(Holder<Item> resultItem, long total)
     {
         public static final Codec<Result> CODEC = RecordCodecBuilder.create(
                 inst -> inst.group(
                         Item.CODEC.fieldOf("ResultItem").forGetter(get -> get.resultItem),
-                        PrimitiveCodec.INT.fieldOf("ResultTotal").forGetter(get -> get.total)
+                        PrimitiveCodec.LONG.fieldOf("ResultTotal").forGetter(get -> get.total)
                 ).apply(inst, Result::new)
         );
 
@@ -761,12 +698,12 @@ public class MaterialListJsonCache
 //        }
     }
 
-    public record Entry(Holder<Item> rawItem, Integer total, List<Step> steps, List<Result> results)
+    public record Entry(Holder<Item> rawItem, long total, List<Step> steps, List<Result> results)
     {
         public static final Codec<Entry> CODEC = RecordCodecBuilder.create(
                 inst -> inst.group(
                         Item.CODEC.fieldOf("RawItem").forGetter(get -> get.rawItem),
-                        PrimitiveCodec.INT.fieldOf("TotalEstimate").forGetter(get -> get.total),
+                        PrimitiveCodec.LONG.fieldOf("TotalEstimate").forGetter(get -> get.total),
                         Codec.list(Step.CODEC).fieldOf("Steps").forGetter(get -> get.steps),
                         Codec.list(Result.CODEC).fieldOf("Results").forGetter(get -> get.results)
                 ).apply(inst, Entry::new)
@@ -796,7 +733,7 @@ public class MaterialListJsonCache
         {
             this.entriesFlat.forEach(
                     (entry) ->
-                            arr.add((JsonElement) Entry.CODEC.encodeStart(ops, entry).getPartialOrThrow())
+                            arr.add((JsonElement) Entry.CODEC.encodeStart(ops, entry).getOrThrow())
             );
         }
 
@@ -811,7 +748,7 @@ public class MaterialListJsonCache
         {
             this.entriesCombined.forEach(
                     (entry) ->
-                            arr.add((JsonElement) Entry.CODEC.encodeStart(ops, entry).getPartialOrThrow())
+                            arr.add((JsonElement) Entry.CODEC.encodeStart(ops, entry).getOrThrow())
             );
         }
 

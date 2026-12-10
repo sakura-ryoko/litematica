@@ -139,10 +139,8 @@ public class WidgetMaterialListBrowser extends WidgetFileBrowserBase
         @Override
         public boolean accept(Path pathName)
         {
-            String name = pathName.getFileName().toString();
-
-            return name.endsWith(MaterialListCustom.JSON_FILE_EXTENSION) ||
-                   name.endsWith(MaterialListCustom.TEXT_FILE_EXTENSION);
+            FileType type = FileType.fromFile(pathName);
+            return type == FileType.JSON || type == FileType.TEXT;
         }
     }
 }

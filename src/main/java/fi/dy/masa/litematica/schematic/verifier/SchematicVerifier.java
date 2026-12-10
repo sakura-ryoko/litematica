@@ -831,34 +831,25 @@ public class SchematicVerifier extends TaskBase implements IInfoHudRenderer
     {
         listOut.clear();
 
-        //List<BlockPos> tempList = new ArrayList<>();
-
-        if (this.selectedCategories.contains(type))
+        if (maxEntries <= 0) return;
+        record Candidate(BlockPos pos, long sequence) {}
+        Comparator<Candidate> order = Comparator.comparing(Candidate::pos, PositionUtils.BLOCK_POS_COMPARATOR)
+                                                .thenComparingLong(Candidate::sequence);
+        java.util.PriorityQueue<Candidate> nearest = new java.util.PriorityQueue<>(order.reversed());
+        Iterable<BlockPos> positions = this.selectedCategories.contains(type) ? sourceMap.values() :
+                com.google.common.collect.Iterables.concat(com.google.common.collect.Iterables.transform(this.selectedEntries.get(type),
+                        mismatch -> sourceMap.get(Pair.of(mismatch.stateExpected, mismatch.stateFound))));
+        long sequence = 0;
+        for (BlockPos pos : positions)
         {
-            listOut.addAll(sourceMap.values());
-        }
-        else
-        {
-            Collection<BlockMismatch> mismatches = this.selectedEntries.get(type);
-
-            for (BlockMismatch mismatch : mismatches)
+            if (nearest.size() == maxEntries)
             {
-                MUTABLE_PAIR.setLeft(mismatch.stateExpected);
-                MUTABLE_PAIR.setRight(mismatch.stateFound);
-                listOut.addAll(sourceMap.get(MUTABLE_PAIR));
+                if (PositionUtils.BLOCK_POS_COMPARATOR.compare(pos, nearest.element().pos()) >= 0) continue;
+                nearest.remove();
             }
+            nearest.add(new Candidate(pos, sequence++));
         }
-
-        listOut.sort(PositionUtils.BLOCK_POS_COMPARATOR);
-
-        /*
-        final int max = Math.min(maxEntries, tempList.size());
-
-        for (int i = 0; i < max; ++i)
-        {
-            listOut.add(tempList.get(i));
-        }
-        */
+        nearest.stream().sorted(order).map(Candidate::pos).forEachOrdered(listOut::add);
     }
 
     private void combineClosestPositions(BlockPos centerPos, int maxEntries)

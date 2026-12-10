@@ -155,7 +155,7 @@ public class GuiSchematicSave extends GuiSchematicSaveBase implements ICompletio
                         String fileNameTmp = fileName;
 
                         // The file name extension gets added in the schematic write method, so need to add it here for the check
-                        if (fileNameTmp.endsWith(LitematicaSchematic.FILE_EXTENSION) == false)
+                        if (fileNameTmp.toLowerCase(java.util.Locale.ROOT).endsWith(LitematicaSchematic.FILE_EXTENSION) == false)
                         {
                             fileNameTmp += LitematicaSchematic.FILE_EXTENSION;
                         }

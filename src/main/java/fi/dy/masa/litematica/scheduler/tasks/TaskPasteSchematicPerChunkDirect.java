@@ -2,8 +2,11 @@ package fi.dy.masa.litematica.scheduler.tasks;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashSet;
+import java.util.Set;
 import com.google.common.collect.ArrayListMultimap;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.Util;
 import net.minecraft.util.profiling.ProfilerFiller;
@@ -19,6 +22,8 @@ import fi.dy.masa.litematica.util.SchematicPlacingUtils;
 public class TaskPasteSchematicPerChunkDirect extends TaskPasteSchematicPerChunkBase
 {
     private final ArrayListMultimap<ChunkPos, SchematicPlacement> placementsPerChunk = ArrayListMultimap.create();
+
+    private BlockPos lastSortPosition;
 
     public TaskPasteSchematicPerChunkDirect(Collection<SchematicPlacement> placements, LayerRange range, boolean changedBlocksOnly)
     {
@@ -36,6 +41,7 @@ public class TaskPasteSchematicPerChunkDirect extends TaskPasteSchematicPerChunk
     @Override
     protected void onChunkAddedForHandling(ChunkPos pos, SchematicPlacement placement)
     {
+        this.lastSortPosition = null;
         super.onChunkAddedForHandling(pos, placement);
 
         this.placementsPerChunk.put(pos, placement);
@@ -50,49 +56,55 @@ public class TaskPasteSchematicPerChunkDirect extends TaskPasteSchematicPerChunk
             return true;
         }
 
-        profiler.push("per_chunk_paste");
-
         MinecraftServer server = this.mc.getSingleplayerServer();
-		if (server == null) return true;
-        final long vanillaTickTime = server.getTickTimesNanos()[server.getTickCount() % 100];
-        final long timeStart = Util.getNanos();
-
-        this.sortChunkList();
-
-        for (int chunkIndex = 0; chunkIndex < this.pendingChunks.size(); ++chunkIndex)
+        if (server == null) return true;
+        try (var section = profiler.zone("per_chunk_paste"))
         {
-            long currentTime = Util.getNanos();
-            long elapsedTickTime = vanillaTickTime + (currentTime - timeStart);
+            final long vanillaTickTime = server.getTickTimesNanos()[server.getTickCount() % 100];
+            final long timeStart = Util.getNanos();
 
-            if (elapsedTickTime >= 60000000L)
+            if (vanillaTickTime < 60000000L)
             {
-                break;
+                if (this.mc.player != null && !this.mc.player.blockPosition().equals(this.lastSortPosition))
+                {
+                    this.sortChunkList();
+                }
+
+                Set<ChunkPos> completed = new HashSet<>();
+                try
+                {
+                    for (ChunkPos pos : this.pendingChunks)
+                    {
+                        if (vanillaTickTime + (Util.getNanos() - timeStart) >= 60000000L) break;
+                        try (var chunk = profiler.zone("process_chunk"))
+                        {
+                            if (this.canProcessChunk(pos) && this.processChunk(pos)) completed.add(pos);
+                        }
+                    }
+                }
+                finally
+                {
+                    if (!completed.isEmpty()) this.pendingChunks.removeIf(completed::contains);
+                }
             }
 
-            profiler.push("process_chunk");
-
-            ChunkPos pos = this.pendingChunks.get(chunkIndex);
-
-            if (this.canProcessChunk(pos) && this.processChunk(pos))
-            {
-                this.pendingChunks.remove(chunkIndex);
-                --chunkIndex;
-            }
-
-            profiler.pop();
+            this.finished = this.pendingChunks.isEmpty();
+            if (!this.finished) this.updateInfoHudLines();
+            return this.finished;
         }
+    }
 
-        if (this.pendingChunks.isEmpty())
-        {
-            this.finished = true;
-            profiler.pop();
-            return true;
-        }
+    @Override
+    protected void updateInfoHudLines()
+    {
+        this.updateInfoHudLinesSortedChunks(this.pendingChunks);
+    }
 
-        this.updateInfoHudLines();
-
-        profiler.pop();
-        return false;
+    @Override
+    protected void onChunkListSorted()
+    {
+        super.onChunkListSorted();
+        this.lastSortPosition = this.mc.player == null ? null : this.mc.player.blockPosition().immutable();
     }
 
     @Override

@@ -8,7 +8,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.resources.RegistryOps;
-import net.minecraft.util.Mth;
 import net.minecraft.util.context.ContextMap;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -21,7 +20,6 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
-import org.apache.commons.lang3.math.Fraction;
 import org.apache.commons.lang3.tuple.Pair;
 import fi.dy.masa.malilib.mixin.recipe.IMixinIngredient;
 import fi.dy.masa.malilib.util.game.RecipeBookUtils;
@@ -31,7 +29,7 @@ public class MaterialListJsonEntry
 //    private static final AnsiLogger LOGGER = new AnsiLogger(MaterialListJsonEntry.class, true, true);
     private final List<MaterialListJsonBase> requirements;
     private final Holder<Item> inputItem;
-    private final int total;
+    private final long total;
     private final Type type;
     private boolean hasOutput = false;
     private RecipeDisplayId primaryId;
@@ -39,7 +37,7 @@ public class MaterialListJsonEntry
     private HashMap<RecipeDisplayId, RecipeBookCategory> recipeCategory;
     private HashMap<RecipeDisplayId, RecipeBookUtils.Type> recipeTypes;
 
-    private MaterialListJsonEntry(Holder<Item> inputItem, int total, Type type)
+    private MaterialListJsonEntry(Holder<Item> inputItem, long total, Type type)
     {
         this.requirements = new ArrayList<>();
         this.inputItem = inputItem;
@@ -47,12 +45,12 @@ public class MaterialListJsonEntry
         this.type = type;
     }
 
-    public static @Nullable MaterialListJsonEntry build(Holder<Item> input, final int total, List<RecipeBookUtils.Type> types, @Nullable Holder<Item> prevItem, boolean craftingOnly)
+    public static @Nullable MaterialListJsonEntry build(Holder<Item> input, final long total, List<RecipeBookUtils.Type> types, @Nullable Holder<Item> prevItem, boolean craftingOnly)
     {
         Minecraft mc = Minecraft.getInstance();
         if (input == null || mc.level == null) return null;
 
-        Pair<Holder<Item>, Integer> itemOverride = MaterialListJsonOverrides.INSTANCE.matchOverride(input, total);
+        Pair<Holder<Item>, Long> itemOverride = MaterialListJsonOverrides.INSTANCE.matchOverride(input, total);
 
         if (types.isEmpty())
         {
@@ -168,7 +166,7 @@ public class MaterialListJsonEntry
             result.recipeTypes.put(id, type);
             result.primaryId = id;
 
-            HashMap<Holder<Item>, Integer> ded = new HashMap<>();
+            HashMap<Holder<Item>, Long> ded = new HashMap<>();
 
             for (Ingredient ing : ingredients)
             {
@@ -195,23 +193,11 @@ public class MaterialListJsonEntry
                 }
 
 //                LOGGER.warn("build(): ResultStack: [{}] // Result Count: [{}] // total: [{}]", resultStack.toString(), resultCount, itemOverride.getRight());
-                int adjustedTotal = itemOverride.getRight();
-
-                if (resultCount > 1)
-                {
-//                    final float adjusted = ((float) itemOverride.getRight() / resultCount);
-                    final Fraction adjusted = Fraction.getFraction(itemOverride.getRight(), resultCount);
-                    final int floor = Mth.floor(adjusted.floatValue());
-                    final float remainderCalc = resultCount * (adjusted.floatValue() - floor);
-                    final int remainderCount = Math.round(remainderCalc);
-                    adjustedTotal = Math.max(floor + (remainderCount > 0 ? 1 : 0), (remainderCount > 0 ? 1 : 0));
-
-//                    LOGGER.warn("build(): orgTotal: [{}], resultCount: [{}] --> adjusted: [{}], floor: [{}] // remainderCalc: [{}], remainderCount: [{}] // AdjustedTotal: [{}]", itemOverride.getRight(), resultCount, adjusted, floor, remainderCalc, remainderCount, adjustedTotal);
-                }
+                long adjustedTotal = Math.ceilDiv(itemOverride.getRight(), (long) resultCount);
 
                 if (ded.containsKey(itemEntry))
                 {
-                    final int count = (ded.get(itemEntry) + adjustedTotal);
+                    final long count = Math.addExact(ded.get(itemEntry), adjustedTotal);
 //                    LOGGER.warn("build(): ded combine entry [{}] // adjTotal: [{}] --> count [{}]", itemEntry.getIdAsString(), adjustedTotal, count);
                     ded.put(itemEntry, count);
                 }
@@ -273,7 +259,7 @@ public class MaterialListJsonEntry
         return this.hasOutput;
     }
 
-    public int getTotal()
+    public long getTotal()
     {
         return this.total;
     }
@@ -321,7 +307,7 @@ public class MaterialListJsonEntry
             JsonArray itemArr = new JsonArray();
             for (Ingredient ing : requires)
             {
-                itemArr.add((JsonElement) Ingredient.CODEC.encodeStart(ops, ing).getPartialOrThrow());
+                itemArr.add((JsonElement) Ingredient.CODEC.encodeStart(ops, ing).getOrThrow());
             }
             obj.add("Ingredients", itemArr);
 

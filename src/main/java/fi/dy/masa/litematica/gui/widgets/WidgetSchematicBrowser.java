@@ -34,8 +34,7 @@ public class WidgetSchematicBrowser extends WidgetFileBrowserBase
 {
     protected static final FileFilter SCHEMATIC_FILTER = new FileFilterSchematics();
 
-    protected final Map<Path, SchematicMetadata> cachedMetadata = new HashMap<>();
-    protected final Map<Path, SchematicSchema> cachedVersion = new HashMap<>();
+    protected final Map<Path, Pair<SchematicSchema, SchematicMetadata>> cachedMetadata = new HashMap<>();
     protected final Map<Path, Pair<Identifier, DynamicTexture>> cachedPreviewImages = new HashMap<>();
     protected final Map<Path, MaterialListPreview> cachedMatsMetadata = new HashMap<>();
     protected final GuiSchematicBrowserBase parent;
@@ -301,7 +300,6 @@ public class WidgetSchematicBrowser extends WidgetFileBrowserBase
         this.clearPreviewImages();
         this.cachedMetadata.clear();
         this.cachedPreviewImages.clear();
-        this.cachedVersion.clear();
         this.cachedMatsMetadata.clear();
     }
 
@@ -309,54 +307,22 @@ public class WidgetSchematicBrowser extends WidgetFileBrowserBase
     @Nullable
     protected SchematicMetadata getSchematicMetadata(DirectoryEntry entry)
     {
-        Path file = entry.getDirectory().resolve(entry.name());
-        SchematicMetadata meta = this.cachedMetadata.get(file);
-
-        if (meta == null && !this.cachedMetadata.containsKey(file))
-        {
-            if (entry.name().endsWith(LitematicaSchematic.FILE_EXTENSION))
-            {
-                meta = LitematicaSchematic.readMetadataFromFile(entry.getDirectory(), entry.name());
-
-                if (meta != null)
-                {
-                    this.createPreviewImage(file, meta);
-                }
-            }
-
-            this.cachedMetadata.put(file, meta);
-        }
-
-        return meta;
+        return this.getSchematicVersionAndMetadata(entry).getRight();
     }
 
     @Nullable
     protected Pair<SchematicSchema, SchematicMetadata> getSchematicVersionAndMetadata(DirectoryEntry entry)
     {
         Path file = entry.getDirectory().resolve(entry.name());
-        SchematicMetadata meta = this.cachedMetadata.get(file);
-        SchematicSchema version = this.cachedVersion.get(file);
-
-        if (meta == null && !this.cachedMetadata.containsKey(file))
-        {
+        return this.cachedMetadata.computeIfAbsent(file, path -> {
             Pair<SchematicSchema, SchematicMetadata> pair = LitematicaSchematic.readMetadataAndVersionFromFile(entry.getDirectory(), entry.name());
-
-            if (pair != null)
+            if (pair == null) return Pair.of(null, null);
+            if (FileType.fromName(entry.name()) == FileType.LITEMATICA_SCHEMATIC)
             {
-                meta = pair.getRight();
-                version = pair.getLeft();
-
-                if (entry.name().endsWith(LitematicaSchematic.FILE_EXTENSION))
-                {
-                    this.createPreviewImage(file, meta);
-                }
-
-                this.cachedMetadata.put(file, meta);
-                this.cachedVersion.put(file, version);
+                this.createPreviewImage(path, pair.getRight());
             }
-        }
-
-        return Pair.of(version, meta);
+            return pair;
+        });
     }
 
     @Nullable
@@ -432,14 +398,8 @@ public class WidgetSchematicBrowser extends WidgetFileBrowserBase
         @Override
         public boolean accept(Path pathName)
         {
-            String name = pathName.getFileName().toString();
-
-            return  name.endsWith(".litematic") ||
-                    name.endsWith(".schem") ||
-                    name.endsWith(".schematic") ||
-                    name.endsWith(".nbt") ||
-                    name.endsWith(MaterialListCustom.JSON_FILE_EXTENSION) ||
-                    name.endsWith(MaterialListCustom.TEXT_FILE_EXTENSION);
+            FileType type = FileType.fromFile(pathName);
+            return type != FileType.INVALID && type != FileType.UNKNOWN;
         }
     }
 }

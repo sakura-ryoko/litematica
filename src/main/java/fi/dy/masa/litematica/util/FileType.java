@@ -26,6 +26,7 @@ public enum FileType implements StringRepresentable
 
 	public static FileType fromName(String fileName)
 	{
+		fileName = fileName.toLowerCase(java.util.Locale.ROOT);
 		if (fileName.endsWith(".litematic"))
 		{
 			return LITEMATICA_SCHEMATIC;
@@ -56,7 +57,7 @@ public enum FileType implements StringRepresentable
 
 	public static FileType fromFile(Path file)
 	{
-		if (Files.exists(file) && Files.isReadable(file))
+		if (file != null && Files.isRegularFile(file) && Files.isReadable(file))
 		{
 			return fromName(file.getFileName().toString());
 		}

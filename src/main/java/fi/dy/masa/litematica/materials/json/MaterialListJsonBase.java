@@ -17,13 +17,13 @@ import fi.dy.masa.malilib.util.game.RecipeBookUtils;
 public class MaterialListJsonBase
 {
     private final Holder<Item> input;
-    private final int count;
+    private final long count;
     private @Nullable MaterialListJsonEntry materialsCrafting;
     private @Nullable MaterialListJsonEntry materialsStonecutter;
     private @Nullable MaterialListJsonEntry materialsFurnace;
     private @Nullable MaterialListJsonEntry materialsRemaining;
 
-    public MaterialListJsonBase(final Holder<Item> input, final int count, @Nullable Holder<Item> prevItem, boolean craftingOnly)
+    public MaterialListJsonBase(final Holder<Item> input, final long count, @Nullable Holder<Item> prevItem, boolean craftingOnly)
     {
         this.input = input;
         this.count = count;
@@ -124,7 +124,7 @@ public class MaterialListJsonBase
         return this.input;
     }
 
-    public int getCount()
+    public long getCount()
     {
         return this.count;
     }

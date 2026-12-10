@@ -15,7 +15,6 @@ import net.minecraft.world.level.block.WeatheringCopperCollection;
 import fi.dy.masa.malilib.data.CachedTagUtils;
 import org.apache.commons.lang3.math.Fraction;
 import org.apache.commons.lang3.tuple.Pair;
-import org.apache.commons.lang3.tuple.Triple;
 import fi.dy.masa.litematica.data.CachedTagManager;
 
 public class MaterialListJsonOverrides
@@ -118,7 +117,7 @@ public class MaterialListJsonOverrides
         this.packingOverrides.add(new ResultOverride(this.add(Items.WHEAT), this.add(Items.HAY_BLOCK), by9));
     }
 
-    protected Pair<Holder<Item>, Integer> matchOverride(Holder<Item> result, Integer total)
+    protected Pair<Holder<Item>, Long> matchOverride(Holder<Item> result, long total)
     {
         for (ResultOverride map : this.overrides)
         {
@@ -131,17 +130,17 @@ public class MaterialListJsonOverrides
         return Pair.of(result, total);
     }
 
-    protected Triple<Holder<Item>, Float, Integer> matchPackingOverride(Holder<Item> result, Integer total)
+    protected Pair<Holder<Item>, Integer> matchPackingOverride(Holder<Item> result)
     {
         for (ResultOverride map : this.packingOverrides)
         {
             if (map.match(result))
             {
-                return Triple.of(map.result(), map.mulFloat(total), map.divisor());
+                return Pair.of(map.result(), map.divisor());
             }
         }
 
-        return Triple.of(result, total.floatValue(), 1);
+        return Pair.of(result, 1);
     }
 
     // Overrides for re-dying recipe's
@@ -328,7 +327,7 @@ public class MaterialListJsonOverrides
     {
         public boolean match(Holder<Item> otherItem) { return this.input().is(otherItem.unwrapKey().orElseThrow()); }
 
-        public Integer mulInt(Integer totalIn) { return totalIn * this.multiplier().intValue(); }
+        public long mulInt(long totalIn) { return Math.multiplyExact(totalIn, this.multiplier().getNumerator()) / this.divisor(); }
 
         public Float mulFloat(Integer totalIn) { return totalIn * this.multiplier().floatValue(); }
 

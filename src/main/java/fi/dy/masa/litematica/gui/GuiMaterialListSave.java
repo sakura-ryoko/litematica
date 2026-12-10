@@ -93,7 +93,7 @@ public class GuiMaterialListSave extends GuiMaterialListSaveBase implements ICom
                     String customFileName = fileName;
                     boolean shiftDown = GuiBase.isShiftDown();
 
-                    if (!customFileName.endsWith(MaterialListCustom.JSON_FILE_EXTENSION))
+                    if (!customFileName.toLowerCase(java.util.Locale.ROOT).endsWith(MaterialListCustom.JSON_FILE_EXTENSION))
                     {
                         customFileName += MaterialListCustom.JSON_FILE_EXTENSION;
                     }

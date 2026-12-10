@@ -45,6 +45,21 @@ public class MaterialListEntry
         return this.countMissing;
     }
 
+    public long getCountTotal(int multiplier)
+    {
+        return (long) this.countTotal * multiplier;
+    }
+
+    public long getCountMissing(int multiplier)
+    {
+        return multiplier == 1 ? this.countMissing : this.getCountTotal(multiplier);
+    }
+
+    public long getCountToCollect(int multiplier)
+    {
+        return Math.max(0L, this.getCountMissing(multiplier) - this.countAvailable);
+    }
+
     public int getCountMismatched()
     {
         return this.countMismatched;
