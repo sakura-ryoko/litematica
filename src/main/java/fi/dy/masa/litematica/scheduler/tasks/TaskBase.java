@@ -134,17 +134,23 @@ public abstract class TaskBase implements ITask, IInfoHudRenderer
 
     protected void updateInfoHudLinesPendingChunks(Collection<ChunkPos> pendingChunks)
     {
-        this.infoHudLines.clear();
-
-        if (pendingChunks.isEmpty() == false && this.mc.player != null)
+        List<ChunkPos> list = new ArrayList<>(pendingChunks);
+        if (!list.isEmpty() && this.mc.player != null)
         {
-            List<ChunkPos> list = new ArrayList<>(pendingChunks);
-            PositionUtils.CHUNK_POS_COMPARATOR.setReferencePosition(BlockPos.containing(this.mc.player.position()));
+            PositionUtils.CHUNK_POS_COMPARATOR.setReferencePosition(this.mc.player.blockPosition());
             PositionUtils.CHUNK_POS_COMPARATOR.setClosestFirst(true);
             list.sort(PositionUtils.CHUNK_POS_COMPARATOR);
+        }
+        this.updateInfoHudLinesSortedChunks(list);
+    }
 
+    protected void updateInfoHudLinesSortedChunks(List<ChunkPos> list)
+    {
+        this.infoHudLines.clear();
+        if (!list.isEmpty() && this.mc.player != null)
+        {
             String pre = GuiBase.TXT_WHITE + GuiBase.TXT_BOLD;
-            String title = StringUtils.translate("litematica.gui.label.task.title.remaining_chunks", this.getDisplayName(), pendingChunks.size());
+            String title = StringUtils.translate("litematica.gui.label.task.title.remaining_chunks", this.getDisplayName(), list.size());
             this.infoHudLines.add(String.format("%s%s%s", pre, title, GuiBase.TXT_RST));
 
             if (!Configs.Generic.OBFUSCATE_COORDINATES.getBooleanValue())

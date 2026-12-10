@@ -1075,7 +1075,7 @@ public class SchematicaSchematic
     {
         String fileName = fileNameIn;
 
-        if (fileName.endsWith(FILE_EXTENSION) == false)
+        if (fileName.toLowerCase(java.util.Locale.ROOT).endsWith(FILE_EXTENSION) == false)
         {
             fileName = fileName + FILE_EXTENSION;
         }

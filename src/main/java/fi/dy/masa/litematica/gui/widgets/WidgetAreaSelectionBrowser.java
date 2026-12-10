@@ -54,7 +54,7 @@ public class WidgetAreaSelectionBrowser extends WidgetFileBrowserBase
         @Override
         public boolean accept(Path entry)
         {
-            return entry.getFileName().toString().endsWith(".json");
+            return entry.getFileName().toString().toLowerCase(java.util.Locale.ROOT).endsWith(".json");
         }
     }
 }

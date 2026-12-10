@@ -264,7 +264,7 @@ public class MaterialListCustom extends MaterialListBase
     @Nullable
     public static MaterialListCustom fromFile(Path file)
     {
-        String fileName = file.getFileName().toString().toLowerCase();
+        String fileName = file.getFileName().toString().toLowerCase(java.util.Locale.ROOT);
 
         if (fileName.endsWith(JSON_FILE_EXTENSION))
         {

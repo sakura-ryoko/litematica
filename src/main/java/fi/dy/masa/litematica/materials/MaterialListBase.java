@@ -83,9 +83,7 @@ public abstract class MaterialListBase implements IMaterialList
         for (int i = 0; i < this.materialListPreFiltered.size(); ++i)
         {
             MaterialListEntry entry = this.materialListPreFiltered.get(i);
-            int countMissing = this.multiplier == 1 ? entry.getCountMissing() : this.multiplier * entry.getCountTotal();
-
-            if (entry.getCountAvailable() < countMissing)
+            if (entry.getCountToCollect(this.multiplier) > 0)
             {
                 this.materialListFiltered.add(entry);
             }

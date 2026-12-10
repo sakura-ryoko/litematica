@@ -1224,13 +1224,14 @@ public class PositionUtils
         @Override
         public int compare(ChunkPos pos1, ChunkPos pos2)
         {
-            int refX = this.referencePosition.x();
-            int refZ = this.referencePosition.z();
+            return Long.compare(this.distanceSquared(pos1), this.distanceSquared(pos2));
+        }
 
-            double dist1 = (refX - pos1.x()) * (refX - pos1.x()) + (refZ - pos1.z()) * (refZ - pos1.z());
-            double dist2 = (refX - pos2.x()) * (refX - pos2.x()) + (refZ - pos2.z()) * (refZ - pos2.z());
-
-            return Double.compare(dist1, dist2);
+        private long distanceSquared(ChunkPos pos)
+        {
+            long dx = (long) this.referencePosition.x() - pos.x();
+            long dz = (long) this.referencePosition.z() - pos.z();
+            return dx * dx + dz * dz;
         }
     }
 

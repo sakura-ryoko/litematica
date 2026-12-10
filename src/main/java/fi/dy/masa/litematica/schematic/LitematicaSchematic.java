@@ -1,5 +1,7 @@
 package fi.dy.masa.litematica.schematic;
 
+import java.io.BufferedInputStream;
+import java.io.DataInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
@@ -19,7 +21,12 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.*;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.IntTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtAccounter;
+import net.minecraft.nbt.NbtIo;
+import net.minecraft.nbt.visitors.CollectFields;
+import net.minecraft.nbt.visitors.FieldSelector;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
@@ -65,6 +72,7 @@ import fi.dy.masa.malilib.util.nbt.NbtKeys;
 import fi.dy.masa.malilib.util.nbt.NbtUtils;
 import fi.dy.masa.malilib.util.nbt.NbtView;
 import fi.dy.masa.malilib.util.position.IntBoundingBox;
+import fi.dy.masa.litematica.util.AtomicFileWriter;
 import fi.dy.masa.litematica.Litematica;
 import fi.dy.masa.litematica.config.Configs;
 import fi.dy.masa.litematica.data.DataManager;
@@ -3286,7 +3294,7 @@ public class LitematicaSchematic
 	{
 		String fileName = FileNameUtils.generateSimpleUnicodeSafeFileName(fileNameIn);
 
-		if (fileName.endsWith(FILE_EXTENSION) == false)
+		if (fileName.toLowerCase(java.util.Locale.ROOT).endsWith(FILE_EXTENSION) == false)
 		{
 			fileName = fileName + FILE_EXTENSION;
 		}
@@ -3312,16 +3320,8 @@ public class LitematicaSchematic
 				return false;
 			}
 
-			if (downgrade)
-			{
-//                NbtUtils.writeCompoundTagToCompressedFile(this.writeToNBT_v6(), fileSchematic);
-				return DataFileUtils.writeCompoundDataToCompressedNbtFile(fileSchematic, this.writeToData_v6());
-			}
-			else
-			{
-//                NbtUtils.writeCompoundTagToCompressedFile(this.writeToNBT(), fileSchematic);
-				return DataFileUtils.writeCompoundDataToCompressedNbtFile(fileSchematic, this.writeToData());
-			}
+			return AtomicFileWriter.write(fileSchematic, override, temporary ->
+					DataFileUtils.writeCompoundDataToCompressedNbtFile(temporary, downgrade ? this.writeToData_v6() : this.writeToData()));
 		}
 		catch (Throwable e)
 		{
@@ -3415,6 +3415,28 @@ public class LitematicaSchematic
 		return DataFileUtils.readCompoundDataFromNbtFile(file);
 	}
 
+	private static CompoundData readPreviewData(Path file, FileType type)
+	{
+		if (type != FileType.LITEMATICA_SCHEMATIC) return readDataFromFile(file);
+		CollectFields fields = new CollectFields(new FieldSelector(IntTag.TYPE, "Version"),
+				new FieldSelector(IntTag.TYPE, "MinecraftDataVersion"), new FieldSelector(CompoundTag.TYPE, "Metadata"));
+		NbtAccounter limit = NbtAccounter.create(1L << 31);
+		try (BufferedInputStream stream = new BufferedInputStream(Files.newInputStream(file)))
+		{
+			stream.mark(2);
+			boolean compressed = stream.read() == 0x1f && stream.read() == 0x8b;
+			stream.reset();
+			if (compressed) NbtIo.parseCompressed(stream, fields, limit);
+			else NbtIo.parse(new DataInputStream(stream), fields, limit);
+			return fields.getResult() instanceof CompoundTag tag ? DataConverterNbt.fromVanillaCompound(tag) : null;
+		}
+		catch (IOException | RuntimeException ex)
+		{
+			Litematica.LOGGER.warn("Failed to read schematic preview from {}", file, ex);
+			return null;
+		}
+	}
+
 	public static Path fileFromDirAndName(Path dir, String fileNameIn, FileType schematicType)
 	{
 		String fileName = FileNameUtils.generateSimpleUnicodeSafeFileName(fileNameIn);
@@ -3424,7 +3446,7 @@ public class LitematicaSchematic
 			fileName = FileNameUtils.generateSafeFileName(fileName);
 		}
 
-		if (fileName.endsWith(FILE_EXTENSION) == false && schematicType == FileType.LITEMATICA_SCHEMATIC)
+		if (fileName.toLowerCase(java.util.Locale.ROOT).endsWith(FILE_EXTENSION) == false && schematicType == FileType.LITEMATICA_SCHEMATIC)
 		{
 			fileName = fileName + FILE_EXTENSION;
 		}
@@ -3471,7 +3493,7 @@ public class LitematicaSchematic
 		}
 
 //        CompoundData nbt = readNbtFromFile(file);
-		CompoundData nbt = readDataFromFile(file);
+		CompoundData nbt = readPreviewData(file, type);
 
 		if (nbt != null)
 		{
@@ -3556,7 +3578,7 @@ public class LitematicaSchematic
 		}
 
 //        CompoundData nbt = readNbtFromFile(file);
-		CompoundData nbt = readDataFromFile(file);
+		CompoundData nbt = readPreviewData(file, type);
 //		System.out.printf("readMetadataAndVersionFromFile(): file [%s] // name [%s] // type [%s] // nbt? [%s]\n", file.toAbsolutePath().toString(), fileName, FileType.getString(type), nbt == null ? "null" : "has_tags");
 
 		if (nbt != null)
@@ -3643,7 +3665,7 @@ public class LitematicaSchematic
 		}
 
 //        CompoundData nbt = readNbtFromFile(file);
-		CompoundData nbt = readDataFromFile(file);
+		CompoundData nbt = readPreviewData(file, type);
 
 		if (nbt != null)
 		{

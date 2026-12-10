@@ -470,6 +470,7 @@ public class GuiMaterialList extends GuiListBase<MaterialListEntry, WidgetMateri
 
                             if (!exporter.writeCacheToFile(file, TimeFormat.RFC1123, Minecraft.getInstance()))
                             {
+                                this.parent.addMessage(MessageType.ERROR, "litematica.message.error.json_material_list_failure", fileName);
                                 file = null;
                             }
                         }
@@ -594,8 +595,9 @@ public class GuiMaterialList extends GuiListBase<MaterialListEntry, WidgetMateri
 
             for (MaterialListEntry entry : list)
             {
-                int total = entry.getCountTotal() * multiplier;
-                int missing = multiplier > 1 ? total : entry.getCountMissing();
+                long total = entry.getCountTotal(multiplier);
+                long missing = materialList.getHideAvailable() ? entry.getCountToCollect(multiplier) :
+                               entry.getCountMissing(multiplier);
                 int available = entry.getCountAvailable();
                 dump.addData(entry.getStack().getHoverName().getString(), String.valueOf(total), String.valueOf(missing), String.valueOf(available));
             }

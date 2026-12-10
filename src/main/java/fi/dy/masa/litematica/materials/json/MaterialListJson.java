@@ -1,7 +1,6 @@
 package fi.dy.masa.litematica.materials.json;
 
 import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -19,6 +18,7 @@ import net.minecraft.resources.RegistryOps;
 import net.minecraft.world.item.Item;
 
 import fi.dy.masa.litematica.Litematica;
+import fi.dy.masa.litematica.util.AtomicFileWriter;
 import fi.dy.masa.litematica.materials.MaterialListBase;
 import fi.dy.masa.litematica.materials.MaterialListEntry;
 
@@ -52,7 +52,7 @@ public class MaterialListJson
                 (entry) ->
                 {
                     Holder<Item> resultItem = entry.getStack().typeHolder();
-                    final int total = (entry.getStack().getCount() * entry.getCountTotal());
+                    final long total = Math.multiplyExact(entry.getCountTotal(materialList.getMultiplier()), entry.getStack().getCount());
                     MaterialListJsonBase base = new MaterialListJsonBase(resultItem, total, null, craftingOnly);
 
                     this.data.add(base);
@@ -81,7 +81,7 @@ public class MaterialListJson
                 (entry) ->
                 {
                     Holder<Item> resultItem = entry.getStack().typeHolder();
-                    final int total = (entry.getStack().getCount() * entry.getCountTotal());
+                    final long total = entry.getCountToCollect(materialList.getMultiplier());
                     MaterialListJsonBase base = new MaterialListJsonBase(resultItem, total, null, craftingOnly);
 
                     this.data.add(base);
@@ -102,26 +102,13 @@ public class MaterialListJson
             return false;
         }
 
-        if (Files.exists(file))
-        {
-            try
-            {
-                Files.delete(file);
-            }
-            catch (IOException err)
-            {
-                Litematica.LOGGER.error("MaterialListJson#toJson(): Exception deleting file '{}'; {}", file.toAbsolutePath().toString(), err.getLocalizedMessage());
-                return false;
-            }
-        }
-
         try
         {
-            Files.writeString(file, GSON.toJson(this.toJson(mc.level.registryAccess())));
+            AtomicFileWriter.writeString(file, GSON.toJson(this.toJson(mc.level.registryAccess())));
             Litematica.LOGGER.info("MaterialListJson#toJson(): Exported Materials file '{}' successfully.", file.toAbsolutePath().toString());
             return true;
         }
-        catch (IOException err)
+        catch (IOException | RuntimeException err)
         {
             Litematica.LOGGER.error("MaterialListJson#toJson(): Exception writing file '{}'; {}", file.toAbsolutePath().toString(), err.getLocalizedMessage());
             return false;
@@ -135,26 +122,13 @@ public class MaterialListJson
             return false;
         }
 
-        if (Files.exists(file))
-        {
-            try
-            {
-                Files.delete(file);
-            }
-            catch (IOException err)
-            {
-                Litematica.LOGGER.error("MaterialListJson#writeCacheFlatJson(): Exception deleting file '{}'; {}", file.toAbsolutePath().toString(), err.getLocalizedMessage());
-                return false;
-            }
-        }
-
         try
         {
-            Files.writeString(file, GSON.toJson(cache.toFlatJson(mc.level.registryAccess().createSerializationContext(JsonOps.INSTANCE))));
+            AtomicFileWriter.writeString(file, GSON.toJson(cache.toFlatJson(mc.level.registryAccess().createSerializationContext(JsonOps.INSTANCE))));
             Litematica.LOGGER.info("MaterialListJson#writeCacheFlatJson(): Exported Materials Cache file '{}' successfully.", file.toAbsolutePath().toString());
             return true;
         }
-        catch (IOException err)
+        catch (IOException | RuntimeException err)
         {
             Litematica.LOGGER.error("MaterialListJson#writeCacheFlatJson(): Exception writing file '{}'; {}", file.toAbsolutePath().toString(), err.getLocalizedMessage());
             return false;
@@ -168,26 +142,13 @@ public class MaterialListJson
             return false;
         }
 
-        if (Files.exists(file))
-        {
-            try
-            {
-                Files.delete(file);
-            }
-            catch (IOException err)
-            {
-                Litematica.LOGGER.error("MaterialListJson#writeCacheCombinedJson(): Exception deleting file '{}'; {}", file.toAbsolutePath().toString(), err.getLocalizedMessage());
-                return false;
-            }
-        }
-
         try
         {
-            Files.writeString(file, GSON.toJson(cache.toCombinedJson(mc.level.registryAccess().createSerializationContext(JsonOps.INSTANCE))));
+            AtomicFileWriter.writeString(file, GSON.toJson(cache.toCombinedJson(mc.level.registryAccess().createSerializationContext(JsonOps.INSTANCE))));
             Litematica.LOGGER.info("MaterialListJson#writeCacheCombinedJson(): Exported Materials Cache file '{}' successfully.", file.toAbsolutePath().toString());
             return true;
         }
-        catch (IOException err)
+        catch (IOException | RuntimeException err)
         {
             Litematica.LOGGER.error("MaterialListJson#writeCacheCombinedJson(): Exception writing file '{}'; {}", file.toAbsolutePath().toString(), err.getLocalizedMessage());
             return false;

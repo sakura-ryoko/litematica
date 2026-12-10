@@ -474,7 +474,7 @@ public class WorldUtils
         String fileName = fileNameIn;
         String extension = ".nbt";
 
-        if (fileName.endsWith(extension) == false)
+        if (fileName.toLowerCase(java.util.Locale.ROOT).endsWith(extension) == false)
         {
             fileName = fileName + extension;
         }
