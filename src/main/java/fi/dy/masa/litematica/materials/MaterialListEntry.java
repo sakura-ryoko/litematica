@@ -3,6 +3,7 @@ package fi.dy.masa.litematica.materials;
 import net.minecraft.world.item.ItemStack;
 
 import fi.dy.masa.malilib.util.data.ItemType;
+import fi.dy.masa.malilib.util.data.tag.CompoundData;
 
 public class MaterialListEntry
 {
@@ -10,11 +11,13 @@ public class MaterialListEntry
     private final int countTotal;
     private final int countMissing;
     private final int countMismatched;
+    private CompoundData data;
     private int countAvailable;
 
     public MaterialListEntry(ItemStack stack, int countTotal, int countMissing, int countMismatched, int countAvailable)
     {
-        this.item = new ItemType(stack, true, false);
+        this.item = new ItemType(stack, true, true);
+        this.data = new CompoundData();
         this.countTotal = countTotal;
         this.countMissing = countMissing;
         this.countMismatched = countMismatched;
@@ -24,6 +27,16 @@ public class MaterialListEntry
     public ItemStack getStack()
     {
         return this.item.getStack();
+    }
+
+    public void setData(CompoundData data)
+    {
+        this.data = data;
+    }
+
+    public CompoundData getData()
+    {
+        return this.data;
     }
 
     /**

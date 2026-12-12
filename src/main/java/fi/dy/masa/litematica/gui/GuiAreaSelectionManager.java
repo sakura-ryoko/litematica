@@ -209,9 +209,9 @@ public class GuiAreaSelectionManager extends GuiListBase<DirectoryEntry, WidgetD
 
 		public enum ButtonType
 		{
-			NEW_SELECTION("litematica.gui.button.area_selections.create_new_selection"),
-			FROM_PLACEMENT("litematica.gui.button.area_selections.create_selection_from_placement"),
-			UNSELECT("litematica.gui.button.area_selections.unselect");
+			NEW_SELECTION               ("litematica.gui.button.area_selections.create_new_selection"),
+			FROM_PLACEMENT              ("litematica.gui.button.area_selections.create_selection_from_placement"),
+			UNSELECT                    ("litematica.gui.button.area_selections.unselect");
 
 			private final String labelKey;
 

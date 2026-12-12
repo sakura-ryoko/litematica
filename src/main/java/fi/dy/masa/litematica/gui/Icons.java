@@ -138,7 +138,7 @@ public enum Icons implements IGuiIcon, IFileBrowserIconProvider
             case VANILLA_STRUCTURE -> FILE_ICON_VANILLA;
             case SPONGE_SCHEMATIC -> FILE_ICON_SPONGE_SCH;
             case JSON -> FILE_ICON_JSON;
-            case TEXT -> FILE_ICON_TEXT;
+//            case TEXT -> FILE_ICON_TEXT;
             default -> DUMMY;
         };
     }

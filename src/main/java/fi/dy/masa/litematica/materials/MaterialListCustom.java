@@ -270,10 +270,10 @@ public class MaterialListCustom extends MaterialListBase
         {
             return fromJsonFile(file);
         }
-        else if (fileName.endsWith(TEXT_FILE_EXTENSION))
-        {
-            return fromTextFile(file);
-        }
+//        else if (fileName.endsWith(TEXT_FILE_EXTENSION))
+//        {
+//            return fromTextFile(file);
+//        }
         else
         {
             Litematica.LOGGER.error("MaterialListCustom#fromFile: Unsupported file format '{}' - expected .json or .txt", file);

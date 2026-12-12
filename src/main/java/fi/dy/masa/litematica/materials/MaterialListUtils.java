@@ -197,6 +197,7 @@ public class MaterialListUtils
     {
         for (BlockState state : blockStatesIn.keySet())
         {
+            if (state.isAir()) { continue; }
             int count = blockStatesIn.getInt(state);
             BlockState stateToConvert = isWaterloggedBlock(state) ? getBaseBlockState(state) : state;
 
@@ -230,7 +231,7 @@ public class MaterialListUtils
 
     public static void updateAvailableCounts(List<MaterialListEntry> list, Player player)
     {
-        if (player == null) return;
+        if (player == null) { return; }
         Object2IntOpenHashMap<ItemType> playerInvItems = getInventoryItemCounts(player.getInventory());
         Object2IntOpenHashMap<ItemType> enderItems = null;
         NbtInventory ender = Registry.ENTITY_DATA_REGISTRY.chestTracker().getEnderCache();
