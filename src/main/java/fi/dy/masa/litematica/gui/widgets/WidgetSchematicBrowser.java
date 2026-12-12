@@ -18,6 +18,7 @@ import net.minecraft.resources.Identifier;
 import fi.dy.masa.malilib.gui.interfaces.ISelectionListener;
 import fi.dy.masa.malilib.gui.widgets.WidgetFileBrowserBase;
 import fi.dy.masa.malilib.render.GuiContext;
+import fi.dy.masa.malilib.util.MathUtils;
 import fi.dy.masa.malilib.util.StringUtils;
 import fi.dy.masa.malilib.util.data.Schema;
 import fi.dy.masa.litematica.Litematica;
@@ -38,8 +39,7 @@ public class WidgetSchematicBrowser extends WidgetFileBrowserBase
 
     protected final Map<Path, SchematicMetadata> cachedMetadata = new HashMap<>();
     protected final Map<Path, SchematicSchema> cachedVersion = new HashMap<>();
-    protected final Map<Path, Pair<Identifier, NativeImage>> cachedPreviewImages = new HashMap<>();
-    protected final Map<Path, Pair<Identifier, TextureResources>> cachedPreviewImageResources = new HashMap<>();
+    protected final Map<Path, PreviewImage> cachedPreviewImages = new HashMap<>();
     protected final Map<Path, MaterialListPreview> cachedMatsMetadata = new HashMap<>();
     protected final GuiSchematicBrowserBase parent;
     protected final int infoWidth;
@@ -249,14 +249,14 @@ public class WidgetSchematicBrowser extends WidgetFileBrowserBase
             */
             //y += 12;
 
-            Pair<Identifier, NativeImage> pair = this.cachedPreviewImages.get(entry.getFullPath());
+            PreviewImage previewImage = this.cachedPreviewImages.get(entry.getFullPath());
 
-            if (pair != null && pair.getRight().getPixels() != null)
+            if (previewImage != null)
             {
                 //y += 14;
                 y += 12;
 
-                int iconSize = pair.getRight().getPixels().length / pair.getRight().getWidth();
+                int iconSize = MathUtils.min(previewImage.width(), previewImage.height());
                 boolean needsScaling = height < this.infoHeight;
 
                 if (needsScaling)
@@ -266,7 +266,7 @@ public class WidgetSchematicBrowser extends WidgetFileBrowserBase
 
 //                RenderUtils.drawOutlinedBox(ctx, x + 4, y, iconSize, iconSize, 0xA0000000, COLOR_HORIZONTAL_BAR);
                 ctx.drawOutlinedBox(x + 4, y, iconSize, iconSize, 0xA0000000, COLOR_HORIZONTAL_BAR);
-                ctx.blit(GuiPipeline.TEXTURED, pair.getLeft(), x + 4, y, 0.0F, 0.0F, iconSize, iconSize, iconSize, iconSize);
+                ctx.blit(GuiPipeline.TEXTURED, previewImage.id(), x + 4, y, 0.0F, 0.0F, iconSize, iconSize, iconSize, iconSize);
             }
         }
         else        // Material List Info Panel
@@ -307,7 +307,6 @@ public class WidgetSchematicBrowser extends WidgetFileBrowserBase
         this.cachedVersion.clear();
         this.cachedMatsMetadata.clear();
         this.cachedPreviewImages.clear();
-        this.cachedPreviewImageResources.clear();
     }
 
     @Deprecated
@@ -386,15 +385,10 @@ public class WidgetSchematicBrowser extends WidgetFileBrowserBase
 
     private void clearPreviewImages()
     {
-        for (Pair<Identifier, NativeImage> pair : this.cachedPreviewImages.values())
+        for (PreviewImage previewImage : this.cachedPreviewImages.values())
         {
-            this.mc.getTextureManager().release(pair.getLeft());
-            pair.getRight().close();
-        }
-
-        for (Pair<Identifier, TextureResources> pair : this.cachedPreviewImageResources.values())
-        {
-            pair.getRight().close();
+            this.mc.getTextureManager().release(previewImage.id());
+            previewImage.image().close();
         }
     }
 
@@ -408,9 +402,8 @@ public class WidgetSchematicBrowser extends WidgetFileBrowserBase
 
             if ((size * size) == previewImageData.length)
             {
-                try
+                try (NativeImage image = new NativeImage(size, size, false))
                 {
-                    NativeImage image = new NativeImage(size, size, false);
 
                     Identifier rl = Identifier.fromNamespaceAndPath(Reference.MOD_ID, DigestUtils.sha1Hex(file.toAbsolutePath().toString()));
 //                    DynamicTexture tex = new DynamicTexture(rl::toString, image);
@@ -429,9 +422,8 @@ public class WidgetSchematicBrowser extends WidgetFileBrowserBase
 
 //                    tex.upload();
 
-                    this.cachedPreviewImages.put(file, Pair.of(rl, image));
                     TextureResources tex = TextureResources.from2dImage(rl::toString, image);
-                    this.cachedPreviewImageResources.put(file, Pair.of(rl, tex));
+                    this.cachedPreviewImages.put(file, new PreviewImage(rl, tex, image.getWidth(), image.getHeight()));
                     this.mc.getTextureManager().registerProvider(rl, new ExternalTextureProvider(tex));
                 }
                 catch (Exception e)
@@ -468,5 +460,10 @@ public class WidgetSchematicBrowser extends WidgetFileBrowserBase
                     name.endsWith(".nbt") ||
                     name.endsWith(MaterialListCustom.JSON_FILE_EXTENSION);
         }
+    }
+
+    protected record PreviewImage(Identifier id, TextureResources image, int width, int height)
+    {
+
     }
 }
