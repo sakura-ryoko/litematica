@@ -11,6 +11,7 @@ import fi.dy.masa.litematica.render.LitematicaPipelines;
 public class IrisCompat
 {
 	private static boolean isIrisLoaded = false;
+	private static boolean pipelinesRegistered = false;
 	private static String irisVersion = "";
 	public static boolean wasWarned = false;
 
@@ -23,6 +24,7 @@ public class IrisCompat
 		}
 
 		Litematica.LOGGER.info("Iris: [{}]", isIrisLoaded ? irisVersion : "N/F");
+		registerPipelines();
 	}
 
 	public static boolean hasIris()
@@ -52,7 +54,7 @@ public class IrisCompat
 
 	public static void registerPipelines()
 	{
-		if (hasIris())
+		if (hasIris() && !pipelinesRegistered && LitematicaPipelines.LEGACY_TRANSLUCENT_OFFSET != null)
 		{
 			Litematica.LOGGER.info("Assigning Litematica Pipelines to Iris Programs:");
 
@@ -69,6 +71,7 @@ public class IrisCompat
 			// LEGACY_TERRAIN_TRANSLUCENT
 			IrisApi.getInstance().assignPipeline(LitematicaPipelines.LEGACY_TRANSLUCENT, IrisProgram.TRANSLUCENT);
 			IrisApi.getInstance().assignPipeline(LitematicaPipelines.LEGACY_TRANSLUCENT_OFFSET, IrisProgram.TRANSLUCENT);
+			pipelinesRegistered = true;
 		}
 	}
 }
