@@ -16,10 +16,13 @@ import net.minecraft.world.level.block.entity.CrafterBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.SingleThreadedRandomSource;
 import net.minecraft.world.phys.Vec3;
+
+import com.google.common.collect.ImmutableList;
 import org.joml.Vector3fc;
 
 import fi.dy.masa.malilib.render.GuiContext;
 import fi.dy.masa.malilib.render.InventoryOverlayContext;
+import fi.dy.masa.malilib.render.InventoryOverlaySlot;
 import fi.dy.masa.malilib.render.InventoryOverlayType;
 import fi.dy.masa.malilib.util.data.DataBlockUtils;
 import fi.dy.masa.malilib.gui.GuiBase;
@@ -574,6 +577,36 @@ public class RenderUtils
 
         fi.dy.masa.malilib.render.InventoryOverlay.renderInventoryBackground(ctx, type, xInv, yInv, props.slotsPerRow, props.totalSlots);
         fi.dy.masa.malilib.render.InventoryOverlay.renderInventoryStacks(ctx, type, inv, xInv + props.slotOffsetX, yInv + props.slotOffsetY, props.slotsPerRow, 0, inv.getContainerSize(), disabledSlots);
+
+        return props.height + compatShift;
+    }
+
+    public static int renderInventoryOverlay(GuiContext ctx, BlockInfoAlignment align, LeftRight side, int offY,
+                                             ImmutableList<InventoryOverlaySlot> slots, InventoryOverlayType type, InventoryProperties props)
+    {
+        int xInv = 0;
+        int yInv = 0;
+        int compatShift = OverlayRenderer.calculateCompatYShift();
+
+        yInv = switch (align)
+        {
+            case CENTER ->
+            {
+                xInv = GuiUtils.getScaledWindowWidth() / 2 - (props.width / 2);
+                yield GuiUtils.getScaledWindowHeight() / 2 - props.height - offY;
+            }
+            case TOP_CENTER ->
+            {
+                xInv = GuiUtils.getScaledWindowWidth() / 2 - (props.width / 2);
+                yield offY + compatShift;
+            }
+        };
+
+        if      (side == LeftRight.LEFT)  { xInv -= (props.width / 2 + 4); }
+        else if (side == LeftRight.RIGHT) { xInv += (props.width / 2 + 4); }
+
+        fi.dy.masa.malilib.render.InventoryOverlay.renderInventoryBackground(ctx, type, xInv, yInv, props.slotsPerRow, props.totalSlots);
+        fi.dy.masa.malilib.render.InventoryOverlay.renderInventoryStacks(ctx, type, slots, xInv + props.slotOffsetX, yInv + props.slotOffsetY, props.slotsPerRow, 0, slots.size(), 0, 0);
 
         return props.height + compatShift;
     }

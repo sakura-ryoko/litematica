@@ -4,7 +4,10 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
 import javax.annotation.Nullable;
+
+import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import fi.dy.masa.litematica.config.Configs;
@@ -13,6 +16,7 @@ import fi.dy.masa.malilib.config.IConfigOptionList;
 import fi.dy.masa.malilib.config.IConfigOptionListEntry;
 import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.gui.GuiConfirmAction;
+import fi.dy.masa.malilib.gui.GuiConfirmFileDrop;
 import fi.dy.masa.malilib.gui.GuiTextInputFeedback;
 import fi.dy.masa.malilib.gui.Message.MessageType;
 import fi.dy.masa.malilib.gui.button.ButtonBase;
@@ -22,13 +26,17 @@ import fi.dy.masa.malilib.gui.button.IButtonActionListener;
 import fi.dy.masa.malilib.gui.interfaces.ISelectionListener;
 import fi.dy.masa.malilib.gui.widgets.WidgetFileBrowserBase.DirectoryEntry;
 import fi.dy.masa.malilib.interfaces.IStringConsumerFeedback;
-import com.mojang.blaze3d.platform.NativeImage;
+import fi.dy.masa.malilib.util.InfoUtils;
+import fi.dy.masa.malilib.util.StringUtils;
 import fi.dy.masa.litematica.Litematica;
 import fi.dy.masa.litematica.data.DataManager;
 import fi.dy.masa.litematica.gui.GuiMainMenu.ButtonListenerChangeMenu;
 import fi.dy.masa.litematica.materials.MaterialListCustom;
 import fi.dy.masa.litematica.schematic.LitematicaSchematic;
+import fi.dy.masa.litematica.schematic.placement.PlacementManagerDaemonHandler;
+import fi.dy.masa.litematica.schematic.placement.PlacementManagerTaskOther;
 import fi.dy.masa.litematica.util.FileType;
+import fi.dy.masa.litematica.world.SchematicWorldHandler;
 
 public class GuiSchematicManager extends GuiSchematicBrowserBase implements ISelectionListener<DirectoryEntry>
 {
@@ -99,7 +107,7 @@ public class GuiSchematicManager extends GuiSchematicBrowserBase implements ISel
 	            x = this.createButton(x, y, ButtonListener.Type.FILE_OPS);
 	            x = this.createButton(x, y, ButtonListener.Type.FILE_OPS_TYPE);
             }
-			else if (type == FileType.TEXT || type == FileType.JSON)
+			else if (type == FileType.JSON) // type == FileType.TEXT ||
             {
 	            x = this.createButton(x, y, ButtonListener.Type.MATERIAL_LIST);
 	            x = this.createButton(x, y, ButtonListener.Type.FILE_OPS);
@@ -181,7 +189,11 @@ public class GuiSchematicManager extends GuiSchematicBrowserBase implements ISel
     {
         if (previewGenerator != null)
         {
-            previewGenerator.createAndSetPreviewImage();
+	        PlacementManagerDaemonHandler.INSTANCE.addTask(new PlacementManagerTaskOther(SchematicWorldHandler::getSchematicWorld, 0, 0, () ->
+			        previewGenerator.createAndSetPreviewImage()
+	        ));
+
+			//            previewGenerator.createAndSetPreviewImage();
             previewGenerator = null;
             return true;
         }
@@ -193,6 +205,39 @@ public class GuiSchematicManager extends GuiSchematicBrowserBase implements ISel
     {
         return previewGenerator != null;
     }
+
+	// todo 26.3+
+//	@Override
+//	public boolean onMouseDropFiles(@NonNull List<Path> files)
+//	{
+//		if (this.getListWidget() != null)
+//		{
+//			Path dest;
+//
+//			if (this.getListWidget().getLastSelectedEntry() != null && Files.isDirectory(this.getListWidget().getLastSelectedEntry().getFullPath()))
+//			{
+//				dest = this.getListWidget().getLastSelectedEntry().getFullPath();
+//			}
+//			else if (this.getListWidget().getCurrentDirectory() != null && Files.isDirectory(this.getListWidget().getCurrentDirectory()))
+//			{
+//				dest = this.getListWidget().getCurrentDirectory();
+//			}
+//			else
+//			{
+//				return false;
+//			}
+//
+//			if (Files.isDirectory(dest) && Files.isWritable(dest))
+//			{
+//				FileCopierMulti copier = new FileCopierMulti(dest, this.getListWidget(), Configs.Generic.DISPLAY_FILE_OPS_FEEDBACK.getBooleanValue());
+//				GuiBase.openGui(new GuiConfirmFileDrop<>(256, "malilib.gui.title.file_drop_confirm", files, copier, WidgetSchematicBrowser.SCHEMATIC_FILTER, this,
+//				                                         "malilib.message.file_drop_confirm", files.size(), dest.toAbsolutePath().toString()));
+//				return true;
+//			}
+//		}
+//
+//		return false;
+//	}
 
     private class ExportTypeWrapper implements IConfigOptionList
     {
@@ -304,69 +349,94 @@ public class GuiSchematicManager extends GuiSchematicBrowserBase implements ISel
 				{
 					if (this.gui.editType == EditType.RENAME_SCHEMATIC)
 					{
-						LitematicaSchematic schematic = LitematicaSchematic.createFromFile(entry.getDirectory(), entry.name());
-						String oldName = schematic != null ? schematic.getMetadata().getName() : "";
-						GuiBase.openGui(new GuiTextInputFeedback(256, "litematica.gui.title.rename_schematic", oldName, this.gui, new SchematicRenamer(entry.getDirectory(), entry.name(), this.gui)));
+//						LitematicaSchematic schematic = LitematicaSchematic.createFromFile(entry.getDirectory(), entry.name());
+//						String oldName = schematic != null ? schematic.getMetadata().getName() : "";
+//						GuiBase.openGui(new GuiTextInputFeedback(256, "litematica.gui.title.rename_schematic", oldName, this.gui, new SchematicRenamer(entry.getDirectory(), entry.name(), this.gui)));
+
+						PlacementManagerDaemonHandler.INSTANCE.addTask(new PlacementManagerTaskOther(SchematicWorldHandler::getSchematicWorld, 0, 0, () ->
+								this.renameSchematicWrapper(entry, this.gui)
+						));
+
+						this.gui.addMessage(MessageType.INFO, "litematica.info.schematic_load.task_submitted", file.getFileName());
+
+						return;
 					}
 					else if (this.gui.editType == EditType.CHANGE_AUTHOR)
 					{
-						LitematicaSchematic schematic = LitematicaSchematic.createFromFile(entry.getDirectory(), entry.name());
-						String oldName = schematic != null ? schematic.getMetadata().getAuthor() : "";
-						GuiBase.openGui(new GuiTextInputFeedback(128, "litematica.gui.title.schematic_change_author", oldName, this.gui, new SchematicChangeAuthor(entry.getDirectory(), entry.name(), this.gui)));
+//						LitematicaSchematic schematic = LitematicaSchematic.createFromFile(entry.getDirectory(), entry.name());
+//						String oldName = schematic != null ? schematic.getMetadata().getAuthor() : "";
+//						GuiBase.openGui(new GuiTextInputFeedback(128, "litematica.gui.title.schematic_change_author", oldName, this.gui, new SchematicChangeAuthor(entry.getDirectory(), entry.name(), this.gui)));
+
+						PlacementManagerDaemonHandler.INSTANCE.addTask(new PlacementManagerTaskOther(SchematicWorldHandler::getSchematicWorld, 0, 0, () ->
+								this.changeAuthorSchematicWrapper(entry, this.gui)
+						));
+
+						this.gui.addMessage(MessageType.INFO, "litematica.info.schematic_load.task_submitted", file.getFileName());
+
+						return;
 					}
 					else if (this.gui.editType == EditType.SET_PREVIEW)
 					{
-						if (GuiBase.isShiftDown() && GuiBase.isCtrlDown() && GuiBase.isAltDown())
-						{
-							Path imageFile = entry.getDirectory().resolve("thumb.png");
+						AtomicBoolean useThumbnail = new AtomicBoolean(InputUtils.isShiftDown() && InputUtils.isCtrlDown() && InputUtils.isAltDown());
 
-							if (Files.exists(imageFile) && Files.isReadable(imageFile))
-							{
-								LitematicaSchematic schematic = LitematicaSchematic.createFromFile(entry.getDirectory(), entry.name());
+//						if (InputUtils.isShiftDown() && InputUtils.isCtrlDown() && InputUtils.isAltDown())
+//						{
+//							Path imageFile = entry.getDirectory().resolve("thumb.png");
+//
+//							if (Files.exists(imageFile) && Files.isReadable(imageFile))
+//							{
+//								LitematicaSchematic schematic = LitematicaSchematic.createFromFile(entry.getDirectory(), entry.name());
+//
+//								if (schematic != null)
+//								{
+//									try
+//									{
+//										InputStream inputStream = Files.newInputStream(imageFile);
+//										NativeImage image = NativeImage.read(inputStream);
+//										int x = image.getWidth() >= image.getHeight() ? (image.getWidth() - image.getHeight()) / 2 : 0;
+//										int y = image.getHeight() >= image.getWidth() ? (image.getHeight() - image.getWidth()) / 2 : 0;
+//										int longerSide = Math.min(image.getWidth(), image.getHeight());
+//										//System.out.printf("w: %d, h: %d, x: %d, y: %d\n", screenshot.getWidth(), screenshot.getHeight(), x, y);
+//										//int previewDimensions = 140;
+//										int previewDimensions = 120;
+//										NativeImage scaled = new NativeImage(previewDimensions, previewDimensions, false);
+//										image.resizeSubRectTo(x, y, longerSide, longerSide, scaled);
+//										@SuppressWarnings("deprecation")
+//										int[] pixels = scaled.makePixelArray();
+//
+//										schematic.getMetadata().setPreviewImagePixelData(pixels);
+//										schematic.getMetadata().setTimeModifiedToNow();
+//
+//										if (schematic.writeToFile(entry.getDirectory(), entry.name(), true))
+//										{
+//											InfoUtils.showGuiAndInGameMessage(MessageType.SUCCESS, "Custom preview image set");
+//										}
+//
+//										return true;
+//									}
+//									catch (Exception ignore) {}
+//								}
+//							}
+//							else
+//							{
+//								InfoUtils.showGuiAndInGameMessage(MessageType.ERROR, "Image 'thumb.png' not found");
+//								return true;
+//							}
+//							InfoUtils.showGuiAndInGameMessage(MessageType.ERROR, "Failed to set custom preview image");
+//							return true;
+//						}
+//
+//						previewGenerator = new PreviewGenerator(entry.getDirectory(), entry.name());
+//						GuiBase.openGui(null);
+//						InfoUtils.showGuiAndInGameMessage(MessageType.INFO, "litematica.info.schematic_manager.preview.set_preview_by_taking_a_screenshot");
 
-								if (schematic != null)
-								{
-									try
-									{
-										InputStream inputStream = Files.newInputStream(imageFile);
-										NativeImage image = NativeImage.read(inputStream);
-										int x = image.getWidth() >= image.getHeight() ? (image.getWidth() - image.getHeight()) / 2 : 0;
-										int y = image.getHeight() >= image.getWidth() ? (image.getHeight() - image.getWidth()) / 2 : 0;
-										int longerSide = Math.min(image.getWidth(), image.getHeight());
-										//System.out.printf("w: %d, h: %d, x: %d, y: %d\n", screenshot.getWidth(), screenshot.getHeight(), x, y);
-										//int previewDimensions = 140;
-										int previewDimensions = 120;
-										NativeImage scaled = new NativeImage(previewDimensions, previewDimensions, false);
-										image.resizeSubRectTo(x, y, longerSide, longerSide, scaled);
-										@SuppressWarnings("deprecation")
-										int[] pixels = scaled.makePixelArray();
+						PlacementManagerDaemonHandler.INSTANCE.addTask(new PlacementManagerTaskOther(SchematicWorldHandler::getSchematicWorld, 0, 0, () ->
+								this.setPreviewSchematicPreWrapper(entry, useThumbnail.get(), this.gui)
+						));
 
-										schematic.getMetadata().setPreviewImagePixelData(pixels);
-										schematic.getMetadata().setTimeModifiedToNow();
+						this.gui.addMessage(MessageType.INFO, "litematica.info.schematic_load.task_submitted", file.getFileName());
 
-										if (schematic.writeToFile(entry.getDirectory(), entry.name(), true))
-										{
-											InfoUtils.showGuiAndInGameMessage(MessageType.SUCCESS, "Custom preview image set");
-										}
-
-										return;
-									}
-									catch (Exception ignore)
-									{
-									}
-								}
-							}
-							else
-							{
-								InfoUtils.showGuiAndInGameMessage(MessageType.ERROR, "Image 'thumb.png' not found");
-								return;
-							}
-							InfoUtils.showGuiAndInGameMessage(MessageType.ERROR, "Failed to set custom preview image");
-							return;
-						}
-						previewGenerator = new PreviewGenerator(entry.getDirectory(), entry.name());
-						GuiBase.openGui(null);
-						InfoUtils.showGuiAndInGameMessage(MessageType.INFO, "litematica.info.schematic_manager.preview.set_preview_by_taking_a_screenshot");
+						return;
 					}
 				}
 				else
@@ -403,7 +473,7 @@ public class GuiSchematicManager extends GuiSchematicBrowserBase implements ISel
 					this.gui.addMessage(MessageType.ERROR, "litematica.error.schematic_manager.schematic_import.unsupported_type", file.getFileName());
 				}
 			}
-			else if (this.type == Type.MATERIAL_LIST && (fileType == FileType.JSON || fileType == FileType.TEXT))
+			else if (this.type == Type.MATERIAL_LIST && (fileType == FileType.JSON))    //  || fileType == FileType.TEXT
 			{
 				MaterialListCustom customList = MaterialListCustom.fromFile(file);
 
@@ -436,6 +506,86 @@ public class GuiSchematicManager extends GuiSchematicBrowserBase implements ISel
 					GuiBase.openGui(new GuiConfirmAction(400, "litematica.gui.title.confirm_file_deletion", deleter, this.gui, "litematica.gui.message.confirm_file_deletion", entry.name()));
 				}
 			}
+		}
+
+		private boolean renameSchematicWrapper(DirectoryEntry entry, GuiSchematicManager gui)
+		{
+			LitematicaSchematic schematic = LitematicaSchematic.createFromFile(entry.getDirectory(), entry.name());
+			String oldName = schematic != null ? schematic.getMetadata().getName() : "";
+			gui.mc.execute(() -> GuiBase.openGui(new GuiTextInputFeedback(256, "litematica.gui.title.rename_schematic", oldName, gui, new SchematicRenamer(entry.getDirectory(), entry.name(), gui))));
+			return true;
+		}
+
+		private boolean changeAuthorSchematicWrapper(DirectoryEntry entry, GuiSchematicManager gui)
+		{
+			LitematicaSchematic schematic = LitematicaSchematic.createFromFile(entry.getDirectory(), entry.name());
+			String oldName = schematic != null ? schematic.getMetadata().getAuthor() : "";
+			gui.mc.execute(() -> GuiBase.openGui(new GuiTextInputFeedback(128, "litematica.gui.title.schematic_change_author", oldName, gui, new SchematicChangeAuthor(entry.getDirectory(), entry.name(), gui))));
+			return true;
+		}
+
+		private boolean setPreviewSchematicPreWrapper(DirectoryEntry entry, boolean useThumb, GuiSchematicManager gui)
+		{
+			if (useThumb)
+			{
+				Path imageFile = entry.getDirectory().resolve("thumb.png");
+
+				if (Files.exists(imageFile) && Files.isReadable(imageFile))
+				{
+					LitematicaSchematic schematic = LitematicaSchematic.createFromFile(entry.getDirectory(), entry.name());
+
+					if (schematic != null)
+					{
+						try
+						{
+							InputStream inputStream = Files.newInputStream(imageFile);
+							NativeImage image = NativeImage.read(inputStream);
+							int x = image.getWidth() >= image.getHeight() ? (image.getWidth() - image.getHeight()) / 2 : 0;
+							int y = image.getHeight() >= image.getWidth() ? (image.getHeight() - image.getWidth()) / 2 : 0;
+							int longerSide = Math.min(image.getWidth(), image.getHeight());
+							//System.out.printf("w: %d, h: %d, x: %d, y: %d\n", screenshot.getWidth(), screenshot.getHeight(), x, y);
+							//int previewDimensions = 140;
+							int previewDimensions = 120;
+							NativeImage scaled = new NativeImage(previewDimensions, previewDimensions, false);
+							image.resizeSubRectTo(x, y, longerSide, longerSide, scaled);
+							@SuppressWarnings("deprecation")
+							int[] pixels = scaled.makePixelArray();
+
+							schematic.getMetadata().setPreviewImagePixelData(pixels);
+							schematic.getMetadata().setTimeModifiedToNow();
+
+							if (schematic.writeToFile(entry.getDirectory(), entry.name(), true))
+							{
+								InfoUtils.showGuiAndInGameMessage(MessageType.SUCCESS, "Custom preview image set");
+							}
+
+							return true;
+						}
+						catch (Exception ignore) {}
+					}
+				}
+				else
+				{
+					InfoUtils.showGuiAndInGameMessage(MessageType.ERROR, "Image 'thumb.png' not found");
+					return true;
+				}
+				InfoUtils.showGuiAndInGameMessage(MessageType.ERROR, "Failed to set custom preview image");
+				return true;
+			}
+
+//			previewGenerator = new PreviewGenerator(entry.getDirectory(), entry.name());
+//			GuiBase.openGui(null);
+//			InfoUtils.showGuiAndInGameMessage(MessageType.INFO, "litematica.info.schematic_manager.preview.set_preview_by_taking_a_screenshot");
+
+			gui.mc.execute(() -> this.setPreviewSchematicPostWrapper(entry));
+			return true;
+		}
+
+		private void setPreviewSchematicPostWrapper(DirectoryEntry entry)
+		{
+			previewGenerator = new PreviewGenerator(entry.getDirectory(), entry.name());
+			GuiBase.openGui(null);
+			InfoUtils.showGuiAndInGameMessage(MessageType.INFO, "litematica.info.schematic_manager.preview.set_preview_by_taking_a_screenshot");
 		}
 
 		public enum Type

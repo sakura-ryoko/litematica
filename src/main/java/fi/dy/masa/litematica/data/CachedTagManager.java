@@ -3,7 +3,9 @@ package fi.dy.masa.litematica.data;
 import java.util.ArrayList;
 import java.util.List;
 
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 
 import fi.dy.masa.malilib.data.CachedItemTags;
@@ -158,5 +160,25 @@ public class CachedTagManager
 		CachedItemTags.getInstance().clearEntry(GLASS_PANE_ITEMS_KEY);
 		CachedItemTags.getInstance().clearEntry(PACKED_BLOCK_ITEMS_KEY);
 		CachedItemTags.getInstance().clearEntry(UNPACKED_BLOCK_ITEMS_KEY);
+    }
+
+    public static boolean isGlassItem(Holder<Item> item)
+    {
+        return CachedItemTags.getInstance().match(GLASS_ITEMS_KEY, item);
+    }
+
+    public static boolean isGlassPaneItem(Holder<Item> item)
+    {
+        return CachedItemTags.getInstance().match(GLASS_PANE_ITEMS_KEY, item);
+    }
+
+    public static boolean isPackedBlockItem(Holder<Item> item)
+    {
+        return CachedItemTags.getInstance().match(PACKED_BLOCK_ITEMS_KEY, item);
+    }
+
+    public static boolean isUnpackedBlockItem(Holder<Item> item)
+    {
+        return CachedItemTags.getInstance().match(UNPACKED_BLOCK_ITEMS_KEY, item);
     }
 }

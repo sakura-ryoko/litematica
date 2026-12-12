@@ -12,6 +12,7 @@ import net.minecraft.world.level.Level;
 
 import fi.dy.masa.malilib.gui.Message.MessageType;
 import fi.dy.masa.malilib.util.InfoUtils;
+import fi.dy.masa.malilib.util.WorldUtils;
 import fi.dy.masa.malilib.util.position.IntBoundingBox;
 import fi.dy.masa.litematica.data.EntityDataManager;
 import fi.dy.masa.litematica.data.SchematicHolder;
@@ -74,8 +75,8 @@ public class TaskSaveSchematic extends TaskProcessChunkBase
             else if (EntityDataManager.getInstance().hasPendingChunk(pos) == false)
             {
                 ImmutableMap<@NotNull String, @NotNull IntBoundingBox> volumes = PositionUtils.getBoxesWithinChunk(pos.x(), pos.z(), this.subRegions);
-                int minY = 319;         // Invert Values
-                int maxY = -60;
+                int minY = WorldUtils.DEFAULT_MAX_WORLD_HEIGHT;         // Invert Values
+                int maxY = WorldUtils.DEFAULT_MIN_WORLD_HEIGHT;
 
                 for (Map.Entry<String, IntBoundingBox> volumeEntry : volumes.entrySet())
                 {

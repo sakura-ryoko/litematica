@@ -614,13 +614,13 @@ public class WorldSchematic extends Level
     @Override
     public int getMinY()
     {
-        return this.mc.level != null ? this.mc.level.getMinY() : -64;
+        return this.mc.level != null ? this.mc.level.getMinY() : WorldUtils.DEFAULT_MIN_WORLD_HEIGHT;
     }
 
     @Override
     public int getHeight()
     {
-        return this.mc.level != null ? this.mc.level.getHeight() : 384;
+        return this.mc.level != null ? this.mc.level.getHeight() : (-WorldUtils.DEFAULT_MIN_WORLD_HEIGHT) + WorldUtils.DEFAULT_MAX_WORLD_HEIGHT;
     }
 
     // The following HeightLimitView overrides are to work around an incompatibility with Lithium 0.7.4+

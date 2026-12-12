@@ -855,10 +855,10 @@ public class WorldRendererSchematic implements IWorldSchematicRenderer
 
             sampler = this.getGpuSampler();
 
-            if (IrisCompat.isShaderActive() && !IrisRenderingFix.INSTANCE.wasWarned)
+            if (IrisCompat.isShaderActive() && !fi.dy.masa.litematica.compat.iris.IrisCompat.hasBeenWarned())
             {
                 InfoUtils.showGuiOrInGameMessage(Message.MessageType.WARNING, "litematica.message.warn.shaders_on");
-                IrisRenderingFix.INSTANCE.wasWarned = true;
+                fi.dy.masa.litematica.compat.iris.IrisCompat.tickHasBeenWarned();
             }
 
             this.getSchematicRenderState().getBatchDraw().draw(group, sampler, this.profiler);
