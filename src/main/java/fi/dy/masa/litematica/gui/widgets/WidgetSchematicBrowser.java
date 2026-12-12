@@ -256,7 +256,7 @@ public class WidgetSchematicBrowser extends WidgetFileBrowserBase
                 //y += 14;
                 y += 12;
 
-                int iconSize = pair.getRight().getPixels().length;
+                int iconSize = pair.getRight().getPixels().length / pair.getRight().getWidth();
                 boolean needsScaling = height < this.infoHeight;
 
                 if (needsScaling)
@@ -408,8 +408,10 @@ public class WidgetSchematicBrowser extends WidgetFileBrowserBase
 
             if ((size * size) == previewImageData.length)
             {
-                try (NativeImage image = new NativeImage(size, size, false))
+                try
                 {
+                    NativeImage image = new NativeImage(size, size, false);
+
                     Identifier rl = Identifier.fromNamespaceAndPath(Reference.MOD_ID, DigestUtils.sha1Hex(file.toAbsolutePath().toString()));
 //                    DynamicTexture tex = new DynamicTexture(rl::toString, image);
 //                    this.mc.getTextureManager().register(rl, tex);
