@@ -97,8 +97,8 @@ public class MaterialCache
             }
             else
             {
-//            world.setBlock(pos, state, 0x14);
-                stack = ((IMixinAbstractBlock) state.getBlock()).litematica_getPickStack(world, pos, state, false);
+                stack = ((IMixinAbstractBlock) state.getBlock()).litematica_getPickStack(world, pos, state, true);
+//                stack = state.getCloneItemStack(world, pos, true);
             }
         }
 

@@ -836,6 +836,13 @@ public class WorldRendererSchematic implements IWorldSchematicRenderer
 
             // Disable fog in the Schematic World
             RenderSystem.setShaderFog(this.getEmptyFogBuffer());
+
+//            if (IrisCompat.isShaderActive() && !fi.dy.masa.litematica.compat.iris.IrisCompat.hasBeenWarned())
+//            {
+//                InfoUtils.showGuiOrInGameMessage(Message.MessageType.WARNING, "litematica.message.warn.shaders_on");
+//                fi.dy.masa.litematica.compat.iris.IrisCompat.tickHasBeenWarned();
+//            }
+
             this.getSchematicRenderState().getBatchDraw().draw(group, sampler, this.profiler);
             RenderSystem.setShaderFog(this.vanillaFogBuffer);
 

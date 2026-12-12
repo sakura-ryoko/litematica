@@ -42,6 +42,14 @@ import fi.dy.masa.litematica.util.ToBooleanFunction;
 public class DataManager implements IDirectoryCache
 {
     private static final DataManager INSTANCE = new DataManager();
+    public static DataManager getInstance()
+    {
+        return INSTANCE;
+    }
+    public static IDirectoryCache getDirectoryCache()
+    {
+        return INSTANCE;
+    }
 
     private static final Map<String, Path> LAST_DIRECTORIES = new HashMap<>();
     private static final ArrayList<ToBooleanFunction<Component>> CHAT_LISTENERS = new ArrayList<>();
@@ -56,6 +64,7 @@ public class DataManager implements IDirectoryCache
     private static boolean hasServuxServer;
     private static long clientTickStart;
     private boolean hasIntegratedServer = false;
+    private boolean sandboxWarning;
 
     private final SelectionManager selectionManager = new SelectionManager();
     private final SchematicPlacementManager schematicPlacementManager = new SchematicPlacementManager();
@@ -69,11 +78,7 @@ public class DataManager implements IDirectoryCache
 
     private DataManager()
     {
-    }
-
-    public static DataManager getInstance()
-    {
-        return INSTANCE;
+        this.sandboxWarning = false;
     }
 
     public void reset(boolean isLogout)
@@ -83,16 +88,12 @@ public class DataManager implements IDirectoryCache
             Litematica.debugLog("DataManager#reset() - log-out");
             this.hasIntegratedServer = false;
             this.toolItemComponents = null;
+            this.sandboxWarning = false;
         }
         else
         {
             Litematica.debugLog("DataManager#reset() - dimension change or log-in");
         }
-    }
-
-    public static IDirectoryCache getDirectoryCache()
-    {
-        return INSTANCE;
     }
 
     public static void onClientTickStart()
@@ -108,7 +109,18 @@ public class DataManager implements IDirectoryCache
     public void onWorldPre(@Nonnull RegistryAccess registryManager)
     {
         Litematica.debugLog("DataManager#onWorldPre()");
+//        getAreaSelectionsBaseDirectory();
         setToolItemComponents(Configs.Generic.TOOL_ITEM_COMPONENTS.getStringValue(), registryManager);
+    }
+
+    public boolean hasSandboxWarning()
+    {
+        return this.sandboxWarning;
+    }
+
+    public void setSandboxWarning(boolean isSandboxWarning)
+    {
+        this.sandboxWarning = isSandboxWarning;
     }
 
     public static ItemStack getToolItem()
@@ -358,22 +370,61 @@ public class DataManager implements IDirectoryCache
         getInstance().savePerDimensionData();
 
         JsonObject root = new JsonObject();
-        JsonObject objDirs = new JsonObject();
+
+        getInstance().saveLastDirectories(root);
+
+        if (!createPlacementOnLoad)
+        {
+            root.add("create_placement_on_load", new JsonPrimitive(false));
+        }
+
+        if (configGuiTab != null && configGuiTab != ConfigGuiTab.GENERIC)
+        {
+            root.add("config_gui_tab", new JsonPrimitive(configGuiTab.name()));
+        }
+
+        Path file = getCurrentStorageFile(true);
+        if (!root.isEmpty())
+        {
+            JsonUtils.writeJsonToFileAsPath(root, file);
+        }
+        else
+        {
+            if (Files.exists(file))
+            {
+                FileUtils.delete(file);
+            }
+        }
+
+        canSave = false;
+    }
+
+    private void saveLastDirectories(JsonObject root)
+    {
+        Path baseDir = getSchematicsBaseDirectory();
+        int size = LAST_DIRECTORIES.size();
+        boolean first = true;
+        JsonObject obj = new JsonObject();
 
         for (Map.Entry<String, Path> entry : LAST_DIRECTORIES.entrySet())
         {
-            objDirs.add(entry.getKey(), new JsonPrimitive(entry.getValue().toAbsolutePath().toString()));
+            if (first)
+            {
+                if (size < 2 && entry.getValue().equals(baseDir))
+                {
+                    return;
+                }
+
+                first = false;
+            }
+
+            obj.add(entry.getKey(), new JsonPrimitive(entry.getValue().toAbsolutePath().toString()));
         }
 
-        root.add("last_directories", objDirs);
-
-        root.add("create_placement_on_load", new JsonPrimitive(createPlacementOnLoad));
-        root.add("config_gui_tab", new JsonPrimitive(configGuiTab.name()));
-
-        Path file = getCurrentStorageFile(true);
-        JsonUtils.writeJsonToFileAsPath(root, file);
-
-        canSave = false;
+        if (!obj.isEmpty())
+        {
+            root.add("last_directories", obj);
+        }
     }
 
     public static void clear()
@@ -396,11 +447,26 @@ public class DataManager implements IDirectoryCache
     {
         this.schematicProjectsManager.saveCurrentProject();
         JsonObject root = this.toJson();
+        JsonObject obj = EntityDataManager.getInstance().toJson();
 
-        root.add("block_entities", EntityDataManager.getInstance().toJson());
+        if (obj != null && !obj.isEmpty())
+        {
+            root.add("block_entities", obj);
+        }
 
         Path file = getCurrentStorageFile(false);
-        JsonUtils.writeJsonToFileAsPath(root, file);
+
+        if (!root.isEmpty())
+        {
+            JsonUtils.writeJsonToFileAsPath(root, file);
+        }
+        else
+        {
+            if (Files.exists(file))
+            {
+                FileUtils.delete(file);
+            }
+        }
     }
 
     private void loadPerDimensionData()
@@ -474,24 +540,65 @@ public class DataManager implements IDirectoryCache
 
     private JsonObject toJson()
     {
-        JsonObject obj = new JsonObject();
+        JsonObject root = new JsonObject();
 
-        obj.add("selections", this.selectionManager.toJson());
-        obj.add("placements", this.schematicPlacementManager.toJson());
-        obj.add("schematic_projects_manager", this.schematicProjectsManager.toJson());
-        obj.add("operation_mode", new JsonPrimitive(this.operationMode.name()));
-        obj.add("render_range", this.renderRange.toJson());
-        obj.add("area_simple", this.areaSimple.toJson());
-        obj.add("tool_mode_data", this.toolModeDataToJson());
+        if (!this.selectionManager.isEmpty())
+        {
+            root.add("selections", this.selectionManager.toJson());
+        }
 
-        return obj;
+        if (!this.schematicPlacementManager.isEmpty())
+        {
+            root.add("placements", this.schematicPlacementManager.toJson());
+        }
+
+        if (!this.schematicProjectsManager.isEmpty())
+        {
+            root.add("schematic_projects_manager", this.schematicProjectsManager.toJson());
+        }
+
+        if (this.operationMode != ToolMode.SCHEMATIC_PLACEMENT)
+        {
+            root.add("operation_mode", new JsonPrimitive(this.operationMode.name()));
+        }
+
+        // todo 26.2+
+//        LayerRange empty = new LayerRange(null);
+//
+//        if (!this.renderRange.equals(empty))
+//        {
+            root.add("render_range", this.renderRange.toJson());
+//        }
+
+        if (!this.areaSimple.isEmpty())
+        {
+            root.add("area_simple", this.areaSimple.toJson());
+        }
+
+        if (!this.isToolModeDataEmpty())
+        {
+            root.add("tool_mode_data", this.toolModeDataToJson());
+        }
+
+        return root;
+    }
+
+    private boolean isToolModeDataEmpty()
+    {
+        return ToolModeData.DELETE.isEmpty();
     }
 
     private JsonObject toolModeDataToJson()
     {
-        JsonObject obj = new JsonObject();
-        obj.add("delete", ToolModeData.DELETE.toJson());
-        return obj;
+        JsonObject root = new JsonObject();
+
+        // I assume this was intended to save more than just the "DELETE" mode data.
+        if (!ToolModeData.DELETE.isEmpty())
+        {
+            root.add("delete", ToolModeData.DELETE.toJson());
+        }
+
+        return root;
     }
 
     private void toolModeDataFromJson(JsonObject obj)
@@ -527,20 +634,12 @@ public class DataManager implements IDirectoryCache
 
         if (!Files.exists(dir) || !Files.isDirectory(dir))
         {
-            try
+            if (Files.exists(dir))
             {
-                if (Files.exists(dir))
-                {
-                    Files.delete(dir);
-                }
+                FileUtils.delete(dir);
+            }
 
-                Files.createDirectory(dir);
-                Litematica.LOGGER.warn("getSchematicsBaseDirectory(): Created schematic directory '{}'", dir.toAbsolutePath().toString());
-            }
-            catch (Exception err)
-            {
-                Litematica.LOGGER.error("Failed to create the schematic directory '{}'; {}", dir.toAbsolutePath().toString(), err.getLocalizedMessage());
-            }
+            FileUtils.createDirectoriesIfMissing(dir);
         }
 
         if (!Files.isDirectory(dir))
@@ -563,20 +662,12 @@ public class DataManager implements IDirectoryCache
 
         if (!Files.exists(dir) || !Files.isDirectory(dir))
         {
-            try
+            if (Files.exists(dir))
             {
-                if (Files.exists(dir))
-                {
-                    Files.delete(dir);
-                }
+                FileUtils.delete(dir);
+            }
 
-                Files.createDirectory(dir);
-                Litematica.LOGGER.warn("getSchematicTransmitDirectory(): Created schematic transmit directory '{}'", dir.toAbsolutePath().toString());
-            }
-            catch (Exception err)
-            {
-                Litematica.LOGGER.error("Failed to create the schematic transmit directory '{}'; {}", dir.toAbsolutePath().toString(), err.getLocalizedMessage());
-            }
+            FileUtils.createDirectoriesIfMissing(dir);
         }
 
         if (!Files.isDirectory(dir))
@@ -611,14 +702,24 @@ public class DataManager implements IDirectoryCache
             dir = FileUtils.getRealPathIfPossible(getCurrentConfigDirectory().resolve("area_selections"));
         }
 
-        if (!Files.exists(dir))
+        if (!Files.exists(dir) || !Files.isDirectory(dir))
         {
+            if (Files.exists(dir))
+            {
+                FileUtils.delete(dir);
+            }
+
             FileUtils.createDirectoriesIfMissing(dir);
         }
 
         if (!Files.isDirectory(dir))
         {
             Litematica.LOGGER.warn("Failed to create the area selections base directory '{}'", dir.toAbsolutePath());
+        }
+
+        if (!Files.isWritable(dir))
+        {
+            Litematica.LOGGER.error("Area Selections Base directory '{}'; is not writeable.", dir.toAbsolutePath().toString());
         }
 
         return dir;
@@ -628,14 +729,24 @@ public class DataManager implements IDirectoryCache
     {
         Path dir = getCurrentConfigDirectory();
 
-        if (!Files.exists(dir))
+        if (!Files.exists(dir) || !Files.isDirectory(dir))
         {
+            if (Files.exists(dir))
+            {
+                FileUtils.delete(dir);
+            }
+
             FileUtils.createDirectoriesIfMissing(dir);
         }
 
         if (!Files.isDirectory(dir))
         {
             Litematica.LOGGER.warn("Failed to create the config directory '{}'", dir.toAbsolutePath());
+        }
+
+        if (!Files.isWritable(dir))
+        {
+            Litematica.LOGGER.error("Config directory '{}'; is not writeable.", dir.toAbsolutePath().toString());
         }
 
         return dir.resolve(StringUtils.getStorageFileName(globalData, Reference.MOD_ID + "_", ".json", "default"));

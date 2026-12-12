@@ -5,7 +5,10 @@ import fi.dy.masa.malilib.data.CachedItemTags;
 import fi.dy.masa.malilib.data.CachedTagKey;
 import java.util.ArrayList;
 import java.util.List;
+
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 
 /**
@@ -239,5 +242,40 @@ public class CachedTagManager
 		CachedItemTags.getInstance().clearEntry(GLAZED_TERRACOTTA_ITEMS_KEY);
 		CachedItemTags.getInstance().clearEntry(PACKED_BLOCK_ITEMS_KEY);
 		CachedItemTags.getInstance().clearEntry(UNPACKED_BLOCK_ITEMS_KEY);
+    }
+
+    public static boolean isGlassItem(Holder<Item> item)
+    {
+        return CachedItemTags.getInstance().match(GLASS_ITEMS_KEY, item);
+    }
+
+    public static boolean isGlassPaneItem(Holder<Item> item)
+    {
+        return CachedItemTags.getInstance().match(GLASS_PANE_ITEMS_KEY, item);
+    }
+
+    public static boolean isConcretePowderItem(Holder<Item> item)
+    {
+        return CachedItemTags.getInstance().match(CONCRETE_POWDER_ITEMS_KEY, item);
+    }
+
+    public static boolean isConcreteItem(Holder<Item> item)
+    {
+        return CachedItemTags.getInstance().match(CONCRETE_ITEMS_KEY, item);
+    }
+
+    public static boolean isGlazedTerracottaItem(Holder<Item> item)
+    {
+        return CachedItemTags.getInstance().match(GLAZED_TERRACOTTA_ITEMS_KEY, item);
+    }
+
+    public static boolean isPackedBlockItem(Holder<Item> item)
+    {
+        return CachedItemTags.getInstance().match(PACKED_BLOCK_ITEMS_KEY, item);
+    }
+
+    public static boolean isUnpackedBlockItem(Holder<Item> item)
+    {
+        return CachedItemTags.getInstance().match(UNPACKED_BLOCK_ITEMS_KEY, item);
     }
 }

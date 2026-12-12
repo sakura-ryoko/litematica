@@ -10,17 +10,16 @@ import com.google.gson.JsonObject;
 
 import net.minecraft.client.Minecraft;
 
+import fi.dy.masa.malilib.MaLiLibReference;
 import fi.dy.masa.malilib.config.ConfigUtils;
 import fi.dy.masa.malilib.config.HudAlignment;
 import fi.dy.masa.malilib.config.IConfigBase;
 import fi.dy.masa.malilib.config.IConfigHandler;
 import fi.dy.masa.malilib.config.options.*;
+import fi.dy.masa.malilib.gui.Message;
 import fi.dy.masa.malilib.hotkeys.IHotkey;
 import fi.dy.masa.malilib.registry.Registry;
-import fi.dy.masa.malilib.util.FileUtils;
-import fi.dy.masa.malilib.util.JsonUtils;
-import fi.dy.masa.malilib.util.MathUtils;
-import fi.dy.masa.malilib.util.MessageOutputType;
+import fi.dy.masa.malilib.util.*;
 import fi.dy.masa.malilib.util.i18n.i18nConfig;
 import fi.dy.masa.malilib.util.i18n.i18nManager;
 import fi.dy.masa.malilib.util.i18n.i18nMode;
@@ -34,6 +33,7 @@ import fi.dy.masa.litematica.schematic.placement.PlacementManagerDaemonHandler;
 import fi.dy.masa.litematica.selection.CornerSelectionMode;
 import fi.dy.masa.litematica.selection.SelectionMode;
 import fi.dy.masa.litematica.util.*;
+import fi.dy.masa.litematica.util.InventoryUtils;
 
 public class Configs implements IConfigHandler
 {
@@ -534,6 +534,14 @@ public class Configs implements IConfigHandler
             PlacementManagerDaemonHandler.INSTANCE.checkThreadCount(true);
             DataManager.setToolItem(Generic.TOOL_ITEM.getStringValue());
             DataManager.getInstance().setToolItemComponents(Generic.TOOL_ITEM_COMPONENTS.getStringValue(), Minecraft.getInstance().level.registryAccess());
+
+            if (Generic.CUSTOM_SCHEMATIC_BASE_DIRECTORY_ENABLED.getBooleanValue() &&
+                !DataManager.getInstance().getSchematicsBaseDirectory().startsWith(FileUtils.getMinecraftDirectory()) &&
+                MaLiLibReference.IS_SANDBOXED && !DataManager.getInstance().hasSandboxWarning())
+            {
+                InfoUtils.showGuiOrInGameMessage(Message.MessageType.WARNING, "litematica.message.warn.sandbox_enabled");
+                DataManager.getInstance().setSandboxWarning(true);
+            }
         }
 
         VoxyCompat.checkConfig();
