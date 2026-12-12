@@ -222,11 +222,16 @@ public class SchematicProjectsManager
         return false;
     }
 
+    public boolean isEmpty()
+    {
+        return this.currentProject == null;
+    }
+
     public JsonObject toJson()
     {
         JsonObject obj = new JsonObject();
 
-        if (this.currentProject != null)
+        if (!this.isEmpty())
         {
             obj.add("current_project", new JsonPrimitive(this.currentProject.getProjectFile().toAbsolutePath().toString()));
         }

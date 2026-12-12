@@ -93,6 +93,7 @@ public class TaskCountBlocksPlacement extends TaskCountBlocksBase
 
     /**
      * Only counts Pick Stack entities (Cushions, Item Frames, Armor Stands, etc.)
+     * -- This does not cause nearly as much lag as Block Entities; and usually only grabs the "client" available NBT
      */
     @Override
     protected void countEntitiesInBox(final AABB enclosingBox, final List<Entity> clientEntities, final List<Entity> schematicEntities)
@@ -118,7 +119,7 @@ public class TaskCountBlocksPlacement extends TaskCountBlocksBase
 
                     if (data != null && !data.isEmpty())
                     {
-                        MaterialListEntityInfo entityInfo = new MaterialListEntityInfo(pos, data, pickStack);
+                        MaterialListEntityInfo entityInfo = new MaterialListEntityInfo(pos, data, pickStack, true);
                         this.entitiesTotal.addTo(entityInfo, 1);
 
                         if (clientEntities.isEmpty())
@@ -158,7 +159,7 @@ public class TaskCountBlocksPlacement extends TaskCountBlocksBase
 
                                         if (data2 != null && !data2.isEmpty())
                                         {
-                                            this.entitiesMismatch.addTo(new MaterialListEntityInfo(pos2, data2, pickStack2), 1);
+                                            this.entitiesMismatch.addTo(new MaterialListEntityInfo(pos2, data2, pickStack2, false), 1);
                                         }
                                     }
 
@@ -200,7 +201,7 @@ public class TaskCountBlocksPlacement extends TaskCountBlocksBase
 
                             if (data2 != null && !data2.isEmpty())
                             {
-                                this.entitiesMismatch.addTo(new MaterialListEntityInfo(pos2, data2, pickStack2), 1);
+                                this.entitiesMismatch.addTo(new MaterialListEntityInfo(pos2, data2, pickStack2, false), 1);
                             }
                         }
                     }
@@ -209,6 +210,7 @@ public class TaskCountBlocksPlacement extends TaskCountBlocksBase
         }
     }
 
+    // TODO -- Rewrite to include the 'MaterialListEntityInfo.compare()'
     // Compare an entity Type and position only
     private boolean compareEntity(MaterialListEntityInfo info, Entity test)
     {

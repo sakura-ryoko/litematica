@@ -4,6 +4,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Collection;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
 import javax.annotation.Nullable;
 import org.jspecify.annotations.NonNull;
 
@@ -28,6 +30,7 @@ import fi.dy.masa.malilib.util.InfoUtils;
 import fi.dy.masa.malilib.util.StringUtils;
 import fi.dy.masa.malilib.util.file_ops.FileCopierMulti;
 import fi.dy.masa.malilib.util.file_ops.FileRenamer;
+import fi.dy.masa.malilib.util.input.InputUtils;
 import fi.dy.masa.litematica.config.Configs;
 import fi.dy.masa.litematica.data.DataManager;
 import fi.dy.masa.litematica.data.SchematicHolder;
@@ -36,10 +39,13 @@ import fi.dy.masa.litematica.gui.widgets.WidgetSchematicBrowser;
 import fi.dy.masa.litematica.materials.MaterialListCustom;
 import fi.dy.masa.litematica.materials.MaterialListSchematic;
 import fi.dy.masa.litematica.schematic.LitematicaSchematic;
+import fi.dy.masa.litematica.schematic.placement.PlacementManagerDaemonHandler;
+import fi.dy.masa.litematica.schematic.placement.PlacementManagerTaskOther;
 import fi.dy.masa.litematica.schematic.placement.SchematicPlacement;
 import fi.dy.masa.litematica.schematic.placement.SchematicPlacementManager;
 import fi.dy.masa.litematica.util.FileType;
 import fi.dy.masa.litematica.util.WorldUtils;
+import fi.dy.masa.litematica.world.SchematicWorldHandler;
 
 public class GuiSchematicLoad extends GuiSchematicBrowserBase implements ISelectionListener<DirectoryEntry>
 {
@@ -108,7 +114,7 @@ public class GuiSchematicLoad extends GuiSchematicBrowserBase implements ISelect
 				x += this.createButton(x, y, -1, ButtonListener.Type.RENAME_SCHEMATIC) + 4;
 				x += this.createButton(x, y, -1, ButtonListener.Type.RENAME_FILE) + 4;
 			}
-			else if (type == FileType.TEXT || type == FileType.JSON)
+			else if (type == FileType.JSON) // type == FileType.TEXT ||
 			{
 				x += this.createButton(x, y, -1, ButtonListener.Type.MATERIAL_LIST) + 4;
 				x += this.createButton(x, y, -1, ButtonListener.Type.RENAME_FILE) + 4;
@@ -218,13 +224,11 @@ public class GuiSchematicLoad extends GuiSchematicBrowserBase implements ISelect
 					return;
 				}
 
-				this.gui.setNextMessageType(MessageType.ERROR);
-				LitematicaSchematic schematic = null;
+//				this.gui.setNextMessageType(MessageType.ERROR);
 				FileType fileType = FileType.fromFile(entry.getFullPath());
-				boolean warnType = false;
 
 				// Handle custom item list files for material list button
-				if (this.type == Type.MATERIAL_LIST && (fileType == FileType.JSON || fileType == FileType.TEXT))
+				if (this.type == Type.MATERIAL_LIST && (fileType == FileType.JSON)) //  || fileType == FileType.TEXT
 				{
 					MaterialListCustom customList = MaterialListCustom.fromFile(file);
 
@@ -241,89 +245,138 @@ public class GuiSchematicLoad extends GuiSchematicBrowserBase implements ISelect
 
 					return;
 				}
+				else if (this.type == Type.RENAME_FILE)
+				{
+					FileRenamer renamer = new FileRenamer(file, this.gui.getListWidget(), Configs.Generic.DISPLAY_FILE_OPS_FEEDBACK.getBooleanValue());
+					GuiBase.openGui(new GuiTextInputFeedback(256, "litematica.gui.title.rename_file", entry.name(), this.gui, renamer));
+					return;
+				}
 
-				if (fileType == FileType.LITEMATICA_SCHEMATIC)
+				PlacementManagerDaemonHandler.INSTANCE.addTask(new PlacementManagerTaskOther(SchematicWorldHandler::getSchematicWorld, 0, 0, () ->
+						this.schematicLoadPreAction(entry, file, fileType, this.gui, this.type)
+				));
+
+				this.gui.addMessage(MessageType.INFO, "litematica.info.schematic_load.task_submitted", file.getFileName());
+			}
+		}
+
+		private boolean schematicLoadPreAction(DirectoryEntry entry, Path file, FileType fileType, GuiSchematicLoad loadGui, Type type)
+		{
+			AtomicReference<LitematicaSchematic> schematic = new AtomicReference<>(null);
+			AtomicBoolean warnType = new AtomicBoolean(false);
+
+			if (fileType == FileType.LITEMATICA_SCHEMATIC)
+			{
+				schematic.set(LitematicaSchematic.createFromFile(entry.getDirectory(), entry.name()));
+			}
+			else if (fileType == FileType.SCHEMATICA_SCHEMATIC)
+			{
+				schematic.set(WorldUtils.convertSchematicaSchematicToLitematicaSchematic(entry.getDirectory(), entry.name(), false, loadGui));
+				warnType.set(true);
+			}
+			else if (fileType == FileType.VANILLA_STRUCTURE)
+			{
+				schematic.set(WorldUtils.convertStructureToLitematicaSchematic(entry.getDirectory(), entry.name()));
+				warnType.set(true);
+			}
+			else if (fileType == FileType.SPONGE_SCHEMATIC)
+			{
+				schematic.set(WorldUtils.convertSpongeSchematicToLitematicaSchematic(entry.getDirectory(), entry.name()));
+				warnType.set(true);
+			}
+			else
+			{
+				if (loadGui.mc.gui.screen() instanceof GuiSchematicLoad)
 				{
-					schematic = LitematicaSchematic.createFromFile(entry.getDirectory(), entry.name());
-				}
-				else if (fileType == FileType.SCHEMATICA_SCHEMATIC)
-				{
-					schematic
-							= WorldUtils.convertSchematicaSchematicToLitematicaSchematic(entry.getDirectory(), entry.name(), false, this.gui);
-					warnType = true;
-				}
-				else if (fileType == FileType.VANILLA_STRUCTURE)
-				{
-					schematic = WorldUtils.convertStructureToLitematicaSchematic(entry.getDirectory(), entry.name());
-					warnType = true;
-				}
-				else if (fileType == FileType.SPONGE_SCHEMATIC)
-				{
-					schematic
-							= WorldUtils.convertSpongeSchematicToLitematicaSchematic(entry.getDirectory(), entry.name());
-					warnType = true;
+					loadGui.addMessage(MessageType.ERROR, "litematica.error.schematic_load.unsupported_type", file.getFileName());
 				}
 				else
 				{
-					this.gui.addMessage(MessageType.ERROR, "litematica.error.schematic_load.unsupported_type", file.getFileName());
+					InfoUtils.showGuiAndInGameMessage(MessageType.ERROR, "litematica.error.schematic_load.unsupported_type", file.getFileName());
 				}
 
-				if (schematic != null)
+				return false;
+			}
+
+			if (schematic.get() != null)
+			{
+				PlacementManagerDaemonHandler.INSTANCE.addTask(new PlacementManagerTaskOther(SchematicWorldHandler::getSchematicWorld, 0, 0, () ->
+						this.schematicLoadPostAction(entry, warnType.get(), file, schematic.get(), this.gui, type)
+				));
+
+				return true;
+			}
+
+			return false;
+		}
+
+		private boolean schematicLoadPostAction(DirectoryEntry entry, boolean warnType, Path file, LitematicaSchematic schematic, GuiSchematicLoad loadGui, Type type)
+		{
+			if (schematic != null)
+			{
+				if (type == Type.LOAD_SCHEMATIC)
 				{
-					if (this.type == Type.LOAD_SCHEMATIC)
-					{
-						SchematicHolder.getInstance().addSchematic(schematic, true);
-						this.gui.addMessage(MessageType.SUCCESS, "litematica.info.schematic_load.schematic_loaded", file.getFileName());
+					SchematicHolder.getInstance().addSchematic(schematic, true);
 
-						if (DataManager.getCreatePlacementOnLoad() && this.gui.mc.player != null)
-						{
-							BlockPos pos = BlockPos.containing(this.gui.mc.player.position());
-							String name = schematic.getMetadata().getName();
-							boolean enabled = GuiBase.isShiftDown() == false;
-
-							SchematicPlacementManager manager = DataManager.getSchematicPlacementManager();
-							SchematicPlacement placement
-									= SchematicPlacement.createFor(schematic, pos, name, enabled, enabled);
-							manager.addSchematicPlacement(placement, true);
-							manager.setSelectedSchematicPlacement(placement);
-						}
-					}
-					else if (this.type == Type.MATERIAL_LIST)
+					if (loadGui.mc.gui.screen() instanceof GuiSchematicLoad)
 					{
-						if (GuiBase.isShiftDown())
-						{
-							MaterialListCreator creator = new MaterialListCreator(schematic);
-							GuiStringListSelection gui = new GuiStringListSelection(schematic.getAreas()
-							                                                                 .keySet(), creator);
-							gui.setTitle(StringUtils.translate("litematica.gui.title.material_list.select_schematic_regions", schematic.getMetadata()
-							                                                                                                           .getName()));
-							gui.setParent(GuiUtils.getCurrentScreen());
-							GuiBase.openGui(gui);
-						}
-						else
-						{
-							MaterialListSchematic materialList = new MaterialListSchematic(schematic, true);
-							DataManager.setMaterialList(materialList); // Remember the last opened material list for the hotkey to (re-) open it
-							GuiBase.openGui(new GuiMaterialList(materialList));
-						}
+						loadGui.addMessage(MessageType.SUCCESS, "litematica.info.schematic_load.schematic_loaded", file.getFileName());
 					}
-					else if (this.type == Type.RENAME_SCHEMATIC)
+					else
 					{
-						String oldName = schematic.getMetadata().getName();
-						GuiBase.openGui(new GuiTextInputFeedback(256, "litematica.gui.title.rename_schematic", oldName, this.gui, new SchematicRenamer(entry.getDirectory(), entry.name(), this.gui)));
-					}
-					else if (this.type == Type.RENAME_FILE)
-					{
-						FileRenamer renamer = new FileRenamer(file, this.gui.getListWidget(), Configs.Generic.DISPLAY_FILE_OPS_FEEDBACK.getBooleanValue());
-						GuiBase.openGui(new GuiTextInputFeedback(256, "litematica.gui.title.rename_file", entry.name(), this.gui, renamer));
+						InfoUtils.showGuiAndInGameMessage(MessageType.SUCCESS, "litematica.info.schematic_load.schematic_loaded", file.getFileName());
 					}
 
-					if (warnType)
+					if (DataManager.getInstance().getCreatePlacementOnLoad() && loadGui.mc.player != null)
 					{
-						InfoUtils.showGuiOrInGameMessage(MessageType.WARNING, 15000, "litematica.message.warn.schematic_load_non_litematica");
+						BlockPos pos = BlockPos.containing(loadGui.mc.player.position());
+						String name = schematic.getMetadata().getName();
+						boolean enabled = !InputUtils.isShiftDown();
+
+						SchematicPlacementManager manager = DataManager.getSchematicPlacementManager();
+						SchematicPlacement placement = SchematicPlacement.createFor(schematic, pos, name, enabled, enabled);
+						manager.addSchematicPlacement(placement, true);
+						manager.setSelectedSchematicPlacement(placement);
+
+						return true;
 					}
+				}
+				else if (type == Type.MATERIAL_LIST)
+				{
+					if (InputUtils.isShiftDown())
+					{
+						MaterialListCreator creator = new MaterialListCreator(schematic);
+						GuiStringListSelection gui = new GuiStringListSelection(schematic.getAreas().keySet(), creator);
+						gui.setTitle(StringUtils.translate("litematica.gui.title.material_list.select_schematic_regions", schematic.getMetadata().getName()));
+						gui.setParent(GuiUtils.getCurrentScreen());
+
+						loadGui.mc.execute(() -> GuiBase.openGui(gui));
+					}
+					else
+					{
+						MaterialListSchematic materialList = new MaterialListSchematic(schematic, true);
+						DataManager.setMaterialList(materialList); // Remember the last opened material list for the hotkey to (re-) open it
+
+						loadGui.mc.execute(() -> GuiBase.openGui(new GuiMaterialList(materialList)));
+					}
+
+					return true;
+				}
+				else if (type == Type.RENAME_SCHEMATIC)
+				{
+					String oldName = schematic.getMetadata().getName();
+
+					loadGui.mc.execute(() -> GuiBase.openGui(new GuiTextInputFeedback(256, "litematica.gui.title.rename_schematic", oldName, loadGui, new SchematicRenamer(entry.getDirectory(), entry.name(), loadGui))));
+					return true;
+				}
+
+				if (warnType)
+				{
+					InfoUtils.showGuiOrInGameMessage(MessageType.WARNING, 15000, "litematica.message.warn.schematic_load_non_litematica");
 				}
 			}
+
+			return false;
 		}
 
 		private record SchematicRenamer(Path dir, String fileName, GuiSchematicLoad gui)

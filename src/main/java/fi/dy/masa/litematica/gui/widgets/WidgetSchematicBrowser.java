@@ -99,7 +99,7 @@ public class WidgetSchematicBrowser extends WidgetFileBrowserBase
         }
 
         FileType type = FileType.fromName(entry.getName());
-        boolean matType = type == FileType.JSON || type == FileType.TEXT;
+        boolean matType = type == FileType.JSON;    //  || type == FileType.TEXT
         boolean schemType = type == FileType.LITEMATICA_SCHEMATIC || type == FileType.SPONGE_SCHEMATIC || type == FileType.VANILLA_STRUCTURE || type == FileType.SCHEMATICA_SCHEMATIC;
         Pair<SchematicSchema, SchematicMetadata> metaPair = schemType ? this.getSchematicVersionAndMetadata(entry) : null;
         MaterialListPreview listData = matType ? this.getMaterialListPreview(entry) : null;
@@ -451,8 +451,7 @@ public class WidgetSchematicBrowser extends WidgetFileBrowserBase
                     name.endsWith(".schem") ||
                     name.endsWith(".schematic") ||
                     name.endsWith(".nbt") ||
-                    name.endsWith(MaterialListCustom.JSON_FILE_EXTENSION) ||
-                    name.endsWith(MaterialListCustom.TEXT_FILE_EXTENSION);
+                    name.endsWith(MaterialListCustom.JSON_FILE_EXTENSION);
         }
     }
 }

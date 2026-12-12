@@ -116,7 +116,7 @@ public class LitematicaSchematic
 	private final Path schematicFile;
 	private final FileType schematicType;
 
-	public LitematicaSchematic(Path file, CompoundData nbt, FileType type)
+	public LitematicaSchematic(@Nullable Path file, CompoundData nbt, FileType type)
 	{
 		this.readFromData(nbt);
 		this.schematicFile = file;
@@ -838,6 +838,37 @@ public class LitematicaSchematic
 
 //                    NbtUtils.putVec3dCodec(tag, posVec, "Pos");
 					DataTypeUtils.putVec3dCodec(tag, posVec, NbtKeys.POS);
+
+					// Fix Passenger Positions
+					if (tag.containsList("Passengers", Constants.NBT.TAG_COMPOUND))
+					{
+						ListData passengers = tag.getList("Passengers");
+						ListData newList = new ListData();
+						boolean changed = false;
+
+						for (int i = 0; i < passengers.size(); i++)
+						{
+							CompoundData passenger = passengers.getCompoundAt(i);
+
+							if (passenger != null && !passenger.isEmpty() &&
+								passenger.containsLenient(NbtKeys.POS))
+							{
+								Vec3 entryPos = DataTypeUtils.getVec3dCodec(passenger, NbtKeys.POS);
+								Vec3 adjPos = new Vec3(entryPos.x() - regionPosAbs.getX(), entryPos.y() - regionPosAbs.getY(), entryPos.z() - regionPosAbs.getZ());
+
+								DataTypeUtils.putVec3dCodec(passenger, adjPos, NbtKeys.POS);
+								changed = true;
+							}
+
+							newList.add(passenger);
+						}
+
+						if (changed)
+						{
+							tag.put("Passengers", newList);
+						}
+					}
+
 					list.add(new EntityInfo(posVec, tag));
 				}
 			}
@@ -973,6 +1004,37 @@ public class LitematicaSchematic
 
 //                        NbtUtils.putVec3dCodec(tag, posVec, "Pos");
 						DataTypeUtils.putVec3dCodec(tag, posVec, NbtKeys.POS);
+
+						// Fix Passenger Positions
+						if (tag.containsList("Passengers", Constants.NBT.TAG_COMPOUND))
+						{
+							ListData passengers = tag.getList("Passengers");
+							ListData newList = new ListData();
+							boolean changed = false;
+
+							for (int i = 0; i < passengers.size(); i++)
+							{
+								CompoundData passenger = passengers.getCompoundAt(i);
+
+								if (passenger != null && !passenger.isEmpty() &&
+									passenger.containsLenient(NbtKeys.POS))
+								{
+									Vec3 entryPos = DataTypeUtils.getVec3dCodec(passenger, NbtKeys.POS);
+									Vec3 adjPos = new Vec3(entryPos.x() - regionPosAbs.getX(), entryPos.y() - regionPosAbs.getY(), entryPos.z() - regionPosAbs.getZ());
+
+									DataTypeUtils.putVec3dCodec(passenger, adjPos, NbtKeys.POS);
+									changed = true;
+								}
+
+								newList.add(passenger);
+							}
+
+							if (changed)
+							{
+								tag.put("Passengers", newList);
+							}
+						}
+
 						list.add(new EntityInfo(posVec, tag));
 						existingEntities.add(uuid);
 					}
@@ -3143,7 +3205,7 @@ public class LitematicaSchematic
 			type = FileType.fromFile(file);
 		}
 
-		if (type == FileType.INVALID || type == FileType.TEXT || type == FileType.JSON)
+		if (type == FileType.INVALID || type == FileType.JSON)  // || type == FileType.TEXT
 		{
 			return null;
 		}

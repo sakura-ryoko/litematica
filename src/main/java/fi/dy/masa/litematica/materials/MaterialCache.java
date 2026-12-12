@@ -1,6 +1,8 @@
 package fi.dy.masa.litematica.materials;
 
+import java.util.HashMap;
 import java.util.IdentityHashMap;
+import java.util.Map;
 import java.util.Optional;
 import javax.annotation.Nullable;
 import com.google.common.collect.ImmutableList;
@@ -31,8 +33,8 @@ public class MaterialCache
 
     protected final IdentityHashMap<BlockState, ItemStack> buildItemsForStates = new IdentityHashMap<>();
     protected final IdentityHashMap<BlockState, ItemStack> displayItemsForStates = new IdentityHashMap<>();
-    protected final IdentityHashMap<MaterialListEntityInfo, ItemStack> buildItemsForEntities = new IdentityHashMap<>();
-    protected final IdentityHashMap<MaterialListEntityInfo, ItemStack> displayItemsForEntities = new IdentityHashMap<>();
+    protected final HashMap<MaterialListEntityInfo, ItemStack> buildItemsForEntities = new HashMap<>();
+    protected final HashMap<MaterialListEntityInfo, ItemStack> displayItemsForEntities = new HashMap<>();
 
     private MaterialCache() { }
 
@@ -82,7 +84,7 @@ public class MaterialCache
     {
         ItemStack stack = this.buildItemsForEntities.get(info);
 
-        if (stack == null || ItemUtils.isStale(stack))
+        if (stack == null)
         {
             stack = this.getItemForEntityFromWorld(info, world, true);
         }
@@ -106,7 +108,7 @@ public class MaterialCache
     {
         ItemStack stack = this.displayItemsForEntities.get(info);
 
-        if (stack == null || ItemUtils.isStale(stack))
+        if (stack == null)
         {
             stack = this.getItemForEntityFromWorld(info, false);
         }
@@ -131,7 +133,8 @@ public class MaterialCache
             }
             else
             {
-                stack = ((IMixinAbstractBlock) state.getBlock()).litematica_getPickStack(world, pos, state, false);
+                stack = ((IMixinAbstractBlock) state.getBlock()).litematica_getPickStack(world, pos, state, true);
+//                stack = state.getCloneItemStack(world, pos, true);
             }
         }
 
@@ -181,7 +184,7 @@ public class MaterialCache
 
                 if (stack != null && !stack.isEmpty())
                 {
-                    info = new MaterialListEntityInfo(info.pos(), info.data(), stack.copy());
+                    info = new MaterialListEntityInfo(info.pos(), info.data(), stack.copy(), info.hasData());
                 }
             }
         }
@@ -201,6 +204,32 @@ public class MaterialCache
         }
 
         return stack;
+    }
+
+    public BlockState getReverseState(ItemStack stack)
+    {
+        for (Map.Entry<BlockState, ItemStack> entry : this.buildItemsForStates.entrySet())
+        {
+            if (ItemStack.isSameItemSameComponents(entry.getValue(),  stack))
+            {
+                return entry.getKey();
+            }
+        }
+
+        return null;
+    }
+
+    public MaterialListEntityInfo getReverseEntityInfo(ItemStack stack)
+    {
+        for (Map.Entry<MaterialListEntityInfo, ItemStack> entry : this.buildItemsForEntities.entrySet())
+        {
+            if (ItemStack.isSameItemSameComponents(entry.getValue(),  stack))
+            {
+                return entry.getKey();
+            }
+        }
+
+        return null;
     }
 
     public boolean requiresMultipleItems(BlockState state)

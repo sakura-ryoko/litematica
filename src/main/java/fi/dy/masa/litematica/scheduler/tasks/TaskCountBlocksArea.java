@@ -33,6 +33,7 @@ public class TaskCountBlocksArea extends TaskCountBlocksBase
 
     /**
      * Only counts Pick Stack entities (Cushions, Item Frames, Armor Stands, etc.)
+     * -- This does not cause nearly as much lag as Block Entities; and usually only grabs the "client" available NBT
      */
     @Override
     protected void countEntitiesInBox(final AABB aabb, final List<Entity> clientEntities, final List<Entity> schematicEntities)
@@ -41,19 +42,26 @@ public class TaskCountBlocksArea extends TaskCountBlocksBase
         {
             if (aabb.contains(entry.position()))
             {
-                ItemStack pickStack = entry.getPickResult();
+//                ItemStack pickStack = entry.getPickResult();
+//
+//                if (pickStack != null && !pickStack.isEmpty())
+//                {
+//                    NbtView view = NbtView.getWriter(this.clientWorld.registryAccess());
+//                    entry.save(view.getWriter());
+//                    Vec3 pos = entry.position();
+//                    CompoundData data = view.readData();
+//
+//                    if (data != null && !data.isEmpty())
+//                    {
+//                        this.entitiesTotal.addTo(new MaterialListEntityInfo(pos, data, pickStack), 1);
+//                    }
+//                }
 
-                if (pickStack != null && !pickStack.isEmpty())
+                MaterialListEntityInfo info = MaterialListEntityInfo.create(this.clientWorld, entry);
+
+                if (info != null)
                 {
-                    NbtView view = NbtView.getWriter(this.clientWorld.registryAccess());
-                    entry.save(view.getWriter());
-                    Vec3 pos = entry.position();
-                    CompoundData data = view.readData();
-
-                    if (data != null && !data.isEmpty())
-                    {
-                        this.entitiesTotal.addTo(new MaterialListEntityInfo(pos, data, pickStack), 1);
-                    }
+                    this.entitiesTotal.addTo(info, 1);
                 }
             }
         }

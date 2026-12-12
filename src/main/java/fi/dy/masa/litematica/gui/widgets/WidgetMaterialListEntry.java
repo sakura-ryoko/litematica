@@ -11,7 +11,9 @@ import fi.dy.masa.malilib.gui.button.ButtonGeneric;
 import fi.dy.masa.malilib.gui.button.IButtonActionListener;
 import fi.dy.masa.malilib.gui.widgets.WidgetListEntrySortable;
 import fi.dy.masa.malilib.render.RenderUtils;
+import fi.dy.masa.malilib.util.InventoryUtils;
 import fi.dy.masa.malilib.util.StringUtils;
+import fi.dy.masa.malilib.util.input.InputUtils;
 import fi.dy.masa.litematica.gui.Icons;
 import fi.dy.masa.litematica.materials.MaterialListBase;
 import fi.dy.masa.litematica.materials.MaterialListBase.SortCriteria;
@@ -155,30 +157,7 @@ public class WidgetMaterialListEntry extends WidgetListEntrySortable<MaterialLis
         switch (column)
         {
             case 0:
-                // Blame AI for this mess
-//                // Column 0 cycles between NAME and CACHE_ORDER
-//                SortCriteria currentCriteria = this.materialList.getSortCriteria();
-//                if (currentCriteria == SortCriteria.NAME)
-//                {
-//                    this.materialList.setSortCriteria(SortCriteria.CACHE_ORDER);
-//                }
-//                else if (currentCriteria == SortCriteria.CACHE_ORDER)
-//                {
-//                    // If already on CACHE_ORDER, toggle reverse (or go back to NAME if reversed)
-//                    if (!this.materialList.getSortInReverse())
-//                    {
-//                        this.materialList.setSortCriteria(SortCriteria.CACHE_ORDER); // toggles reverse
-//                    }
-//                    else
-//                    {
-//                        this.materialList.setSortCriteria(SortCriteria.NAME);
-//                    }
-//                }
-//                else
-//                {
-                    // From any other sort, clicking column 0 goes to NAME
                 this.materialList.setSortCriteria(SortCriteria.NAME);
-//                }
                 break;
             case 1:
                 this.materialList.setSortCriteria(SortCriteria.COUNT_TOTAL);
@@ -272,8 +251,13 @@ public class WidgetMaterialListEntry extends WidgetListEntrySortable<MaterialLis
     {
         if (this.entry != null)
         {
+            if (InputUtils.isAltDown() && InventoryUtils.hasDataItems(this.entry.getData()))
+            {
+                RenderUtils.renderDataItemsPreview(ctx, this.entry.getStack(), this.entry.getData(), mouseX, mouseY, false);
+            }
+
 //            ctx.getMatrices().push();
-			ctx.pose().translate(0, 0);    // , 200
+            ctx.pose().translate(0, 0);    // , 200
 
             String header1 = GuiBase.TXT_BOLD + StringUtils.translate(HEADERS[0]);
             String header2 = GuiBase.TXT_BOLD + StringUtils.translate(HEADERS[1]);
@@ -287,7 +271,7 @@ public class WidgetMaterialListEntry extends WidgetListEntrySortable<MaterialLis
             String strCountTotal = this.getFormattedCountString(total, stack.getMaxStackSize());
             String strCountMissing = this.getFormattedCountString(missing, stack.getMaxStackSize());
 
-            int w1 = Math.max(this.getStringWidth(header1)       , Math.max(this.getStringWidth(header2)      , this.getStringWidth(header3)));
+            int w1 = Math.max(this.getStringWidth(header1), Math.max(this.getStringWidth(header2), this.getStringWidth(header3)));
             int w2 = Math.max(this.getStringWidth(stackName) + 20, Math.max(this.getStringWidth(strCountTotal), this.getStringWidth(strCountMissing)));
             int totalWidth = w1 + w2 + 60;
 
@@ -309,7 +293,7 @@ public class WidgetMaterialListEntry extends WidgetListEntrySortable<MaterialLis
             int y1 = y;
             y += 4;
 
-            this.drawString(ctx, x1     , y, 0xFFFFFFFF, header1);
+            this.drawString(ctx, x1, y, 0xFFFFFFFF, header1);
             this.drawString(ctx, x2 + 20, y, 0xFFFFFFFF, stackName);
             y += 16;
 
@@ -323,7 +307,7 @@ public class WidgetMaterialListEntry extends WidgetListEntrySortable<MaterialLis
             RenderUtils.drawRect(ctx, x2, y1, 16, 16, 0x20FFFFFF); // light background for the item
 
             //mc.getRenderItem().zLevel += 100;
-			ctx.renderItem(stack, x2, y1);
+            ctx.renderItem(stack, x2, y1);
             //mc.getRenderItem().renderItemOverlayIntoGUI(mc.fontRenderer, stack, x1, y, null);
             //mc.getRenderItem().zLevel -= 100;
 

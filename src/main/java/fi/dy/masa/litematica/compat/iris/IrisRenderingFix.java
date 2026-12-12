@@ -1,8 +1,9 @@
 package fi.dy.masa.litematica.compat.iris;
 
+@Deprecated
 public class IrisRenderingFix
 {
-	public static final IrisRenderingFix INSTANCE = new IrisRenderingFix();
+//	public static final IrisRenderingFix INSTANCE = new IrisRenderingFix();
 //	private final Minecraft mc;
 //	private final CameraRenderState state;
 //	private Camera camera;
@@ -10,7 +11,7 @@ public class IrisRenderingFix
 //	private GpuBufferSlice fogBuffer;
 //	private ProfilerFiller profiler;
 //	public boolean wasCalled = false;
-	public boolean wasWarned = false;
+//	public boolean wasWarned = false;
 
 	private IrisRenderingFix()
 	{

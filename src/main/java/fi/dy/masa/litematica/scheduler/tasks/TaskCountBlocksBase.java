@@ -1,6 +1,7 @@
 package fi.dy.masa.litematica.scheduler.tasks;
 
 import java.util.List;
+import java.util.Objects;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 
 import net.minecraft.core.BlockPos;
@@ -10,9 +11,11 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 
+import fi.dy.masa.malilib.util.WorldUtils;
 import fi.dy.masa.malilib.util.position.IntBoundingBox;
 import fi.dy.masa.malilib.util.position.LayerRange;
 import fi.dy.masa.litematica.data.DataManager;
+import fi.dy.masa.litematica.data.EntityDataManager;
 import fi.dy.masa.litematica.materials.IMaterialList;
 import fi.dy.masa.litematica.materials.MaterialListEntityInfo;
 import fi.dy.masa.litematica.materials.MaterialListEntry;
@@ -20,6 +23,7 @@ import fi.dy.masa.litematica.materials.MaterialListUtils;
 import fi.dy.masa.litematica.render.infohud.InfoHud;
 import fi.dy.masa.litematica.util.BlockInfoListType;
 import fi.dy.masa.litematica.util.EntityUtils;
+import fi.dy.masa.litematica.util.PositionUtils;
 import fi.dy.masa.litematica.util.SchematicWorldRefresher;
 
 public abstract class TaskCountBlocksBase extends TaskProcessChunkBase
@@ -52,6 +56,53 @@ public abstract class TaskCountBlocksBase extends TaskProcessChunkBase
     @Override
     protected boolean canProcessChunk(ChunkPos pos)
     {
+        // todo - Using this can cause massive lag spikes with large storage heavy schematics;
+        //  so disable the mass-entity data query also
+//        if (!Configs.Generic.MATERIAL_LIST_BLOCK_ENTITY_DATA.getBooleanValue())
+//        {
+//            return this.areSurroundingChunksLoaded(pos, this.clientWorld, 0);
+//        }
+//
+//        // Request entity data from Servux, if the ClientWorld matches, and treat it as not yet loaded
+//        if ((EntityDataManager.getInstance().hasServuxServer() ||
+//            EntityDataManager.getInstance().getIfReceivedBackupPackets()) &&
+//            Objects.equals(EntityDataManager.getInstance().getBestWorld(), this.clientWorld))
+//        {
+//            if (EntityDataManager.getInstance().hasCompletedChunk(pos))
+//            {
+//                return this.areSurroundingChunksLoaded(pos, this.clientWorld, 0);
+//            }
+//            else if (EntityDataManager.getInstance().hasPendingChunk(pos) == false)
+//            {
+//                int minY = WorldUtils.DEFAULT_MAX_WORLD_HEIGHT;         // Invert Values
+//                int maxY = WorldUtils.DEFAULT_MIN_WORLD_HEIGHT;
+//
+//                for (IntBoundingBox bb : this.getBoxesInChunk(pos))
+//                {
+//                    minY = Math.min(bb.minY(), minY);
+//                    maxY = Math.max(bb.maxY(), maxY);
+//                }
+//
+//                if (this.areSurroundingChunksLoaded(pos, this.clientWorld, 0))
+//                {
+//                    if (EntityDataManager.getInstance().hasServuxServer())
+//                    {
+//                        EntityDataManager.getInstance().requestServuxBulkEntityData(pos, minY, maxY);
+//                    }
+//                    else if (EntityDataManager.getInstance().getIfReceivedBackupPackets())
+//                    {
+//                        EntityDataManager.getInstance().requestBackupBulkEntityData(pos, minY, maxY);
+//                    }
+//                }
+//                else
+//                {
+//                    return false;
+//                }
+//            }
+//
+//            return false;
+//        }
+
         return this.areSurroundingChunksLoaded(pos, this.clientWorld, 0);
     }
 

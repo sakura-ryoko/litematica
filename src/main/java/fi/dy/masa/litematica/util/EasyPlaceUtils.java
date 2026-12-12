@@ -475,6 +475,7 @@ public class EasyPlaceUtils
 		BlockState stateSchematic = schematicWorld.getBlockState(targetBlockPos);
 		BlockState stateClient = world.getBlockState(targetBlockPos);
 		ItemStack requiredStack = MaterialCache.getInstance().getRequiredBuildItemForState(stateSchematic, schematicWorld, targetBlockPos);
+        // Ignore's if item is a block entity for the most part (ie; no inventory etc.)
 
 		if (stateSchematic.is(BlockTags.AIR))
 		{

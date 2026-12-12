@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import javax.annotation.Nullable;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 
 import net.minecraft.client.Minecraft;
@@ -27,6 +28,7 @@ import fi.dy.masa.malilib.util.nbt.NbtInventory;
 import fi.dy.masa.malilib.util.nbt.NbtView;
 import fi.dy.masa.litematica.Litematica;
 import fi.dy.masa.litematica.config.Configs;
+import fi.dy.masa.litematica.data.CachedTagManager;
 import fi.dy.masa.litematica.schematic.LitematicaSchematic;
 import fi.dy.masa.litematica.schematic.container.LitematicaBlockStateContainer;
 import fi.dy.masa.litematica.world.SchematicWorldHandler;
@@ -88,13 +90,28 @@ public class MaterialListUtils
             countAvailable += enderItems != null ? enderItems.getInt(type) : 0;
 
             // For custom item lists, total = missing (no placement state to compare against)
-            list.add(new MaterialListEntry(
-                type.getStack().copy(),
-                count,           // countTotal
-                count,           // countMissing (all items are "missing" since nothing is placed)
-                0,               // countMismatched (not applicable for custom lists)
-                countAvailable   // countAvailable (from player inventory)
-            ));
+            MaterialListEntry matEntry = new MaterialListEntry(type.getStack().copy(),
+                                                               count,           // countTotal
+                                                               count,           // countMissing (all items are "missing" since nothing is placed)
+                                                               0,               // countMismatched (not applicable for custom lists)
+                                                               countAvailable   // countAvailable (from player inventory)
+            );
+
+            MaterialCache cache = MaterialCache.getInstance();
+//            MaterialListBlockEntityInfo blockInfo = cache.getReverseBlockEntityInfo(type.getStack());
+            MaterialListEntityInfo entityInfo = cache.getReverseEntityInfo(type.getStack());
+
+//            if (blockInfo != null)
+//            {
+//                matEntry.setData(blockInfo.data().copy());
+//            }
+//            else
+            if (entityInfo != null)
+            {
+                matEntry.setData(entityInfo.data().copy());
+            }
+
+            list.add(matEntry);
         }
 
         return list;
@@ -153,7 +170,7 @@ public class MaterialListUtils
                             // Ignore entities without a Pick Stack (i.e. Only read Cushions, Item Frames, Paintings, etc.)
                             if (pickStack != null && !pickStack.isEmpty())
                             {
-                                entitiesTotal.addTo(new MaterialListEntityInfo(info.posVec(), data, pickStack.copy()), 1);
+                                entitiesTotal.addTo(new MaterialListEntityInfo(info.posVec(), data, pickStack.copy(), true), 1);
                             }
                         }
                     }
@@ -216,23 +233,27 @@ public class MaterialListUtils
                 {
                     final int enderCount = enderItems != null ? enderItems.getInt(type) : 0;
 
-                    list.add(new MaterialListEntry(type.getStack().copy(),
-                                                   itemTypesTotal.getInt(type),
-                                                   itemTypesMissing.getInt(type),
-                                                   itemTypesMismatch.getInt(type),
-                                                   playerInvItems.getInt(type) + enderCount
-                    ));
+//                    list.add(new MaterialListEntry(type.getStack().copy(),
+//                                                   itemTypesTotal.getInt(type),
+//                                                   itemTypesMissing.getInt(type),
+//                                                   itemTypesMismatch.getInt(type),
+//                                                   playerInvItems.getInt(type) + enderCount
+//                    ));
+
+                    list.add(overrideCountAvailable(itemTypesTotal, itemTypesMissing, itemTypesMismatch, playerInvItems, enderItems, type, cache));
                 }
             }
             else
             {
                 for (ItemType type : itemTypesTotal.keySet())
                 {
-                    list.add(new MaterialListEntry(type.getStack().copy(),
-                                                   itemTypesTotal.getInt(type),
-                                                   itemTypesMissing.getInt(type),
-                                                   itemTypesMismatch.getInt(type),
-                                                   0));
+//                    list.add(new MaterialListEntry(type.getStack().copy(),
+//                                                   itemTypesTotal.getInt(type),
+//                                                   itemTypesMissing.getInt(type),
+//                                                   itemTypesMismatch.getInt(type),
+//                                                   0));
+
+                    list.add(overrideCountAvailable(itemTypesTotal, itemTypesMissing, itemTypesMismatch, null, null, type, cache));
                 }
             }
         }
@@ -240,10 +261,56 @@ public class MaterialListUtils
         return list;
     }
 
-    private static void convertEntitiesToStacks(
-            Object2IntOpenHashMap<MaterialListEntityInfo> entitiesIn,
-            Object2IntOpenHashMap<ItemType> itemTypesOut,
-            MaterialCache cache)
+    private static MaterialListEntry overrideCountAvailable(Object2IntOpenHashMap<ItemType> itemTypesTotal,
+                                                            Object2IntOpenHashMap<ItemType> itemTypesMissing,
+                                                            Object2IntOpenHashMap<ItemType> itemTypesMismatch,
+                                                            @Nullable Object2IntOpenHashMap<ItemType> playerInvItems,
+                                                            @Nullable Object2IntOpenHashMap<ItemType> enderItems,
+                                                            ItemType entry, MaterialCache cache)
+    {
+        int playerCount;
+        int enderCount;
+        ItemStack stack;
+
+//        if (Configs.Generic.MATERIAL_LIST_IGNORE_ENTITY_DATA.getBooleanValue() &&
+//                !entry.getStack().getComponentsPatch().isEmpty() &&
+//                !CachedTagManager.isOnEntityDataWhitelist(entry.getStack().typeHolder()))
+//        {
+//            stack = new ItemStack(entry.getStack().getItem(), entry.getStack().count());
+//            ItemType overrideEntry = new ItemType(stack, true, false);
+//
+//            playerCount = playerInvItems != null ? playerInvItems.getInt(overrideEntry) : 0;
+//            enderCount = enderItems != null ? enderItems.getInt(overrideEntry) : 0;
+//        }
+//        else
+//        {
+            stack = entry.getStack();
+
+            playerCount = playerInvItems != null ? playerInvItems.getInt(entry) : 0;
+            enderCount = enderItems != null ? enderItems.getInt(entry) : 0;
+//        }
+
+        MaterialListEntry matEntry = new MaterialListEntry(stack,
+                                                           itemTypesTotal.getInt(entry),
+                                                           itemTypesMissing.getInt(entry),
+                                                           itemTypesMismatch.getInt(entry),
+                                                           playerCount + enderCount
+        );
+
+//        MaterialListBlockEntityInfo blockInfo = cache.getReverseBlockEntityInfo(stack);
+        MaterialListEntityInfo entityInfo = cache.getReverseEntityInfo(stack);
+
+        if (entityInfo != null)
+        {
+            matEntry.setData(entityInfo.data().copy());
+        }
+
+        return matEntry;
+    }
+
+    private static void convertEntitiesToStacks(Object2IntOpenHashMap<MaterialListEntityInfo> entitiesIn,
+                                                Object2IntOpenHashMap<ItemType> itemTypesOut,
+                                                MaterialCache cache)
     {
         for (MaterialListEntityInfo entry : entitiesIn.keySet())
         {
@@ -283,13 +350,13 @@ public class MaterialListUtils
         return false;
     }
 
-    private static void convertStatesToStacks(
-            Object2IntOpenHashMap<BlockState> blockStatesIn,
-            Object2IntOpenHashMap<ItemType> itemTypesOut,
-            MaterialCache cache)
+    private static void convertStatesToStacks(Object2IntOpenHashMap<BlockState> blockStatesIn,
+                                              Object2IntOpenHashMap<ItemType> itemTypesOut,
+                                              MaterialCache cache)
     {
         for (BlockState state : blockStatesIn.keySet())
         {
+            if (state.isAir()) { continue; }
             int count = blockStatesIn.getInt(state);
             BlockState stateToConvert = isWaterloggedBlock(state) ? getBaseBlockState(state) : state;
 
@@ -323,7 +390,7 @@ public class MaterialListUtils
 
     public static void updateAvailableCounts(List<MaterialListEntry> list, Player player)
     {
-        if (player == null) return;
+        if (player == null) { return; }
         Object2IntOpenHashMap<ItemType> playerInvItems = getInventoryItemCounts(player.getInventory());
         Object2IntOpenHashMap<ItemType> enderItems = null;
         NbtInventory ender = Registry.ENTITY_DATA_REGISTRY.chestTracker().getEnderCache();
