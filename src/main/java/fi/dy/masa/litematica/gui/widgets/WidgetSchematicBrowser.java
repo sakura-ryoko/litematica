@@ -63,11 +63,11 @@ public class WidgetSchematicBrowser extends WidgetFileBrowserBase
     }
 
     @Override
-    public void onClose()
+    public void removed()
     {
-        super.onClose();
+        super.removed();
 
-        this.clearPreviewImages();
+        this.clearSchematicMetadataCache();
     }
 
     @Override
@@ -306,7 +306,6 @@ public class WidgetSchematicBrowser extends WidgetFileBrowserBase
         this.cachedMetadata.clear();
         this.cachedVersion.clear();
         this.cachedMatsMetadata.clear();
-        this.cachedPreviewImages.clear();
     }
 
     @Deprecated
@@ -390,6 +389,8 @@ public class WidgetSchematicBrowser extends WidgetFileBrowserBase
             this.mc.getTextureManager().release(previewImage.id());
             previewImage.image().close();
         }
+
+        this.cachedPreviewImages.clear();
     }
 
     private void createPreviewImage(Path file, SchematicMetadata meta)
@@ -404,7 +405,6 @@ public class WidgetSchematicBrowser extends WidgetFileBrowserBase
             {
                 try (NativeImage image = new NativeImage(size, size, false))
                 {
-
                     Identifier rl = Identifier.fromNamespaceAndPath(Reference.MOD_ID, DigestUtils.sha1Hex(file.toAbsolutePath().toString()));
 //                    DynamicTexture tex = new DynamicTexture(rl::toString, image);
 //                    this.mc.getTextureManager().register(rl, tex);
