@@ -61,6 +61,9 @@ public class PositionUtils
     private static final Vec3i[] EDGE_NEIGHBOR_OFFSETS_YP_ZP = new Vec3i[] { new Vec3i( 0,  0,  0), new Vec3i( 0,  1,  0), new Vec3i( 0,  0,  1), new Vec3i( 0,  1,  1) };
     private static final Vec3i[][] EDGE_NEIGHBOR_OFFSETS_X = new Vec3i[][] { EDGE_NEIGHBOR_OFFSETS_YN_ZN, EDGE_NEIGHBOR_OFFSETS_YP_ZN, EDGE_NEIGHBOR_OFFSETS_YN_ZP, EDGE_NEIGHBOR_OFFSETS_YP_ZP };
 
+    public static final int DEFAULT_MAX_WORLD_HEIGHT = 320;
+    public static final int DEFAULT_MIN_WORLD_HEIGHT = -64;
+
     public static Vec3i[] getEdgeNeighborOffsets(Direction.Axis axis, int cornerIndex)
     {
         switch (axis)

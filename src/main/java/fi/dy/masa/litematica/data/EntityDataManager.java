@@ -853,8 +853,8 @@ public class EntityDataManager implements IClientTickHandler, IDataSyncer
         this.pendingChunks.add(chunkPos);
         this.pendingChunkTimeout.put(chunkPos, System.currentTimeMillis());
 
-        minY = MathUtils.clamp(minY, -64, 320);
-        maxY = MathUtils.clamp(maxY, -64, 320);
+        minY = MathUtils.clamp(minY, PositionUtils.DEFAULT_MIN_WORLD_HEIGHT, PositionUtils.DEFAULT_MAX_WORLD_HEIGHT);
+        maxY = MathUtils.clamp(maxY, PositionUtils.DEFAULT_MIN_WORLD_HEIGHT, PositionUtils.DEFAULT_MAX_WORLD_HEIGHT);
 
         req.putString("Task", "BulkEntityRequest");
         req.putInt("minY", minY);
@@ -872,8 +872,8 @@ public class EntityDataManager implements IClientTickHandler, IDataSyncer
         }
 
         this.completedChunks.remove(chunkPos);
-        minY = MathUtils.clamp(minY, -64, 320);
-        maxY = MathUtils.clamp(maxY, -64, 320);
+        minY = MathUtils.clamp(minY, PositionUtils.DEFAULT_MIN_WORLD_HEIGHT, PositionUtils.DEFAULT_MAX_WORLD_HEIGHT);
+        maxY = MathUtils.clamp(maxY, PositionUtils.DEFAULT_MIN_WORLD_HEIGHT, PositionUtils.DEFAULT_MAX_WORLD_HEIGHT);
 
         ClientLevel world = this.getClientWorld();
         ChunkAccess chunk = world != null ? world.getChunk(chunkPos.x(), chunkPos.z(), ChunkStatus.FULL, false) : null;

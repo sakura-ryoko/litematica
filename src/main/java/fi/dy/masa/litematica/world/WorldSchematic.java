@@ -70,6 +70,7 @@ import fi.dy.masa.malilib.util.WorldUtils;
 import fi.dy.masa.litematica.Reference;
 import fi.dy.masa.litematica.config.Configs;
 import fi.dy.masa.litematica.render.IWorldSchematicRenderer;
+import fi.dy.masa.litematica.util.PositionUtils;
 
 public class WorldSchematic extends Level
 {
@@ -612,13 +613,13 @@ public class WorldSchematic extends Level
     @Override
     public int getMinY()
     {
-        return this.mc.level != null ? this.mc.level.getMinY() : -64;
+        return this.mc.level != null ? this.mc.level.getMinY() : PositionUtils.DEFAULT_MIN_WORLD_HEIGHT;
     }
 
     @Override
     public int getHeight()
     {
-        return this.mc.level != null ? this.mc.level.getHeight() : 384;
+        return this.mc.level != null ? this.mc.level.getHeight() : (-PositionUtils.DEFAULT_MIN_WORLD_HEIGHT) + PositionUtils.DEFAULT_MAX_WORLD_HEIGHT;
     }
 
     // The following HeightLimitView overrides are to work around an incompatibility with Lithium 0.7.4+

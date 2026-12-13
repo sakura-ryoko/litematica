@@ -1,6 +1,7 @@
 package fi.dy.masa.litematica.scheduler.tasks;
 
 import java.util.List;
+import java.util.Objects;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 
 import net.minecraft.core.BlockPos;
@@ -13,10 +14,12 @@ import net.minecraft.world.phys.AABB;
 import fi.dy.masa.malilib.util.position.IntBoundingBox;
 import fi.dy.masa.malilib.util.position.LayerRange;
 import fi.dy.masa.litematica.data.DataManager;
+import fi.dy.masa.litematica.data.EntityDataManager;
 import fi.dy.masa.litematica.materials.*;
 import fi.dy.masa.litematica.render.infohud.InfoHud;
 import fi.dy.masa.litematica.util.BlockInfoListType;
 import fi.dy.masa.litematica.util.EntityUtils;
+import fi.dy.masa.litematica.util.PositionUtils;
 import fi.dy.masa.litematica.util.SchematicWorldRefresher;
 
 public abstract class TaskCountBlocksBase extends TaskProcessChunkBase
@@ -27,9 +30,9 @@ public abstract class TaskCountBlocksBase extends TaskProcessChunkBase
     protected final Object2IntOpenHashMap<MaterialListEntityInfo> entitiesTotal = new Object2IntOpenHashMap<>();
     protected final Object2IntOpenHashMap<MaterialListEntityInfo> entitiesMissing = new Object2IntOpenHashMap<>();
     protected final Object2IntOpenHashMap<MaterialListEntityInfo> entitiesMismatch = new Object2IntOpenHashMap<>();
-    protected final Object2IntOpenHashMap<MaterialListBlockEntityInfo> tilesTotal = new Object2IntOpenHashMap<>();
-    protected final Object2IntOpenHashMap<MaterialListBlockEntityInfo> tilesMissing = new Object2IntOpenHashMap<>();
-    protected final Object2IntOpenHashMap<MaterialListBlockEntityInfo> tilesMismatch = new Object2IntOpenHashMap<>();
+    protected final Object2IntOpenHashMap<MaterialListBlockEntityInfo> blockEntityTotal = new Object2IntOpenHashMap<>();
+    protected final Object2IntOpenHashMap<MaterialListBlockEntityInfo> blockEntityMissing = new Object2IntOpenHashMap<>();
+    protected final Object2IntOpenHashMap<MaterialListBlockEntityInfo> blockEntityMismatch = new Object2IntOpenHashMap<>();
     protected final IMaterialList materialList;
     protected final LayerRange layerRange;
 
@@ -52,6 +55,46 @@ public abstract class TaskCountBlocksBase extends TaskProcessChunkBase
     @Override
     protected boolean canProcessChunk(ChunkPos pos)
     {
+        // Request entity data from Servux, if the ClientWorld matches, and treat it as not yet loaded
+        if ((EntityDataManager.getInstance().hasServuxServer() ||
+            EntityDataManager.getInstance().getIfReceivedBackupPackets()) &&
+            Objects.equals(EntityDataManager.getInstance().getBestWorld(), this.clientWorld))
+        {
+            if (EntityDataManager.getInstance().hasCompletedChunk(pos))
+            {
+                return this.areSurroundingChunksLoaded(pos, this.clientWorld, 0);
+            }
+            else if (EntityDataManager.getInstance().hasPendingChunk(pos) == false)
+            {
+                int minY = PositionUtils.DEFAULT_MAX_WORLD_HEIGHT;         // Invert Values
+                int maxY = PositionUtils.DEFAULT_MIN_WORLD_HEIGHT;
+
+                for (IntBoundingBox bb : this.getBoxesInChunk(pos))
+                {
+                    minY = Math.min(bb.minY(), minY);
+                    maxY = Math.max(bb.maxY(), maxY);
+                }
+
+                if (this.areSurroundingChunksLoaded(pos, this.clientWorld, 0))
+                {
+                    if (EntityDataManager.getInstance().hasServuxServer())
+                    {
+                        EntityDataManager.getInstance().requestServuxBulkEntityData(pos, minY, maxY);
+                    }
+                    else if (EntityDataManager.getInstance().getIfReceivedBackupPackets())
+                    {
+                        EntityDataManager.getInstance().requestBackupBulkEntityData(pos, minY, maxY);
+                    }
+                }
+                else
+                {
+                    return false;
+                }
+            }
+
+            return false;
+        }
+
         return this.areSurroundingChunksLoaded(pos, this.clientWorld, 0);
     }
 
@@ -134,7 +177,7 @@ public abstract class TaskCountBlocksBase extends TaskProcessChunkBase
             List<MaterialListEntry> list = MaterialListUtils.getMaterialList(
                     this.countsTotal, this.countsMissing, this.countsMismatch,
                     this.entitiesTotal, this.entitiesMissing, this.entitiesMismatch,
-                    this.tilesTotal, this.tilesMissing, this.tilesMismatch,
+                    this.blockEntityTotal, this.blockEntityMissing, this.blockEntityMismatch,
                     this.mc.player);
 
             this.materialList.setMaterialListEntries(list);

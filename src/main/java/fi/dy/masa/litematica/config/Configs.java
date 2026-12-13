@@ -31,6 +31,7 @@ import fi.dy.masa.malilib.util.i18n.i18nOption;
 import fi.dy.masa.litematica.Litematica;
 import fi.dy.masa.litematica.Reference;
 import fi.dy.masa.litematica.compat.voxy.VoxyCompat;
+import fi.dy.masa.litematica.data.CachedTagManager;
 import fi.dy.masa.litematica.data.DataManager;
 import fi.dy.masa.litematica.render.LitematicaDebugHud;
 import fi.dy.masa.litematica.schematic.placement.PlacementManagerDaemonHandler;
@@ -104,7 +105,9 @@ public class Configs implements IConfigHandler
         public static final ConfigBoolean       LAYER_MODE_DYNAMIC          = new ConfigBoolean("layerModeFollowsPlayer", false).apply(GENERIC_KEY);
         public static final ConfigBoolean       LOAD_ENTIRE_SCHEMATICS      = new ConfigBoolean("loadEntireSchematics", false).apply(GENERIC_KEY);
         public static final ConfigBoolean       MATERIAL_LIST_COUNT_ENDER_CACHE       = new ConfigBoolean("materialListCountEnderCache", false).apply(GENERIC_KEY);
-        public static final ConfigBoolean       MATERIAL_LIST_IGNORE_ITEM_FRAME_ITEMS= new ConfigBoolean("materialListIgnoreItemFrameItems", false).apply(GENERIC_KEY);
+        public static final ConfigStringList    MATERIAL_LIST_ENTITY_DATA_WHITELIST   = new ConfigStringList("materialListEntityDataWhitelist", ImmutableList.of("#minecraft:banners", "#minecraft:skulls")).apply(GENERIC_KEY);
+        public static final ConfigBoolean       MATERIAL_LIST_IGNORE_ENTITY_DATA      = new ConfigBoolean("materialListIgnoreEntityData", true).apply(GENERIC_KEY);
+        public static final ConfigBoolean       MATERIAL_LIST_IGNORE_ITEM_FRAME_ITEMS = new ConfigBoolean("materialListIgnoreItemFrameItems", false).apply(GENERIC_KEY);
         public static final ConfigBoolean       MATERIAL_LIST_IGNORE_STATE  = new ConfigBoolean("materialListIgnoreState", false).apply(GENERIC_KEY);
         public static final ConfigBoolean       MATERIAL_LIST_RECIPE_DETAILS= new ConfigBoolean("materialListRecipeDetails", true).apply(GENERIC_KEY);
         public static final ConfigBooleanHotkeyed OBFUSCATE_COORDINATES     = new ConfigBooleanHotkeyed("obfuscateCoordinates", false, "").apply(GENERIC_KEY);
@@ -183,6 +186,8 @@ public class Configs implements IConfigHandler
                 LAYER_MODE_DYNAMIC,
 //                LOAD_ENTIRE_SCHEMATICS,
                 MATERIAL_LIST_COUNT_ENDER_CACHE,
+                MATERIAL_LIST_ENTITY_DATA_WHITELIST,
+                MATERIAL_LIST_IGNORE_ENTITY_DATA,
                 MATERIAL_LIST_IGNORE_ITEM_FRAME_ITEMS,
                 MATERIAL_LIST_IGNORE_STATE,
                 MATERIAL_LIST_RECIPE_DETAILS,
@@ -535,6 +540,7 @@ public class Configs implements IConfigHandler
         InventoryUtils.setPickBlockableSlots(Generic.PICK_BLOCKABLE_SLOTS.getStringValue());
         DataManager.getSelectionManager().checkSelectionModeConfig();
 	    LitematicaDebugHud.INSTANCE.checkConfig();
+        CachedTagManager.parseEntityDataWhitelist(Generic.MATERIAL_LIST_ENTITY_DATA_WHITELIST.getStrings());
     }
 
     public static void saveToFile()

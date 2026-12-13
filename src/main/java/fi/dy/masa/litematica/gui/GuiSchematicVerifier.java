@@ -147,7 +147,7 @@ public class GuiSchematicVerifier   extends GuiListBase<BlockMismatchEntry, Widg
             case SET_RESULT_MODE_ALL:
                 if (Configs.Generic.ENABLE_DIFFERENT_BLOCKS.getBooleanValue())
                 {
-                    label = MismatchType.ALL.getDisplayname();
+                    label = MismatchType.ALL.getDisplayName();
                 }
                 else
                 {
@@ -157,32 +157,32 @@ public class GuiSchematicVerifier   extends GuiListBase<BlockMismatchEntry, Widg
                 break;
 
             case SET_RESULT_MODE_WRONG_BLOCKS:
-                label = MismatchType.WRONG_BLOCK.getDisplayname();
+                label = MismatchType.WRONG_BLOCK.getDisplayName();
                 enabled = resultMode != MismatchType.WRONG_BLOCK;
                 break;
 
             case SET_RESULT_MODE_DIFF_BLOCKS:
-                label = MismatchType.DIFF_BLOCK.getDisplayname();
+                label = MismatchType.DIFF_BLOCK.getDisplayName();
                 enabled = resultMode != MismatchType.DIFF_BLOCK;
                 break;
 
             case SET_RESULT_MODE_WRONG_STATES:
-                label = MismatchType.WRONG_STATE.getDisplayname();
+                label = MismatchType.WRONG_STATE.getDisplayName();
                 enabled = resultMode != MismatchType.WRONG_STATE;
                 break;
 
             case SET_RESULT_MODE_EXTRA:
-                label = MismatchType.EXTRA.getDisplayname();
+                label = MismatchType.EXTRA.getDisplayName();
                 enabled = resultMode != MismatchType.EXTRA;
                 break;
 
             case SET_RESULT_MODE_MISSING:
-                label = MismatchType.MISSING.getDisplayname();
+                label = MismatchType.MISSING.getDisplayName();
                 enabled = resultMode != MismatchType.MISSING;
                 break;
 
             case SET_RESULT_MODE_CORRECT:
-                label = MismatchType.CORRECT_STATE.getDisplayname();
+                label = MismatchType.CORRECT_STATE.getDisplayName();
                 enabled = resultMode != MismatchType.CORRECT_STATE;
                 break;
 

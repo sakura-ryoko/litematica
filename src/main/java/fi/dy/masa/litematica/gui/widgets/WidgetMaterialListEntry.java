@@ -12,7 +12,10 @@ import fi.dy.masa.malilib.gui.button.ButtonGeneric;
 import fi.dy.masa.malilib.gui.button.IButtonActionHandler;
 import fi.dy.masa.malilib.gui.widgets.WidgetListEntrySortable;
 import fi.dy.masa.malilib.render.GuiContext;
+import fi.dy.masa.malilib.render.RenderUtils;
+import fi.dy.masa.malilib.util.InventoryUtils;
 import fi.dy.masa.malilib.util.StringUtils;
+import fi.dy.masa.malilib.util.input.InputUtils;
 import fi.dy.masa.litematica.gui.Icons;
 import fi.dy.masa.litematica.materials.MaterialListBase;
 import fi.dy.masa.litematica.materials.MaterialListBase.SortCriteria;
@@ -255,65 +258,68 @@ public class WidgetMaterialListEntry extends WidgetListEntrySortable<MaterialLis
     {
         if (this.entry != null)
         {
-//            ctx.getMatrices().push();
-			ctx.pose().translate(0, 0);    // , 200
-
-            String header1 = GuiBase.TXT_BOLD + StringUtils.translate(HEADERS[0]);
-            String header2 = GuiBase.TXT_BOLD + StringUtils.translate(HEADERS[1]);
-            String header3 = GuiBase.TXT_BOLD + StringUtils.translate(HEADERS[2]);
-
-            ItemStack stack = this.entry.getStack();
-            String stackName = stack.getHoverName().getString();
-            int multiplier = this.materialList.getMultiplier();
-            int total = this.entry.getCountTotal() * multiplier;
-            int missing = multiplier == 1 ? this.entry.getCountMissing() : total;
-            String strCountTotal = this.getFormattedCountString(total, stack.getMaxStackSize());
-            String strCountMissing = this.getFormattedCountString(missing, stack.getMaxStackSize());
-
-            int w1 = Math.max(this.getStringWidth(header1)       , Math.max(this.getStringWidth(header2)      , this.getStringWidth(header3)));
-            int w2 = Math.max(this.getStringWidth(stackName) + 20, Math.max(this.getStringWidth(strCountTotal), this.getStringWidth(strCountMissing)));
-            int totalWidth = w1 + w2 + 60;
-
-            int x = ctx.mouseX() + 10;
-            int y = ctx.mouseY() - 10;
-
-            if (x + totalWidth - 20 >= this.width)
+            if (InputUtils.isAltDown() && InventoryUtils.hasDataItems(this.entry.getData()))
             {
-                x -= totalWidth + 20;
+                RenderUtils.renderDataItemsPreview(ctx, this.entry.getStack(), this.entry.getData(), ctx.mouseX(), ctx.mouseY(), false);
             }
 
-            int x1 = x + 10;
-            int x2 = x1 + w1 + 20;
+            this.renderHoveredBlockInfo(ctx, selected);
+        }
+    }
 
-            // Draw a Background Mask to hide Button Widgets behind it (Hack-around)
-//            fi.dy.masa.litematica.render.RenderUtils.renderBackgroundMask(ctx, x + 1, y + 1, totalWidth - 2, 58);
-//            RenderUtils.drawOutlinedBox(ctx, x, y, totalWidth, 60, 0xFF000000, GuiBase.COLOR_HORIZONTAL_BAR);
-            ctx.drawOutlinedBox(x, y, totalWidth, 60, 0xFF000000, GuiBase.COLOR_HORIZONTAL_BAR);
-            y += 6;
-            int y1 = y;
-            y += 4;
+    private void renderHoveredBlockInfo(GuiContext ctx, boolean selected)
+    {
+        ctx.pose().translate(0, 0);    // , 200
 
-            this.drawString(ctx, x1     , y, 0xFFFFFFFF, header1);
-            this.drawString(ctx, x2 + 20, y, 0xFFFFFFFF, stackName);
-            y += 16;
+        String header1 = GuiBase.TXT_BOLD + StringUtils.translate(HEADERS[0]);
+        String header2 = GuiBase.TXT_BOLD + StringUtils.translate(HEADERS[1]);
+        String header3 = GuiBase.TXT_BOLD + StringUtils.translate(HEADERS[2]);
 
-            this.drawString(ctx, x1, y, 0xFFFFFFFF, header2);
-            this.drawString(ctx, x2, y, 0xFFFFFFFF, strCountTotal);
-            y += 16;
+        ItemStack stack = this.entry.getStack();
+        String stackName = stack.getHoverName().getString();
+        int multiplier = this.materialList.getMultiplier();
+        int total = this.entry.getCountTotal() * multiplier;
+        int missing = multiplier == 1 ? this.entry.getCountMissing() : total;
+        String strCountTotal = this.getFormattedCountString(total, stack.getMaxStackSize());
+        String strCountMissing = this.getFormattedCountString(missing, stack.getMaxStackSize());
 
-            this.drawString(ctx, x1, y, 0xFFFFFFFF, header3);
-            this.drawString(ctx, x2, y, 0xFFFFFFFF, strCountMissing);
+        int w1 = Math.max(this.getStringWidth(header1)       , Math.max(this.getStringWidth(header2)      , this.getStringWidth(header3)));
+        int w2 = Math.max(this.getStringWidth(stackName) + 20, Math.max(this.getStringWidth(strCountTotal), this.getStringWidth(strCountMissing)));
+        int totalWidth = w1 + w2 + 60;
+
+        int x = ctx.mouseX() + 10;
+        int y = ctx.mouseY() - 10;
+
+        if (x + totalWidth - 20 >= this.width)
+        {
+            x -= totalWidth + 20;
+        }
+
+        int x1 = x + 10;
+        int x2 = x1 + w1 + 20;
+
+        // Draw a Background Mask to hide Button Widgets behind it (Hack-around)
+//        fi.dy.masa.litematica.render.RenderUtils.renderBackgroundMask(ctx, x + 1, y + 1, totalWidth - 2, 58);
+//        RenderUtils.drawOutlinedBox(ctx, x, y, totalWidth, 60, 0xFF000000, GuiBase.COLOR_HORIZONTAL_BAR);
+        ctx.drawOutlinedBox(x, y, totalWidth, 60, 0xFF000000, GuiBase.COLOR_HORIZONTAL_BAR);
+        y += 6;
+        int y1 = y;
+        y += 4;
+
+        this.drawString(ctx, x1     , y, 0xFFFFFFFF, header1);
+        this.drawString(ctx, x2 + 20, y, 0xFFFFFFFF, stackName);
+        y += 16;
+
+        this.drawString(ctx, x1, y, 0xFFFFFFFF, header2);
+        this.drawString(ctx, x2, y, 0xFFFFFFFF, strCountTotal);
+        y += 16;
+
+        this.drawString(ctx, x1, y, 0xFFFFFFFF, header3);
+        this.drawString(ctx, x2, y, 0xFFFFFFFF, strCountMissing);
 
 //            RenderUtils.drawRect(ctx, x2, y1, 16, 16, 0x20FFFFFF); // light background for the item
-            ctx.drawRect(x2, y1, 16, 16, 0x20FFFFFF); // light background for the item
-
-            //mc.getRenderItem().zLevel += 100;
-			ctx.renderItem(stack, x2, y1);
-            //mc.getRenderItem().renderItemOverlayIntoGUI(mc.fontRenderer, stack, x1, y, null);
-            //mc.getRenderItem().zLevel -= 100;
-
-//            ctx.getMatrices().pop();
-        }
+        ctx.drawRect(x2, y1, 16, 16, 0x20FFFFFF); // light background for the item
+        ctx.renderItem(stack, x2, y1);
     }
 
     private String getFormattedCountString(int total, int maxStackSize)
