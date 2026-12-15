@@ -181,6 +181,7 @@ public class GuiSubRegionConfiguration extends GuiBase
             {
                 String hover = StringUtils.translate("litematica.gui.button.hover.plus_minus_tip");
                 ButtonGeneric button = new ButtonGeneric(x, y, Icons.BUTTON_PLUS_MINUS_16, hover);
+                button.setScrollToClick(true);
                 this.addButton(button, listener);
                 return;
             }
@@ -317,6 +318,13 @@ public class GuiSubRegionConfiguration extends GuiBase
 
             this.parent.initGui(); // Re-create buttons/text fields
             return true;
+        }
+
+        @Override
+        public boolean handleScroll(ButtonBase button, double mouseX, double mouseY, double horizontalAmount, double verticalAmount)
+        {
+            int mouseButton = verticalAmount < 0 ? ScanCodes.OFFSET_MOUSE_RIGHT : ScanCodes.OFFSET_MOUSE_LEFT;
+            return this.handleAction(button, mouseButton);
         }
 
         public enum Type

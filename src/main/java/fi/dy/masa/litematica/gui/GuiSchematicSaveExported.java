@@ -72,13 +72,13 @@ public class GuiSchematicSaveExported extends GuiSchematicSaveBase
                 if (!Files.isDirectory(dir))
                 {
                     this.gui.addMessage(MessageType.ERROR, "litematica.error.schematic_save.invalid_directory", dir.toAbsolutePath());
-                    return true;
+                    return false;
                 }
 
                 if (fileName.isEmpty())
                 {
                     this.gui.addMessage(MessageType.ERROR, "litematica.error.schematic_save.invalid_schematic_name", fileName);
-                    return true;
+                    return false;
                 }
 
                 if (this.gui.type == DirectoryEntryType.FILE)

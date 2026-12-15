@@ -93,21 +93,21 @@ public class WidgetSchematicProjectBrowser extends WidgetFileBrowserBase impleme
             int color = 0xFFB0B0B0;
 
             str = StringUtils.translate("litematica.gui.label.schematic_projects.project");
-            this.drawString(ctx, str, x, y, color);
+            ctx.drawString(str, x, y, color, false);
             y += 12;
-            this.drawString(ctx, w + project.getName() + r, x + 8, y, color);
+            ctx.drawString(w + project.getName() + r, x + 8, y, color, false);
             y += 12;
             int versionId = project.getCurrentVersionId();
             String strVer = w + (versionId >= 0 ? String.valueOf(versionId + 1) : "N/A") + r;
             str = StringUtils.translate("litematica.gui.label.schematic_projects.version", strVer, w + project.getVersionCount() + r);
-            this.drawString(ctx, str, x, y, color);
+            ctx.drawString(str, x, y, color, false);
             y += 12;
             SchematicVersion version = project.getCurrentVersion();
 
             if (version != null)
             {
                 str = StringUtils.translate("litematica.gui.label.schematic_projects.origin");
-                this.drawString(ctx, str, x, y, color);
+                ctx.drawString(str, x, y, color, false);
                 y += 12;
 
                 BlockPos o = project.getOrigin();
@@ -121,7 +121,7 @@ public class WidgetSchematicProjectBrowser extends WidgetFileBrowserBase impleme
                     str = String.format("x: %s%d%s, y: %s%d%s, z: %s%d%s", w, o.getX(), r, w, o.getY(), r, w, o.getZ(), r);
                 }
 
-                this.drawString(ctx, str, x + 8, y, color);
+                ctx.drawString(str, x + 8, y, color, false);
             }
         }
     }

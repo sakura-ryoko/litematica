@@ -331,7 +331,7 @@ public class GuiSchematicManager extends GuiSchematicBrowserBase implements ISel
 			if (entry == null)
 			{
 				this.gui.addMessage(MessageType.ERROR, "litematica.error.schematic_load.no_schematic_selected");
-				return true;
+				return false;
 			}
 
 			Path file = entry.getFullPath();
@@ -339,7 +339,7 @@ public class GuiSchematicManager extends GuiSchematicBrowserBase implements ISel
 			if (!Files.exists(file) || !Files.isRegularFile(file) || !Files.isReadable(file))
 			{
 				this.gui.addMessage(MessageType.ERROR, "litematica.error.schematic_load.cant_read_file", file.getFileName());
-				return true;
+				return false;
 			}
 
 			FileType fileType = FileType.fromFile(entry.getFullPath());

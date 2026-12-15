@@ -220,7 +220,7 @@ public class GuiSchematicLoad extends GuiSchematicBrowserBase implements ISelect
 				if (!Files.exists(file) || !Files.isReadable(file))
 				{
 					this.gui.addMessage(MessageType.ERROR, "litematica.error.schematic_load.cant_read_file", file.getFileName());
-					return true;
+					return false;
 				}
 
 				this.gui.setNextMessageType(MessageType.ERROR);
@@ -271,6 +271,7 @@ public class GuiSchematicLoad extends GuiSchematicBrowserBase implements ISelect
 				else
 				{
 					this.gui.addMessage(MessageType.ERROR, "litematica.error.schematic_load.unsupported_type", file.getFileName());
+					return false;
 				}
 
 				if (schematic != null)

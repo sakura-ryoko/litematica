@@ -2,14 +2,14 @@ package fi.dy.masa.litematica.gui.widgets;
 
 import java.util.ArrayList;
 import java.util.List;
-import fi.dy.masa.litematica.schematic.projects.SchematicProject;
-import fi.dy.masa.litematica.schematic.projects.SchematicVersion;
+
 import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.gui.widgets.WidgetListEntryBase;
 import fi.dy.masa.malilib.render.GuiContext;
-import fi.dy.masa.malilib.render.RenderUtils;
 import fi.dy.masa.malilib.util.StringUtils;
 import fi.dy.masa.malilib.util.time.TimeFormat;
+import fi.dy.masa.litematica.schematic.projects.SchematicProject;
+import fi.dy.masa.litematica.schematic.projects.SchematicVersion;
 
 public class WidgetSchematicVersion extends WidgetListEntryBase<SchematicVersion>
 {
@@ -94,7 +94,8 @@ public class WidgetSchematicVersion extends WidgetListEntryBase<SchematicVersion
                 }
             }
 
-            RenderUtils.drawHoverText(ctx, ctx.mouseX(), ctx.mouseY(), text);
+//            RenderUtils.drawHoverText(ctx, ctx.mouseX(), ctx.mouseY(), text);
+            ctx.drawHoverText(ctx.mouseX(), ctx.mouseY(), text);
         }
 
         super.postRenderHovered(ctx, selected);

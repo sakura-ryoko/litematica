@@ -3,17 +3,20 @@ package fi.dy.masa.litematica.gui.widgets;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import com.google.common.collect.ImmutableList;
+
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 
-import fi.dy.masa.malilib.gui.button.*;
-import fi.dy.masa.malilib.render.GuiContext;
-import com.google.common.collect.ImmutableList;
 import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.gui.Message.MessageType;
+import fi.dy.masa.malilib.gui.button.ButtonBase;
+import fi.dy.masa.malilib.gui.button.ButtonGeneric;
+import fi.dy.masa.malilib.gui.button.ButtonOnOff;
+import fi.dy.masa.malilib.gui.button.IButtonActionHandler;
 import fi.dy.masa.malilib.gui.widgets.WidgetListEntryBase;
-import fi.dy.masa.malilib.render.RenderUtils;
+import fi.dy.masa.malilib.render.GuiContext;
 import fi.dy.masa.malilib.util.StringUtils;
 import fi.dy.masa.malilib.util.input.InputUtils;
 import fi.dy.masa.litematica.config.Configs;
@@ -138,13 +141,15 @@ public class WidgetSchematicPlacement extends WidgetListEntryBase<SchematicPlace
             GuiBase.isMouseOver(ctx.mouseX(), ctx.mouseY(), this.x + this.buttonsStartX - 38, this.y + 6, 11, 11))
         {
             String str = StringUtils.translate("litematica.hud.schematic_placement.hover_info.placement_locked");
-            RenderUtils.drawHoverText(ctx, ctx.mouseX(), ctx.mouseY(), ImmutableList.of(str));
+//            RenderUtils.drawHoverText(ctx, ctx.mouseX(), ctx.mouseY(), ImmutableList.of(str));
+            ctx.drawHoverText(ctx.mouseX(), ctx.mouseY(), ImmutableList.of(str));
         }
         else if (this.placement.isRegionPlacementModified() &&
                  GuiBase.isMouseOver(ctx.mouseX(), ctx.mouseY(), this.x + this.buttonsStartX - 25, this.y + 6, 11, 11))
         {
             String str = StringUtils.translate("litematica.hud.schematic_placement.hover_info.placement_modified");
-            RenderUtils.drawHoverText(ctx, ctx.mouseX(), ctx.mouseY(), ImmutableList.of(str));
+//            RenderUtils.drawHoverText(ctx, ctx.mouseX(), ctx.mouseY(), ImmutableList.of(str));
+            ctx.drawHoverText(ctx.mouseX(), ctx.mouseY(), ImmutableList.of(str));
         }
         else if (GuiBase.isMouseOver(ctx.mouseX(), ctx.mouseY(), this.x, this.y, this.buttonsStartX - 18, this.height))
         {
@@ -172,7 +177,8 @@ public class WidgetSchematicPlacement extends WidgetListEntryBase<SchematicPlace
             String strSize = String.format("%d x %d x %d", size.getX(), size.getY(), size.getZ());
             text.add(StringUtils.translate("litematica.gui.label.schematic_placement.enclosing_size", strSize));
 
-            RenderUtils.drawHoverText(ctx, ctx.mouseX(), ctx.mouseY(), text);
+//            RenderUtils.drawHoverText(ctx, ctx.mouseX(), ctx.mouseY(), text);
+            ctx.drawHoverText(ctx.mouseX(), ctx.mouseY(), text);
         }
     }
 

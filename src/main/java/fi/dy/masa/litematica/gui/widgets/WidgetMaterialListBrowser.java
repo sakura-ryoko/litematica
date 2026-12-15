@@ -87,25 +87,31 @@ public class WidgetMaterialListBrowser extends WidgetFileBrowserBase
 	    int valueColor = 0xFFFFFFFF;
 
         String str = StringUtils.translate("litematica.gui.label.material_list_info.title_colon");
-        this.drawString(ctx, str, x, y, textColor);
+//        this.drawString(ctx, str, x, y, textColor);
+        ctx.drawString(str, x, y, textColor, false);
         y += 12;
 
-        this.drawString(ctx, FileType.getString(data.type()), x + 4, y, valueColor);
+//        this.drawString(ctx, FileType.getString(data.type()), x + 4, y, valueColor);
+        ctx.drawString(FileType.getString(data.type()), x + 4, y, valueColor, false);
         y += 12;
 
 	    str = StringUtils.translate("litematica.gui.label.material_list_info.name");
-	    this.drawString(ctx, str, x, y, textColor);
+//	    this.drawString(ctx, str, x, y, textColor);
+        ctx.drawString(str, x, y, textColor, false);
 	    y += 12;
 
-	    this.drawString(ctx, data.name(), x + 4, y, valueColor);
+//	    this.drawString(ctx, data.name(), x + 4, y, valueColor);
+        ctx.drawString(data.name(), x + 4, y, valueColor, false);
 	    y += 12;
 
 	    str = StringUtils.translate("litematica.gui.label.material_list_info.item_count");
-	    this.drawString(ctx, str, x, y, textColor);
+//	    this.drawString(ctx, str, x, y, textColor);
+        ctx.drawString(str, x, y, textColor, false);
 	    y += 12;
 
 	    str = String.format("%03d", data.itemCount());
-	    this.drawString(ctx, str, x + 4, y, valueColor);
+//	    this.drawString(ctx, str, x + 4, y, valueColor);
+        ctx.drawString(str, x + 4, y, valueColor, false);
 	    y += 12;
     }
 

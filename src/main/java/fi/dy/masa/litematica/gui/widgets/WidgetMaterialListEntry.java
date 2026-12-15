@@ -366,9 +366,10 @@ public class WidgetMaterialListEntry extends WidgetListEntrySortable<MaterialLis
 			{
 				this.materialList.ignoreEntry(this.entry);
 				this.listWidget.refreshEntries();
+                return true;
 			}
 
-            return true;
+            return false;
 		}
 
 		public enum ButtonType

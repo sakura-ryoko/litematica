@@ -78,13 +78,13 @@ public class GuiMaterialListSave extends GuiMaterialListSaveBase implements ICom
                 if (!Files.isDirectory(dir))
                 {
                     this.gui.addMessage(MessageType.ERROR, "litematica.error.schematic_save.invalid_directory", dir.toAbsolutePath());
-                    return true;
+                    return false;
                 }
 
                 if (fileName.isEmpty())
                 {
                     this.gui.addMessage(MessageType.ERROR, "litematica.error.material_list_save.invalid_name", fileName);
-                    return true;
+                    return false;
                 }
 
                 // Saving a schematic from memory
@@ -101,7 +101,7 @@ public class GuiMaterialListSave extends GuiMaterialListSaveBase implements ICom
                     if (FileUtils.canWriteToFileAsPath(dir, customFileName, shiftDown) == false)
                     {
                         this.gui.addMessage(MessageType.ERROR, "litematica.error.material_list_write_to_file_failed.exists", fileName);
-                        return true;
+                        return false;
                     }
 
                     Path customFile = dir.resolve(customFileName);

@@ -16,7 +16,6 @@ import fi.dy.masa.malilib.gui.button.IButtonActionHandler;
 import fi.dy.masa.malilib.gui.widgets.WidgetFileBrowserBase;
 import fi.dy.masa.malilib.gui.widgets.WidgetListEntryBase;
 import fi.dy.masa.malilib.render.GuiContext;
-import fi.dy.masa.malilib.render.RenderUtils;
 import fi.dy.masa.malilib.util.GuiUtils;
 import fi.dy.masa.malilib.util.StringUtils;
 import fi.dy.masa.malilib.util.input.InputUtils;
@@ -131,7 +130,8 @@ public class WidgetSchematicEntry extends WidgetListEntryBase<LitematicaSchemati
         {
             String str = WidgetFileBrowserBase.DATE_FORMAT.format(new Date(this.schematic.getMetadata().getTimeModified()));
             List<String> strs = ImmutableList.of(StringUtils.translate("litematica.gui.label.loaded_schematic.modified_on", str));
-            RenderUtils.drawHoverText(ctx, ctx.mouseX(), ctx.mouseY(), strs);
+//            RenderUtils.drawHoverText(ctx, ctx.mouseX(), ctx.mouseY(), strs);
+            ctx.drawHoverText(ctx.mouseX(), ctx.mouseY(), strs);
         }
         else if (GuiBase.isMouseOver(ctx.mouseX(), ctx.mouseY(), this.x, this.y, this.buttonsStartX - 12, this.height))
         {
@@ -148,7 +148,8 @@ public class WidgetSchematicEntry extends WidgetListEntryBase<LitematicaSchemati
                 lines.add(StringUtils.translate("litematica.gui.label.schematic_placement.in_memory"));
             }
 
-            RenderUtils.drawHoverText(ctx, ctx.mouseX(), ctx.mouseY(), lines);
+//            RenderUtils.drawHoverText(ctx, ctx.mouseX(), ctx.mouseY(), lines);
+            ctx.drawHoverText(ctx.mouseX(), ctx.mouseY(), lines);
         }
 
         super.postRenderHovered(ctx, selected);

@@ -124,13 +124,13 @@ public class GuiSchematicSave extends GuiSchematicSaveBase implements ICompletio
                 if (!Files.isDirectory(dir))
                 {
                     this.gui.addMessage(MessageType.ERROR, "litematica.error.schematic_save.invalid_directory", dir.toAbsolutePath());
-                    return true;
+                    return false;
                 }
 
                 if (fileName.isEmpty())
                 {
                     this.gui.addMessage(MessageType.ERROR, "litematica.error.schematic_save.invalid_schematic_name", fileName);
-                    return true;
+                    return false;
                 }
 
                 // Saving a schematic from memory
@@ -143,6 +143,7 @@ public class GuiSchematicSave extends GuiSchematicSaveBase implements ICompletio
                         schematic.getMetadata().clearModifiedSinceSaved();
                         this.gui.getListWidget().refreshEntries();
                         this.gui.addMessage(MessageType.SUCCESS, "litematica.message.schematic_saved_as", fileName);
+                        return true;
                     }
                 }
                 else
@@ -163,7 +164,7 @@ public class GuiSchematicSave extends GuiSchematicSaveBase implements ICompletio
                         if (FileUtils.canWriteToFileAsPath(dir, fileNameTmp, overwrite) == false)
                         {
                             this.gui.addMessage(MessageType.ERROR, "litematica.error.schematic_write_to_file_failed.exists", fileNameTmp);
-                            return true;
+                            return false;
                         }
 
                         String author = this.gui.mc.player.getName().getString();
@@ -173,6 +174,7 @@ public class GuiSchematicSave extends GuiSchematicSaveBase implements ICompletio
                         task.setCompletionListener(this.gui);
                         TaskScheduler.getServerInstanceIfExistsOrClient().scheduleTask(task, 10);
                         this.gui.addMessage(MessageType.INFO, "litematica.message.schematic_save_task_created");
+                        return true;
                     }
                     else
                     {

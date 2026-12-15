@@ -62,14 +62,14 @@ public class WidgetListSchematicVersions extends WidgetListBase<SchematicVersion
         ctx.drawOutlinedBox(x - 4, y - 4, this.infoWidth, infoHeight, 0xA0000000, COLOR_HORIZONTAL_BAR);
 
         str = StringUtils.translate("litematica.gui.label.schematic_projects.project");
-        this.drawString(ctx, str, x, y, color);
+        ctx.drawString(str, x, y, color, false);
         y += 12;
-        this.drawString(ctx, w + this.project.getName() + r, x + 4, y, color);
+        ctx.drawString(w + this.project.getName() + r, x + 4, y, color, false);
         y += 12;
         int versionId = this.project.getCurrentVersionId();
         String strVer = w + (versionId >= 0 ? String.valueOf(versionId + 1) : "N/A") + r;
         str = StringUtils.translate("litematica.gui.label.schematic_projects.version", strVer, w + this.project.getVersionCount() + r);
-        this.drawString(ctx, str, x, y, color);
+        ctx.drawString(str, x, y, color, false);
         y += 12;
         SchematicVersion version = this.project.getCurrentVersion();
 
@@ -78,16 +78,16 @@ public class WidgetListSchematicVersions extends WidgetListBase<SchematicVersion
             ToolHud.DATE.setTime(version.getTimeStamp());
             str = ToolHud.SIMPLE_DATE_FORMAT.format(ToolHud.DATE);
             str = StringUtils.translate("litematica.hud.schematic_projects.current_version_date", w + str + r);
-            this.drawString(ctx, str, x, y, color);
+            ctx.drawString(str, x, y, color, false);
             y += 12;
 
             str = StringUtils.translate("litematica.gui.label.schematic_projects.version_name");
-            this.drawString(ctx, str, x, y, color);
+            ctx.drawString(str, x, y, color, false);
             y += 12;
-            this.drawString(ctx, w + version.getName() + r, x + 4, y, color);
+            ctx.drawString(w + version.getName() + r, x + 4, y, color, false);
             y += 12;
             str = StringUtils.translate("litematica.gui.label.schematic_projects.origin");
-            this.drawString(ctx, str, x, y, color);
+            ctx.drawString(str, x, y, color, false);
             y += 12;
 
             BlockPos o = this.project.getOrigin();
@@ -101,13 +101,13 @@ public class WidgetListSchematicVersions extends WidgetListBase<SchematicVersion
                 str = String.format("x: %s%d%s, y: %s%d%s, z: %s%d%s", w, o.getX(), r, w, o.getY(), r, w, o.getZ(), r);
             }
 
-            this.drawString(ctx, str, x, y, color);
+            ctx.drawString(str, x, y, color, false);
 
             if (version.getDescription() != null && !version.getDescription().isEmpty())
             {
                 y += 12;
                 str = StringUtils.translate("litematica.gui.label.schematic_projects.version_description");
-                this.drawString(ctx, str, x, y, color);
+                ctx.drawString(str, x, y, color, false);
 
                 List<String> lines = new ArrayList<>();
                 StringUtils.splitTextToLines(lines, version.getDescription(), SchematicVersion.MAX_DESCRIPTION_LENGTH);
@@ -115,7 +115,7 @@ public class WidgetListSchematicVersions extends WidgetListBase<SchematicVersion
                 for (String line : lines)
                 {
                     y += 12;
-                    this.drawString(ctx, w+"  "+line, x, y, color);
+                    ctx.drawString(w+"  "+line, x, y, color, false);
                 }
             }
         }
