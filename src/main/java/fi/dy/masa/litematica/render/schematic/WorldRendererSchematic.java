@@ -842,8 +842,15 @@ public class WorldRendererSchematic implements IWorldSchematicRenderer
             IrisCompat.wasWarned = true;
         }
 
-        // If it works; it works.
-        this.chunkRenderBatchDrawSimple.drainQueue(this, targets.main.get(), group);
+        try
+        {
+            // If it works; it works.
+            this.chunkRenderBatchDrawSimple.drainQueue(this, targets.main.get(), group);
+        }
+        catch (InterruptedException e)
+        {
+            Litematica.LOGGER.error("[WorldRenderer] drawBlockLayerGroup(): Exception: {}", e.getLocalizedMessage());
+        }
     }
 
     @Override
@@ -1592,6 +1599,8 @@ public class WorldRendererSchematic implements IWorldSchematicRenderer
         if (Configs.Visuals.ENABLE_RENDERING.getBooleanValue() &&
             Configs.Visuals.ENABLE_SCHEMATIC_RENDERING.getBooleanValue())
         {
+            this.chunkRenderBatchDrawSimple.resetMatching(chunkX, chunkZ);
+//            this.chunkRendererGpuDispatcher.removeUploader(chunkX, chunkZ);
             this.chunkRendererDispatcher.scheduleChunkRender(chunkX, chunkZ, immediate);
         }
     }

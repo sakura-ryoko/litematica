@@ -67,13 +67,13 @@ public class GpuBufferCacheSchematic implements AutoCloseable
     @Nullable
     public ChunkRenderGpuBuffers getBuffersOrNull(ChunkSectionLayer layer)
     {
-        return this.blockBuffers.get(layer);
+        return this.blockBuffers.getOrDefault(layer, null);
     }
 
     @Nullable
     public ChunkRenderGpuBuffers getBuffersOrNull(OverlayRenderType type)
     {
-        return this.overlayBuffers.get(type);
+        return this.overlayBuffers.getOrDefault(type, null);
     }
 
     public void clearAll()

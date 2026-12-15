@@ -2,6 +2,7 @@ package fi.dy.masa.litematica.render.schematic;
 
 import java.util.List;
 import java.util.concurrent.LinkedBlockingQueue;
+import javax.annotation.Nullable;
 import org.apache.logging.log4j.Logger;
 import org.joml.*;
 
@@ -43,6 +44,7 @@ public class ChunkRenderBatchDrawSimple
 	public ChunkRenderBatchDrawSimple() {}
 
 	public void drainQueue(IWorldSchematicRenderer renderer, RenderTarget target, ChunkSectionLayerGroup group)
+			throws InterruptedException
 	{
 		if (RenderSystem.isOnRenderThread())
 		{
@@ -54,7 +56,14 @@ public class ChunkRenderBatchDrawSimple
 
 					if (entry != null)
 					{
-						this.drawEntryInternal(entry, renderer, target);
+						try
+						{
+							this.drawEntryInternal(entry, renderer, target);
+						}
+						catch (Exception e)
+						{
+							Litematica.LOGGER.error("Exception while drawing [Opaque/{}] chunk entry at: [{}, {}]; {}", entry.layer().label(), entry.cx(), entry.cz(), e.getLocalizedMessage());
+						}
 					}
 				}
 			}
@@ -66,10 +75,21 @@ public class ChunkRenderBatchDrawSimple
 
 					if (entry != null)
 					{
-						this.drawEntryInternal(entry, renderer, target);
+						try
+						{
+							this.drawEntryInternal(entry, renderer, target);
+						}
+						catch (Exception e)
+						{
+							Litematica.LOGGER.error("Exception while drawing [Translucent/{}] chunk entry at: [{}, {}]; {}", entry.layer().label(), entry.cx(), entry.cz(), e.getLocalizedMessage());
+						}
 					}
 				}
 			}
+		}
+		else
+		{
+			throw new InterruptedException("drainQueue() called from the wrong thread");
 		}
 	}
 
@@ -83,7 +103,14 @@ public class ChunkRenderBatchDrawSimple
 
 				if (entry != null)
 				{
-					this.drawOverlayEntryInternal(entry, renderer, target);
+					try
+					{
+						this.drawOverlayEntryInternal(entry, renderer, target);
+					}
+					catch (Exception e)
+					{
+						Litematica.LOGGER.error("Exception while drawing [Overlay/{}] chunk entry at: [{}, {}]; {}", entry.type().name(), entry.cx(), entry.cz(), e.getLocalizedMessage());
+					}
 				}
 			}
 		}
@@ -91,47 +118,9 @@ public class ChunkRenderBatchDrawSimple
 
 	public void reset()
 	{
-		while (!this.opaqueQueue.isEmpty())
-		{
-			Entry entry = this.opaqueQueue.poll();
-
-			if (entry != null)
-			{
-				try
-				{
-					entry.buffers().close();
-				}
-				catch (Exception _) {}
-			}
-		}
-
-		while (!this.translucentQueue.isEmpty())
-		{
-			Entry entry = this.translucentQueue.poll();
-
-			if (entry != null)
-			{
-				try
-				{
-					entry.buffers().close();
-				}
-				catch (Exception _) {}
-			}
-		}
-
-		while (!this.overlayQueue.isEmpty())
-		{
-			OverlayEntry entry = this.overlayQueue.poll();
-
-			if (entry != null)
-			{
-				try
-				{
-					entry.buffers().close();
-				}
-				catch (Exception _) {}
-			}
-		}
+		this.opaqueQueue.clear();
+		this.translucentQueue.clear();
+		this.overlayQueue.clear();
 	}
 
 	public int extractLoadedChunks(IWorldSchematicRenderer renderer, List<ChunkRendererSchematicVbo> chunks,
@@ -177,7 +166,7 @@ public class ChunkRenderBatchDrawSimple
 				}
 
 				RenderPipeline pipeline = ChunkRenderLayers.getPipeline(layer, renderAsTranslucent, renderCollidingBlocks);
-				Entry e = new Entry(layer, pipeline, buffers, chunkOrigin, renderAsTranslucent, cameraX, cameraY, cameraZ);
+				Entry e = new Entry(layer, pipeline, chunkOrigin, chunkPos.x(), chunkPos.z(), renderAsTranslucent, cameraX, cameraY, cameraZ);
 
 				if (layer.translucent() || renderAsTranslucent)
 				{
@@ -205,7 +194,7 @@ public class ChunkRenderBatchDrawSimple
 
 				boolean renderThrough = Configs.Visuals.SCHEMATIC_OVERLAY_RENDER_THROUGH.getBooleanValue() || Hotkeys.RENDER_OVERLAY_THROUGH_BLOCKS.getKeybind().isKeybindHeld();
 				RenderPipeline pipeline = renderThrough ? type.renderThrough() : type.pipeline();
-				OverlayEntry e = new OverlayEntry(type, pipeline, buffers, chunkOrigin, renderAsTranslucent, cameraX, cameraY, cameraZ);
+				OverlayEntry e = new OverlayEntry(type, pipeline, chunkOrigin, chunkPos.x(), chunkPos.z(), renderAsTranslucent, cameraX, cameraY, cameraZ);
 
 				this.overlayQueue.offer(e);
 
@@ -236,7 +225,17 @@ public class ChunkRenderBatchDrawSimple
 //        RenderTarget target = mc.gameRenderer.mainRenderTarget();
         final ChunkSectionLayer layer = entry.layer();
         RenderPipeline pipeline = entry.pipeline();
-        ChunkRenderGpuBuffers buffers = entry.buffers();
+        ChunkRenderGpuBuffers buffers = entry.buffers(renderer);
+
+		if (buffers == null)
+		{
+			throw new RuntimeException("Buffers are null");
+		}
+		else if (buffers.isClosed())
+		{
+			throw new RuntimeException("Buffers are closed");
+		}
+
 		final BlockPos origin = entry.origin();
 		final double cameraX = entry.cameraX();
 		final double cameraY = entry.cameraY();
@@ -304,7 +303,17 @@ public class ChunkRenderBatchDrawSimple
 
 		final OverlayRenderType type = entry.type();
 		RenderPipeline pipeline = entry.pipeline();
-		ChunkRenderGpuBuffers buffers = entry.buffers();
+		ChunkRenderGpuBuffers buffers = entry.buffers(renderer);
+
+		if (buffers == null)
+		{
+			throw new RuntimeException("Buffers are null");
+		}
+		else if (buffers.isClosed())
+		{
+			throw new RuntimeException("Buffers are closed");
+		}
+
 		final BlockPos origin = entry.origin();
 		final double cameraX = entry.cameraX();
 		final double cameraY = entry.cameraY();
@@ -362,15 +371,38 @@ public class ChunkRenderBatchDrawSimple
 		matrix4fStack.popMatrix();
 	}
 
-	public record Entry(ChunkSectionLayer layer, RenderPipeline pipeline, ChunkRenderGpuBuffers buffers,
-	                    BlockPos origin, boolean renderAsTranslucent,
+    public void resetMatching(final int cx, final int cz)
+    {
+	    this.opaqueQueue.removeIf(e -> e.cx() == cx && e.cz() == cz);
+	    this.translucentQueue.removeIf(e -> e.cx() == cx && e.cz() == cz);
+	    this.overlayQueue.removeIf(e -> e.cx() == cx && e.cz() == cz);
+    }
+
+    /**
+	 * These should never contain a {@link ChunkRenderGpuBuffers} reference directly
+	 */
+	public record Entry(ChunkSectionLayer layer, RenderPipeline pipeline,
+	                    BlockPos origin, int cx, int cz, boolean renderAsTranslucent,
 	                    double cameraX, double cameraY, double cameraZ)
 	{
+		@Nullable
+		public ChunkRenderGpuBuffers buffers(IWorldSchematicRenderer renderer)
+		{
+			return renderer.getChunkRendererGpuDispatcher().addOrGetUploader(this.cx(), this.cz()).buffersOrNull(this.layer());
+		}
 	}
 
-	public record OverlayEntry(OverlayRenderType type, RenderPipeline pipeline, ChunkRenderGpuBuffers buffers,
-	                           BlockPos origin, boolean renderAsTranslucent,
+	/**
+	 * These should never contain a {@link ChunkRenderGpuBuffers} reference directly
+	 */
+	public record OverlayEntry(OverlayRenderType type, RenderPipeline pipeline,
+	                           BlockPos origin, int cx, int cz, boolean renderAsTranslucent,
 	                           double cameraX, double cameraY, double cameraZ)
 	{
+		@Nullable
+		public ChunkRenderGpuBuffers buffers(IWorldSchematicRenderer renderer)
+		{
+			return renderer.getChunkRendererGpuDispatcher().addOrGetUploader(this.cx(), this.cz()).buffersOrNull(this.type());
+		}
 	}
 }
