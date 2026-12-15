@@ -114,7 +114,6 @@
     "litematica.config.generic.comment.materialListContainerScanShulkers": "Habilita la inclusión de cajas de shulker en el escaneo al usar §bmaterialListContainerScan§r",
     "litematica.config.generic.comment.materialListCountEnderCache": "Lee la caché del cofre del Fin para contar los objetos\ndisponibles en la lista de materiales.\nEsta opción requiere activar §denableChestDataTracker§r en MaLiLib.",
     "litematica.config.generic.comment.materialListEntityDataWhitelist": "White List for items to bypass §bmaterialListIgnoreEntityData§r.\nPerhaps this is useful for things like named player heads or banners",
-    "litematica.config.generic.comment.materialListIgnoreEntityData": "Disable to force the Material list to match all\nBlock Entity, and Entity Data explicitly for the available counts.",
     "litematica.config.generic.comment.materialListIgnoreItemFrameItems": "Ignore the items contained in an Item Frame,\nbut continue adding the Item Frame to the Material List",
     "litematica.config.generic.comment.materialListIgnoreState": "Cuando está Habilitado, el estado de bloque exacto se ignora, y solo el tipo de bloque necesita coincidir",
     "litematica.config.generic.comment.materialListRecipeDetails": "Cuando está habilitado, la lista de materiales Materias primas\nexportará una salida de detalles de receta de nivel de depuración\nAdemás de los pasos de la receta y los informes simplificados.",

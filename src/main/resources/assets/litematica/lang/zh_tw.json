@@ -114,7 +114,6 @@
     "litematica.config.generic.comment.materialListContainerScanShulkers": "在使用§b材料清單掃描容器§r時，包含掃描界符盒",
     "litematica.config.generic.comment.materialListCountEnderCache": "查看您的緩存的終界箱，以統計可用的物品；\n此選項需要 MaLiLib 的 §d啟用箱子資料追蹤§r。",
     "litematica.config.generic.comment.materialListEntityDataWhitelist": "White List for items to bypass §bmaterialListIgnoreEntityData§r.\nPerhaps this is useful for things like named player heads or banners",
-    "litematica.config.generic.comment.materialListIgnoreEntityData": "Disable to force the Material list to match all\nBlock Entity, and Entity Data explicitly for the available counts.",
     "litematica.config.generic.comment.materialListIgnoreItemFrameItems": "Ignore the items contained in an Item Frame,\nbut continue adding the Item Frame to the Material List",
     "litematica.config.generic.comment.materialListIgnoreState": "啟用後，將忽略確切的方塊狀態，僅匹配方塊類型",
     "litematica.config.generic.comment.materialListRecipeDetails": "啟用後，材料清單的原始材料在匯出時，\n除了合成步驟與簡化報告之外，\n還會額外輸出除錯等級的配方詳細資訊。",

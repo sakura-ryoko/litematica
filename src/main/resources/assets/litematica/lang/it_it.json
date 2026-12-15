@@ -114,7 +114,6 @@
     "litematica.config.generic.comment.materialListContainerScanShulkers": "Enable including Shulker Boxes in the scan while using §bmaterialListContainerScan§r",
     "litematica.config.generic.comment.materialListCountEnderCache": "Read your Cached Ender Chest for counting available\nitems; for use with a Material List.\nThis option requires MaLiLib's §denableChestDataTracker§r.",
     "litematica.config.generic.comment.materialListEntityDataWhitelist": "White List for items to bypass §bmaterialListIgnoreEntityData§r.\nPerhaps this is useful for things like named player heads or banners",
-    "litematica.config.generic.comment.materialListIgnoreEntityData": "Disable to force the Material list to match all\nBlock Entity, and Entity Data explicitly for the available counts.",
     "litematica.config.generic.comment.materialListIgnoreItemFrameItems": "Ignore the items contained in an Item Frame,\nbut continue adding the Item Frame to the Material List",
     "litematica.config.generic.comment.materialListIgnoreState": "Se abilitato, lo stato esatto del blocco viene ignorato, e solo il tipo di blocco deve corrispondere.",
     "litematica.config.generic.comment.materialListRecipeDetails": "When enabled, the material list Raw Materials\nwill export a debug level recipe details output\nin addition to the recipe steps and simplified reports.",
