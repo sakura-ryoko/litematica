@@ -38,6 +38,7 @@ import fi.dy.masa.litematica.render.schematic.block.BlockModelRendererSchematic;
 import fi.dy.masa.litematica.render.schematic.block.FluidModelRendererSchematic;
 import fi.dy.masa.litematica.render.schematic.block.IBlockOutputSchematic;
 import fi.dy.masa.litematica.render.schematic.block.IFluidOutputSchematic;
+import fi.dy.masa.litematica.render.schematic.cache.ChunkRenderSchematicCache;
 import fi.dy.masa.litematica.render.schematic.upload.ChunkRenderGpuDispatcher;
 import fi.dy.masa.litematica.render.uniform.ColorModulationUniform;
 import fi.dy.masa.litematica.render.uniform.LegacyTerrainFixUniform;
@@ -70,6 +71,8 @@ public interface IWorldSchematicRenderer
 	ProfilerFiller getProfiler();
 
 	ChunkRenderGpuDispatcher getChunkRendererGpuDispatcher();
+
+	ChunkRenderSchematicCache getChunkRenderSchematicCache();
 
 	BlockEntityRenderDispatcher getBlockEntityRenderer();
 

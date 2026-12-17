@@ -9,6 +9,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import fi.dy.masa.litematica.data.DataManager;
 import fi.dy.masa.litematica.render.schematic.block.BlockModelCacheSchematic;
+import fi.dy.masa.litematica.render.schematic.tasks.ChunkRenderDaemonHandler;
 import fi.dy.masa.litematica.schematic.placement.PlacementManagerDaemonHandler;
 
 @Mixin(value = Minecraft.class)
@@ -35,5 +36,6 @@ public abstract class MixinMinecraft extends ReentrantBlockableEventLoop<Runnabl
     private void litematica_onRunStop(CallbackInfo ci)
     {
         PlacementManagerDaemonHandler.INSTANCE.endAll();
+//        ChunkRenderDaemonHandler.INSTANCE.endAll();
     }
 }

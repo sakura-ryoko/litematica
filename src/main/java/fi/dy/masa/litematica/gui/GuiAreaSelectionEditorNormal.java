@@ -348,7 +348,6 @@ public class GuiAreaSelectionEditorNormal extends GuiListBase<String, WidgetSele
         String hover = StringUtils.translate("litematica.gui.button.hover.plus_minus_tip_ctrl_alt_shift");
         ButtonGeneric button = new ButtonGeneric(x, y, Icons.BUTTON_PLUS_MINUS_16, hover);
         ButtonListener listener = new ButtonListener(type, corner, coordType, this);
-        button.setScrollToClick(true);
         this.addButton(button, listener);
     }
 

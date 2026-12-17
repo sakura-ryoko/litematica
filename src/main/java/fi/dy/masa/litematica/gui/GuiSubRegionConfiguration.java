@@ -181,7 +181,6 @@ public class GuiSubRegionConfiguration extends GuiBase
             {
                 String hover = StringUtils.translate("litematica.gui.button.hover.plus_minus_tip");
                 ButtonGeneric button = new ButtonGeneric(x, y, Icons.BUTTON_PLUS_MINUS_16, hover);
-                button.setScrollToClick(true);
                 this.addButton(button, listener);
                 return;
             }

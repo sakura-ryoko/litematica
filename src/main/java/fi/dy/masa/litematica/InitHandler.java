@@ -18,6 +18,7 @@ import fi.dy.masa.litematica.data.EntityDataManager;
 import fi.dy.masa.litematica.event.*;
 import fi.dy.masa.litematica.gui.GuiConfigs;
 import fi.dy.masa.litematica.render.infohud.StatusInfoRenderer;
+import fi.dy.masa.litematica.render.schematic.tasks.ChunkRenderDaemonHandler;
 import fi.dy.masa.litematica.scheduler.ClientTickHandler;
 import fi.dy.masa.litematica.schematic.placement.PlacementManagerDaemonHandler;
 
@@ -55,6 +56,7 @@ public class InitHandler implements IInitializationHandler
         TickHandler.getInstance().registerClientTickHandler(new ClientTickHandler());
         TickHandler.getInstance().registerClientTickHandler(EntityDataManager.getInstance());
         TickHandler.getInstance().registerClientTickHandler(PlacementManagerDaemonHandler.INSTANCE);
+//        TickHandler.getInstance().registerClientTickHandler(ChunkRenderDaemonHandler.INSTANCE);
 
         WorldLoadListener listener = new WorldLoadListener();
         WorldLoadHandler.getInstance().registerWorldLoadPreHandler(listener);

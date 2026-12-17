@@ -207,11 +207,6 @@ public class GuiPlacementConfiguration  extends GuiListBase<SubRegionPlacement, 
             button.setHoverStrings(hoverString);
         }
 
-        if (type == ButtonListener.Type.NUDGE_COORD_X || type == ButtonListener.Type.NUDGE_COORD_Y || type == ButtonListener.Type.NUDGE_COORD_Z)
-        {
-            button.setScrollToClick(true);
-        }
-
         this.addButton(button, new ButtonListener(type, this.placement, this));
 
         return button.getWidth();
@@ -268,7 +263,6 @@ public class GuiPlacementConfiguration  extends GuiListBase<SubRegionPlacement, 
             {
                 String hover = StringUtils.translate("litematica.gui.button.hover.plus_minus_tip");
                 ButtonGeneric button = new ButtonGeneric(x, y, Icons.BUTTON_PLUS_MINUS_16, hover);
-                button.setScrollToClick(true);
                 this.addButton(button, listener);
                 return width;
             }

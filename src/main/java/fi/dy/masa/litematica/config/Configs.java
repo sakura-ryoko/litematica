@@ -34,6 +34,7 @@ import fi.dy.masa.litematica.compat.voxy.VoxyCompat;
 import fi.dy.masa.litematica.data.CachedTagManager;
 import fi.dy.masa.litematica.data.DataManager;
 import fi.dy.masa.litematica.render.LitematicaDebugHud;
+import fi.dy.masa.litematica.render.schematic.tasks.ChunkRenderDaemonHandler;
 import fi.dy.masa.litematica.schematic.placement.PlacementManagerDaemonHandler;
 import fi.dy.masa.litematica.selection.CornerSelectionMode;
 import fi.dy.masa.litematica.selection.SelectionMode;
@@ -524,6 +525,7 @@ public class Configs implements IConfigHandler
         if (Minecraft.getInstance().level != null)
         {
             PlacementManagerDaemonHandler.INSTANCE.checkThreadCount(true);
+//            ChunkRenderDaemonHandler.INSTANCE.checkThreadCount(true);
             DataManager.getInstance().setToolItem(Generic.TOOL_ITEM.getStringValue());
             DataManager.getInstance().setToolItemComponents(Generic.TOOL_ITEM_COMPONENTS.getStringValue(), Minecraft.getInstance().level.registryAccess());
 

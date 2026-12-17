@@ -74,7 +74,7 @@ public class ChunkRenderSchematicCache implements AutoCloseable
         return result;
     }
 
-    public void clearAll()
+    public void destroy()
     {
         this.cache.forEach(
                 (key, entry) ->
@@ -87,6 +87,6 @@ public class ChunkRenderSchematicCache implements AutoCloseable
     @Override
     public void close() throws Exception
     {
-        this.clearAll();
+        this.destroy();
     }
 }
