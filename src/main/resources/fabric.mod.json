@@ -36,10 +36,10 @@
 
     "depends": {
         "minecraft": ">=26.4 <27.1",
-        "malilib": ">=0.31.1- <0.32.0-"
+        "malilib": ">=0.31.1-sakura.4 <0.32.0-"
     },
     "breaks": {
-        "malilib": "<0.31.1-",
+        "malilib": "<0.31.1-sakura.4",
         "sodium": "<0.9.4-",
         "iris": "<1.12.3-"
     }
