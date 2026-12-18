@@ -159,7 +159,7 @@ public class MaterialListUtils
                                 countsTotal.addTo(state, 1);
                             }
 
-                            countsTotal.addTo(state, 1);
+//                            countsTotal.addTo(state, 1);
                         }
                     }
                 }
