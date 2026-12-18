@@ -25,7 +25,6 @@ import fi.dy.masa.litematica.data.EntityDataManager;
 import fi.dy.masa.litematica.gui.*;
 import fi.dy.masa.litematica.gui.GuiConfigs.ConfigGuiTab;
 import fi.dy.masa.litematica.materials.MaterialListBase;
-import fi.dy.masa.litematica.render.schematic.tasks.ChunkRenderDaemonHandler;
 import fi.dy.masa.litematica.schematic.placement.PlacementManagerDaemonHandler;
 import fi.dy.masa.litematica.schematic.placement.SchematicPlacement;
 import fi.dy.masa.litematica.schematic.placement.SubRegionPlacement;

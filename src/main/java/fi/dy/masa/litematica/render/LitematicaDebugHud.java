@@ -22,7 +22,6 @@ import fi.dy.masa.malilib.util.StringUtils;
 import fi.dy.masa.litematica.Reference;
 import fi.dy.masa.litematica.config.Configs;
 import fi.dy.masa.litematica.data.DataManager;
-import fi.dy.masa.litematica.render.schematic.tasks.ChunkRenderDaemonHandler;
 import fi.dy.masa.litematica.schematic.placement.PlacementManagerDaemonHandler;
 import fi.dy.masa.litematica.util.DebugHudMode;
 import fi.dy.masa.litematica.util.EntityUtils;

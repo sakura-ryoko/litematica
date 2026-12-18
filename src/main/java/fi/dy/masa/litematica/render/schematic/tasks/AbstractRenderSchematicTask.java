@@ -9,7 +9,7 @@ import fi.dy.masa.malilib.interfaces.AbstractThreadTaskBase;
 
 @Experimental
 @Deprecated
-public abstract class AbstractChunkRenderTask extends AbstractThreadTaskBase
+public abstract class AbstractRenderSchematicTask extends AbstractThreadTaskBase
 {
     private final int chunkX;
     private final int chunkZ;
@@ -17,7 +17,7 @@ public abstract class AbstractChunkRenderTask extends AbstractThreadTaskBase
     private final Long chunkLong;
     private final boolean requiresRenderThread;
 
-    protected AbstractChunkRenderTask(int chunkX, int chunkZ, boolean requiresRenderThread)
+    protected AbstractRenderSchematicTask(int chunkX, int chunkZ, boolean requiresRenderThread)
     {
         super();
         this.chunkX = chunkX;
@@ -27,7 +27,7 @@ public abstract class AbstractChunkRenderTask extends AbstractThreadTaskBase
         this.requiresRenderThread = requiresRenderThread;
     }
 
-    protected AbstractChunkRenderTask(ChunkPos chunkPos, boolean requiresRenderThread)
+    protected AbstractRenderSchematicTask(ChunkPos chunkPos, boolean requiresRenderThread)
     {
         super();
         this.chunkX = chunkPos.x();
@@ -37,7 +37,7 @@ public abstract class AbstractChunkRenderTask extends AbstractThreadTaskBase
         this.requiresRenderThread = requiresRenderThread;
     }
 
-    protected AbstractChunkRenderTask(Long longPos, boolean requiresRenderThread)
+    protected AbstractRenderSchematicTask(Long longPos, boolean requiresRenderThread)
     {
         super();
         this.chunkX = ChunkPos.getX(longPos);

@@ -21,18 +21,18 @@ import fi.dy.masa.litematica.config.Configs;
 
 @Experimental
 @Deprecated
-public class ChunkRenderDaemonHandler implements IThreadDaemonHandler<AbstractChunkRenderTask>
+public class RenderSchematicDaemonHandler implements IThreadDaemonHandler<AbstractRenderSchematicTask>
 {
-    public static final ChunkRenderDaemonHandler INSTANCE = new ChunkRenderDaemonHandler();
+    public static final RenderSchematicDaemonHandler INSTANCE = new RenderSchematicDaemonHandler();
     public static final int MIN_PLATFORM_THREADS = 1;                       // The hard min limit of usable Threads
     public static final int MAX_PLATFORM_THREADS = calculateMaxThreads();   // The hard max limit of usable Threads
     private static final float TASK_INTERVAL = 1.50F;                       // The amount of time in between task check updates
     private boolean useVirtual = false;
     private final String namePrefix = Reference.MOD_NAME+" Render Schematic";
     private int threadCount;
-    private final ConcurrentHashMap<String, ThreadExecutorPair<AbstractChunkRenderTask>> threadMap;
-    private final LinkedBlockingQueue<AbstractChunkRenderTask> safeQueue = new LinkedBlockingQueue<>();
-    private final LinkedBlockingQueue<AbstractChunkRenderTask> unsafeQueue = new LinkedBlockingQueue<>();
+    private final ConcurrentHashMap<String, ThreadExecutorPair<AbstractRenderSchematicTask>> threadMap;
+    private final LinkedBlockingQueue<AbstractRenderSchematicTask> daemonQueue = new LinkedBlockingQueue<>();
+    private final LinkedBlockingQueue<AbstractRenderSchematicTask> vanillaQueue = new LinkedBlockingQueue<>();
     private final ReentrantLock lock = new ReentrantLock();
     private long lastTick;
     private boolean processing = false;
@@ -53,7 +53,7 @@ public class ChunkRenderDaemonHandler implements IThreadDaemonHandler<AbstractCh
         return MathUtils.clamp(result, MIN_PLATFORM_THREADS, MAX_PLATFORM_THREADS);
     }
 
-    private ChunkRenderDaemonHandler()
+    private RenderSchematicDaemonHandler()
     {
         this.threadCount = MathUtils.max(MAX_PLATFORM_THREADS, MIN_PLATFORM_THREADS);
         this.threadMap = new ConcurrentHashMap<>(this.threadCount, 0.9f, 1);
@@ -75,7 +75,7 @@ public class ChunkRenderDaemonHandler implements IThreadDaemonHandler<AbstractCh
                 for (int i = 0; i < count; i++)
                 {
                     final String name = count > 1 ? this.namePrefix + " " + (i + 1) : this.namePrefix;
-                    this.threadMap.put(name, this.threadFactory(name, this.useVirtual, new ChunkRenderDaemonExecutor()));
+                    this.threadMap.put(name, this.threadFactory(name, this.useVirtual, new RenderSchematicDaemonExecutor()));
                 }
             }
             finally
@@ -175,7 +175,7 @@ public class ChunkRenderDaemonHandler implements IThreadDaemonHandler<AbstractCh
 
         for (String key : keys)
         {
-            ThreadExecutorPair<AbstractChunkRenderTask> pair = this.threadMap.get(key);
+            ThreadExecutorPair<AbstractRenderSchematicTask> pair = this.threadMap.get(key);
 
             try
             {
@@ -192,7 +192,7 @@ public class ChunkRenderDaemonHandler implements IThreadDaemonHandler<AbstractCh
                 try
                 {
                     // Terminated
-                    pair = this.threadFactory(key, this.useVirtual, new ChunkRenderDaemonExecutor());
+                    pair = this.threadFactory(key, this.useVirtual, new RenderSchematicDaemonExecutor());
                     pair.thread().start();
 
                     synchronized (this.threadMap)
@@ -221,7 +221,7 @@ public class ChunkRenderDaemonHandler implements IThreadDaemonHandler<AbstractCh
 
         for (String key : keys)
         {
-            ThreadExecutorPair<AbstractChunkRenderTask> pair = this.threadMap.get(key);
+            ThreadExecutorPair<AbstractRenderSchematicTask> pair = this.threadMap.get(key);
 
             try
             {
@@ -251,14 +251,14 @@ public class ChunkRenderDaemonHandler implements IThreadDaemonHandler<AbstractCh
     }
 
     @Override
-    public synchronized void addTask(AbstractChunkRenderTask newTask)
+    public synchronized void addTask(AbstractRenderSchematicTask newTask)
     {
         final boolean empty = this.getTaskCount() == 0;
 
         switch (newTask)
         {
-            case ChunkRenderSafeTask st -> this.safeQueue.offer(st);
-            case ChunkRenderUnsafeTask ut -> this.unsafeQueue.offer(ut);
+            case RenderSchematicDaemonBaseTask st -> this.daemonQueue.offer(st);
+            case RenderSchematicVanillaBaseTask ut -> this.vanillaQueue.offer(ut);
             default -> throw new IllegalArgumentException("Unknown task type: " + newTask);
         }
 
@@ -276,26 +276,26 @@ public class ChunkRenderDaemonHandler implements IThreadDaemonHandler<AbstractCh
     }
 
     @Override
-    public synchronized AbstractChunkRenderTask getNextTask()
+    public synchronized AbstractRenderSchematicTask getNextTask()
     {
-        return this.getSafeNextTask();
+        return this.getNextDaemonTask();
     }
 
-    public synchronized AbstractChunkRenderTask getSafeNextTask()
+    public synchronized AbstractRenderSchematicTask getNextDaemonTask()
     {
-        if (!this.safeQueue.isEmpty())
+        if (!this.daemonQueue.isEmpty())
         {
-            return this.safeQueue.poll();
+            return this.daemonQueue.poll();
         }
 
         return null;
     }
 
-    public synchronized AbstractChunkRenderTask getUnsafeNextTask()
+    public synchronized AbstractRenderSchematicTask getNextVanillaTask()
     {
-        if (!this.unsafeQueue.isEmpty())
+        if (!this.vanillaQueue.isEmpty())
         {
-            return this.unsafeQueue.poll();
+            return this.vanillaQueue.poll();
         }
 
         return null;
@@ -303,19 +303,19 @@ public class ChunkRenderDaemonHandler implements IThreadDaemonHandler<AbstractCh
 
     protected synchronized int getTaskCount()
     {
-        return this.safeQueue.size() + this.unsafeQueue.size();
+        return this.daemonQueue.size() + this.vanillaQueue.size();
     }
 
     // Get any non-deferred tasks to be considered "active"
     protected synchronized boolean hasActiveTasks()
     {
-        return !this.safeQueue.isEmpty();
+        return !this.daemonQueue.isEmpty();
     }
 
     @Override
     public synchronized boolean hasTasks()
     {
-        return !this.safeQueue.isEmpty() && !this.unsafeQueue.isEmpty();
+        return !this.daemonQueue.isEmpty() && !this.vanillaQueue.isEmpty();
     }
 
     @Override
@@ -326,16 +326,16 @@ public class ChunkRenderDaemonHandler implements IThreadDaemonHandler<AbstractCh
 
     protected boolean allDone()
     {
-        return this.safeQueue.isEmpty() && this.unsafeQueue.isEmpty();
+        return this.daemonQueue.isEmpty() && this.vanillaQueue.isEmpty();
     }
 
-    public void drainUnsafeQueue()
+    public void drainRenderThreadQueue()
     {
         if (RenderSystem.isOnRenderThread())
         {
-            while (this.hasAnyUnsafeTasks())
+            while (this.hasAnyVanillaTasks())
             {
-                AbstractChunkRenderTask task = this.getUnsafeNextTask();
+                AbstractRenderSchematicTask task = this.getNextVanillaTask();
 
                 if (task != null)
                 {
@@ -345,7 +345,7 @@ public class ChunkRenderDaemonHandler implements IThreadDaemonHandler<AbstractCh
                     }
                     catch (Exception e)
                     {
-                        Litematica.LOGGER.error("drainUnsafeQueue: Exception while running task [{}, {}]; {}", task.cx(), task.cz(), e.getLocalizedMessage());
+                        Litematica.LOGGER.error("drainMainThreadQueue: Exception while running task [{}, {}]; {}", task.cx(), task.cz(), e.getLocalizedMessage());
                     }
                 }
             }
@@ -392,7 +392,7 @@ public class ChunkRenderDaemonHandler implements IThreadDaemonHandler<AbstractCh
 
             for (String key : keySet)
             {
-                ThreadExecutorPair<AbstractChunkRenderTask> pair = this.threadMap.get(key);
+                ThreadExecutorPair<AbstractRenderSchematicTask> pair = this.threadMap.get(key);
 
                 try
                 {
@@ -405,7 +405,7 @@ public class ChunkRenderDaemonHandler implements IThreadDaemonHandler<AbstractCh
                     try
                     {
                         // Terminated (Replace)
-                        pair = this.threadFactory(key, this.useVirtual, new ChunkRenderDaemonExecutor());
+                        pair = this.threadFactory(key, this.useVirtual, new RenderSchematicDaemonExecutor());
                         pair.thread().start();
 
                         synchronized (this.threadMap)
@@ -423,86 +423,86 @@ public class ChunkRenderDaemonHandler implements IThreadDaemonHandler<AbstractCh
         }
     }
 
-    protected void removeSafeTasksFor(int x, int z)
+    protected void removeDaemonTasksFor(int x, int z)
     {
-        this.safeQueue.removeIf(task -> task.cx() == x && task.cz() == z);
+        this.daemonQueue.removeIf(task -> task.cx() == x && task.cz() == z);
     }
 
-    protected void removeUnsafeTasksFor(int x, int z)
+    protected void removeVanillaTasksFor(int x, int z)
     {
-        this.unsafeQueue.removeIf(task -> task.cx() == x && task.cz() == z);
+        this.vanillaQueue.removeIf(task -> task.cx() == x && task.cz() == z);
     }
 
-    public boolean hasAnySafeTasksFor(ChunkPos pos)
+    public boolean hasAnyDaemonTasksFor(ChunkPos pos)
     {
-        return this.hasAnySafeTasksFor(pos.x(), pos.z());
+        return this.hasAnyDaemonTasksFor(pos.x(), pos.z());
     }
 
-    public synchronized boolean hasAnySafeTasksFor(int cx, int cz)
+    public synchronized boolean hasAnyDaemonTasksFor(int cx, int cz)
     {
-        return this.safeQueue.stream().anyMatch(task -> (task.cx() == cx && task.cz() == cz));
+        return this.daemonQueue.stream().anyMatch(task -> (task.cx() == cx && task.cz() == cz));
     }
 
-    public boolean hasAnyUnsafeTasksFor(ChunkPos pos)
+    public boolean hasAnyVanillaTasksFor(ChunkPos pos)
     {
-        return this.hasAnyUnsafeTasksFor(pos.x(), pos.z());
+        return this.hasAnyVanillaTasksFor(pos.x(), pos.z());
     }
 
-    public synchronized boolean hasAnyUnsafeTasksFor(int cx, int cz)
+    public synchronized boolean hasAnyVanillaTasksFor(int cx, int cz)
     {
-        return this.unsafeQueue.stream().anyMatch(task -> (task.cx() == cx && task.cz() == cz));
+        return this.vanillaQueue.stream().anyMatch(task -> (task.cx() == cx && task.cz() == cz));
     }
 
     public boolean hasAnyTasks()
     {
-        return this.hasAnySafeTasks() || this.hasAnyUnsafeTasks();
+        return this.hasAnyDaemonTasks() || this.hasAnyVanillaTasks();
     }
 
-    public boolean hasAnySafeTasks()
+    public boolean hasAnyDaemonTasks()
     {
-        return !this.safeQueue.isEmpty();
+        return !this.daemonQueue.isEmpty();
     }
 
-    public boolean hasAnyUnsafeTasks()
+    public boolean hasAnyVanillaTasks()
     {
-        return !this.unsafeQueue.isEmpty();
+        return !this.vanillaQueue.isEmpty();
     }
 
     protected void removeAllTasksFor(int cx, int cz)
     {
-        this.removeSafeTasksFor(cx, cz);
-        this.removeUnsafeTasksFor(cx, cz);
+        this.removeDaemonTasksFor(cx, cz);
+        this.removeVanillaTasksFor(cx, cz);
     }
 
-    protected void removeAllSafeTasks()
+    protected void removeAllDaemonTasks()
     {
-        synchronized (this.safeQueue)
+        synchronized (this.daemonQueue)
         {
-            this.safeQueue.clear();
+            this.daemonQueue.clear();
         }
     }
 
-    protected void removeAllUnsafeTasks()
+    protected void removeAllVanillaTasks()
     {
-        synchronized (this.unsafeQueue)
+        synchronized (this.vanillaQueue)
         {
-            this.unsafeQueue.clear();
+            this.vanillaQueue.clear();
         }
     }
 
     public void clearAllTasks()
     {
-        this.removeAllSafeTasks();
-        this.removeAllUnsafeTasks();
+        this.removeAllDaemonTasks();
+        this.removeAllVanillaTasks();
         this.processing = false;
     }
 
     public String getDebugString()
     {
-        return String.format("T: %02d S: %03d U: %03d",
+        return String.format("T: %02d dQ: %03d vQ: %03d",
                              this.threadMap.size(),
-                             this.safeQueue.size(),
-                             this.unsafeQueue.size()
+                             this.daemonQueue.size(),
+                             this.vanillaQueue.size()
         );
     }
 

@@ -9,7 +9,7 @@ import fi.dy.masa.litematica.Litematica;
 
 @Experimental
 @Deprecated
-public class ChunkRenderDaemonExecutor implements IThreadDaemonExecutor<AbstractChunkRenderTask>
+public class RenderSchematicDaemonExecutor implements IThreadDaemonExecutor<AbstractRenderSchematicTask>
 {
     private final AtomicBoolean running = new AtomicBoolean(true);
     private final AtomicBoolean paused = new AtomicBoolean(false);
@@ -19,12 +19,12 @@ public class ChunkRenderDaemonExecutor implements IThreadDaemonExecutor<Abstract
     private long lastTaskTime;
     private long ticks;
 
-    public ChunkRenderDaemonExecutor()
+    public RenderSchematicDaemonExecutor()
     {
         this(1800000L);  // 30 min
     }
 
-    public ChunkRenderDaemonExecutor(long sleepTime)
+    public RenderSchematicDaemonExecutor(long sleepTime)
     {
         this.sleepTime = MathUtils.clamp(sleepTime, 60000L, Long.MAX_VALUE); // 1 min
         this.sleepDelay = 0.75F;        // <1-second sleep delay (Must not be < 1/2 the tick rate)
@@ -47,7 +47,7 @@ public class ChunkRenderDaemonExecutor implements IThreadDaemonExecutor<Abstract
     @Override
     public void start()
     {
-        if (ChunkRenderDaemonHandler.INSTANCE.isForceStop())
+        if (RenderSchematicDaemonHandler.INSTANCE.isForceStop())
         {
             this.stop();
             return;
@@ -55,7 +55,7 @@ public class ChunkRenderDaemonExecutor implements IThreadDaemonExecutor<Abstract
 
         if (!this.isRunning())
         {
-            Litematica.debugLog("Render Executor: Starting");
+            Litematica.debugLog("RenderSchematicDaemonExecutor: Starting");
             if (this.isPaused())
             {
                 this.paused.set(false);
@@ -68,7 +68,7 @@ public class ChunkRenderDaemonExecutor implements IThreadDaemonExecutor<Abstract
     @Override
     public void interrupt(InterruptedException interrupt)
     {
-        Litematica.debugLog("Render Executor: Interrupt Signal: {}",
+        Litematica.debugLog("RenderSchematicDaemonExecutor: Interrupt Signal: {}",
                             interrupt.getLocalizedMessage() != null
                             ? interrupt.getLocalizedMessage()  // This is null sometimes?
                             : "received interrupt signal");
@@ -81,14 +81,14 @@ public class ChunkRenderDaemonExecutor implements IThreadDaemonExecutor<Abstract
     @Override
     public void pause()
     {
-        Litematica.debugLog("Render Executor: Pausing");
+        Litematica.debugLog("RenderSchematicDaemonExecutor: Pausing");
         this.paused.set(true);
     }
 
     @Override
     public void resume()
     {
-        if (ChunkRenderDaemonHandler.INSTANCE.isForceStop())
+        if (RenderSchematicDaemonHandler.INSTANCE.isForceStop())
         {
             this.stop();
             return;
@@ -96,7 +96,7 @@ public class ChunkRenderDaemonExecutor implements IThreadDaemonExecutor<Abstract
 
         if (this.isPaused())
         {
-            Litematica.debugLog("Render Executor: Paused; Resuming");
+            Litematica.debugLog("RenderSchematicDaemonExecutor: Paused; Resuming");
             this.paused.set(false);
         }
 
@@ -106,7 +106,7 @@ public class ChunkRenderDaemonExecutor implements IThreadDaemonExecutor<Abstract
     @Override
     public void stop()
     {
-        Litematica.debugLog("Render Executor: Stopping");
+        Litematica.debugLog("RenderSchematicDaemonExecutor: Stopping");
         if (!this.isPaused())
         {
             this.paused.set(true);
@@ -126,13 +126,13 @@ public class ChunkRenderDaemonExecutor implements IThreadDaemonExecutor<Abstract
     @Override
     public String getName()
     {
-        return ChunkRenderDaemonHandler.INSTANCE.getName();
+        return RenderSchematicDaemonHandler.INSTANCE.getName();
     }
 
     @Override
     public boolean hasTasks()
     {
-        return ChunkRenderDaemonHandler.INSTANCE.hasActiveTasks();
+        return RenderSchematicDaemonHandler.INSTANCE.hasActiveTasks();
     }
 
     @Override
@@ -140,7 +140,7 @@ public class ChunkRenderDaemonExecutor implements IThreadDaemonExecutor<Abstract
     {
         if (!this.isCorrectThread()) { return; }
 
-        if (ChunkRenderDaemonHandler.INSTANCE.isForceStop())
+        if (RenderSchematicDaemonHandler.INSTANCE.isForceStop())
         {
             this.stop();
             return;
@@ -150,7 +150,7 @@ public class ChunkRenderDaemonExecutor implements IThreadDaemonExecutor<Abstract
 //		this.maxTicks = ChunkRenderTaskHandler.INSTANCE.getProfile().maxTicks();
         this.lastTaskTime = System.currentTimeMillis();
         this.ticks = 0L;
-        Litematica.debugLog("Render Executor: Running: [{}/{}]", this.isRunning(), this.isPaused());
+        Litematica.debugLog("RenderSchematicDaemonExecutor: Running: [{}/{}]", this.isRunning(), this.isPaused());
 
         while (this.isRunning())
         {
@@ -166,14 +166,14 @@ public class ChunkRenderDaemonExecutor implements IThreadDaemonExecutor<Abstract
                 // calls this.resume() when sleep is interrupt() or times out.
             }
 
-            if (ChunkRenderDaemonHandler.INSTANCE.isForceStop())
+            if (RenderSchematicDaemonHandler.INSTANCE.isForceStop())
             {
                 this.stop();
                 return;
             }
         }
 
-        Litematica.debugLog("Render Executor: Stopped: [{}/{}]", this.isRunning(), this.isPaused());
+        Litematica.debugLog("RenderSchematicDaemonExecutor: Stopped: [{}/{}]", this.isRunning(), this.isPaused());
     }
 
     @Override
@@ -183,7 +183,7 @@ public class ChunkRenderDaemonExecutor implements IThreadDaemonExecutor<Abstract
 
         try
         {
-            AbstractChunkRenderTask task = this.takeNextTask();
+            AbstractRenderSchematicTask task = this.takeNextTask();
 
             if (task != null)
             {
@@ -197,7 +197,7 @@ public class ChunkRenderDaemonExecutor implements IThreadDaemonExecutor<Abstract
         }
         catch (Exception err)
         {
-            Litematica.debugLog("ChunkRenderTaskExecutor#loopSafe: Exception: {}", err.getLocalizedMessage());
+            Litematica.debugLog("RenderSchematicDaemonExecutor#loopSafe: Exception: {}", err.getLocalizedMessage());
         }
 
         return this.shouldPause();
@@ -216,13 +216,13 @@ public class ChunkRenderDaemonExecutor implements IThreadDaemonExecutor<Abstract
         return (System.currentTimeMillis() - this.lastTaskTime) > (this.sleepDelay * 1000L);
     }
 
-    private AbstractChunkRenderTask takeNextTask() throws InterruptedException
+    private AbstractRenderSchematicTask takeNextTask() throws InterruptedException
     {
-        return ChunkRenderDaemonHandler.INSTANCE.getNextTask();
+        return RenderSchematicDaemonHandler.INSTANCE.getNextTask();
     }
 
     @Override
-    public void processTask(AbstractChunkRenderTask task) throws InterruptedException
+    public void processTask(AbstractRenderSchematicTask task) throws InterruptedException
     {
         task.run();
     }
