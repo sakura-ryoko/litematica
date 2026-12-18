@@ -114,6 +114,7 @@
     "litematica.config.generic.comment.materialListContainerScanShulkers": "在使用“§b材料列表容器扫描(materialListContainerScan)§r”时，启用对潜影盒的扫描",
     "litematica.config.generic.comment.materialListCountEnderCache": "读取缓存的末影箱以统计可用物品；适用于配合“材料清单”（Material List）使用。\n此选项需要 MaLiLib 的“§d箱子数据追踪器(enableChestDataTracker)§r”功能。",
     "litematica.config.generic.comment.materialListEntityDataWhitelist": "White List for items to bypass §bmaterialListIgnoreEntityData§r.\nPerhaps this is useful for things like named player heads or banners",
+    "litematica.config.generic.comment.materialListIgnoreEntityData": "Disables the requirement for an exact data match when calculating\nthe available counts of block entities for a materials list.",
     "litematica.config.generic.comment.materialListIgnoreItemFrameItems": "忽略物品展示框中包含的物品，\n但仍将物品展示框添加到材料列表中",
     "litematica.config.generic.comment.materialListIgnoreState": "材料列表忽略方块的状态，归纳成相同的方块的类型",
     "litematica.config.generic.comment.materialListRecipeDetails": "开启后，材料列表原材料除了配方步骤和简化报告外，\n还将导出调试级别配方详细信息输出。",

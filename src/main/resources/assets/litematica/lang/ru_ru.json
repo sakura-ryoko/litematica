@@ -114,6 +114,7 @@
     "litematica.config.generic.comment.materialListContainerScanShulkers": "Включать содержимое шалкеров при сканировании, когда используется §bmaterialListContainerScan§r",
     "litematica.config.generic.comment.materialListCountEnderCache": "Считывает кэшированное содержимое эндер сундука\nпри подсчёте ресурсов для списка материалов.\nДля работы необходимо включить §denableChestDataTracker§r в MaLiLib.",
     "litematica.config.generic.comment.materialListEntityDataWhitelist": "White List for items to bypass §bmaterialListIgnoreEntityData§r.\nPerhaps this is useful for things like named player heads or banners",
+    "litematica.config.generic.comment.materialListIgnoreEntityData": "Disables the requirement for an exact data match when calculating\nthe available counts of block entities for a materials list.",
     "litematica.config.generic.comment.materialListIgnoreItemFrameItems": "Ignore the items contained in an Item Frame,\nbut continue adding the Item Frame to the Material List",
     "litematica.config.generic.comment.materialListIgnoreState": "Если включено, то состояние блока будет игнорироваться\nпри подсчёте ресурсов в списке материалов.\nДолжен совпадать только тип блока.",
     "litematica.config.generic.comment.materialListRecipeDetails": "Если включено, то при экспорте исходных материалов\nбудет выведена дополнительная отладочная\nинформация о рецепте в дополнение к этапам крафта.",
