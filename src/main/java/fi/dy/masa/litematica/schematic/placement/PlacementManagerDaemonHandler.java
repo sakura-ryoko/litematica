@@ -231,7 +231,7 @@ public class PlacementManagerDaemonHandler implements IThreadDaemonHandler<Place
 			catch (ConcurrentModificationException cme)
 			{
 				// Busy
-				Litematica.LOGGER.warn("Thread [{}] is currently busy, and shouldn't be stopped", key);
+				Litematica.LOGGER.warn("Placement Manager Thread [{}] is currently busy, and shouldn't be stopped", key);
 			}
 			catch (IllegalStateException is)
 			{
@@ -272,7 +272,7 @@ public class PlacementManagerDaemonHandler implements IThreadDaemonHandler<Place
 		{
 			if (Reference.DEBUG_MODE)
 			{
-				Litematica.LOGGER.error("addTask: [EMPTY] Waking up threads...");
+				Litematica.LOGGER.error("PlacementManagerDaemonHandler: addTask: [EMPTY] Waking up threads...");
 			}
 
 			this.ensureThreadsAreAlive();

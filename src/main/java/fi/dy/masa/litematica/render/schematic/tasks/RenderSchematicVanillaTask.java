@@ -9,19 +9,19 @@ import net.minecraft.world.level.ChunkPos;
  */
 @Experimental
 @Deprecated
-public abstract class RenderSchematicVanillaBaseTask extends AbstractRenderSchematicTask
+public abstract class RenderSchematicVanillaTask extends AbstractRenderSchematicTask
 {
-    protected RenderSchematicVanillaBaseTask(int chunkX, int chunkZ)
+    protected RenderSchematicVanillaTask(int chunkX, int chunkZ)
     {
         super(chunkX, chunkZ, true);
     }
 
-    protected RenderSchematicVanillaBaseTask(ChunkPos chunkPos)
+    protected RenderSchematicVanillaTask(ChunkPos chunkPos)
     {
         super(chunkPos, true);
     }
 
-    protected RenderSchematicVanillaBaseTask(Long longPos)
+    protected RenderSchematicVanillaTask(Long longPos)
     {
         super(longPos, true);
     }

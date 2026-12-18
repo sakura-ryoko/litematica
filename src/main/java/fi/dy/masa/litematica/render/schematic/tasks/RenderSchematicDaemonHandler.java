@@ -257,8 +257,8 @@ public class RenderSchematicDaemonHandler implements IThreadDaemonHandler<Abstra
 
         switch (newTask)
         {
-            case RenderSchematicDaemonBaseTask st -> this.daemonQueue.offer(st);
-            case RenderSchematicVanillaBaseTask ut -> this.vanillaQueue.offer(ut);
+            case RenderSchematicDaemonTask st -> this.daemonQueue.offer(st);
+            case RenderSchematicVanillaTask ut -> this.vanillaQueue.offer(ut);
             default -> throw new IllegalArgumentException("Unknown task type: " + newTask);
         }
 

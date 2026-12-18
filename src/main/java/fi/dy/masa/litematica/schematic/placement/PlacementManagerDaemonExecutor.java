@@ -52,7 +52,7 @@ public class PlacementManagerDaemonExecutor implements IThreadDaemonExecutor<Pla
 
 		if (!this.isRunning())
 		{
-			Litematica.debugLog("Executor: Starting");
+			Litematica.debugLog("PlacementManagerDaemonExecutor: Starting");
 			if (this.isPaused())
 			{
 				this.paused.set(false);
@@ -65,7 +65,7 @@ public class PlacementManagerDaemonExecutor implements IThreadDaemonExecutor<Pla
 	@Override
 	public void interrupt(InterruptedException interrupt)
 	{
-		Litematica.debugLog("Executor: Interrupt Signal: {}",
+		Litematica.debugLog("PlacementManagerDaemonExecutor: Interrupt Signal: {}",
 		                        interrupt.getLocalizedMessage() != null
 		                        ? interrupt.getLocalizedMessage()  // This is null sometimes?
 		                        : "received interrupt signal");
@@ -78,7 +78,7 @@ public class PlacementManagerDaemonExecutor implements IThreadDaemonExecutor<Pla
 	@Override
 	public void pause()
 	{
-		Litematica.debugLog("Executor: Pausing");
+		Litematica.debugLog("PlacementManagerDaemonExecutor: Pausing");
 		this.paused.set(true);
 	}
 
@@ -93,7 +93,7 @@ public class PlacementManagerDaemonExecutor implements IThreadDaemonExecutor<Pla
 
 		if (this.isPaused())
 		{
-			Litematica.debugLog("Executor: Paused; Resuming");
+			Litematica.debugLog("PlacementManagerDaemonExecutor: Paused; Resuming");
 			this.paused.set(false);
 		}
 
@@ -103,7 +103,7 @@ public class PlacementManagerDaemonExecutor implements IThreadDaemonExecutor<Pla
 	@Override
 	public void stop()
 	{
-		Litematica.debugLog("Executor: Stopping");
+		Litematica.debugLog("PlacementManagerDaemonExecutor: Stopping");
 		if (!this.isPaused())
 		{
 			this.paused.set(true);
@@ -147,7 +147,7 @@ public class PlacementManagerDaemonExecutor implements IThreadDaemonExecutor<Pla
 //		this.maxTicks = PlacementManagerDaemonHandler.INSTANCE.getProfile().maxTicks();
 		this.lastTaskTime = System.currentTimeMillis();
 		this.ticks = 0L;
-		Litematica.debugLog("Executor: Running: [{}/{}]", this.isRunning(), this.isPaused());
+		Litematica.debugLog("PlacementManagerDaemonExecutor: Running: [{}/{}]", this.isRunning(), this.isPaused());
 
 		while (this.isRunning())
 		{
@@ -170,7 +170,7 @@ public class PlacementManagerDaemonExecutor implements IThreadDaemonExecutor<Pla
 			}
 		}
 
-		Litematica.debugLog("Executor: Stopped: [{}/{}]", this.isRunning(), this.isPaused());
+		Litematica.debugLog("PlacementManagerDaemonExecutor: Stopped: [{}/{}]", this.isRunning(), this.isPaused());
 	}
 
 	@Override
