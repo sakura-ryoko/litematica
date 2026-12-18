@@ -139,6 +139,7 @@ public class Configs implements IConfigHandler
         public static final ConfigString        TOOL_ITEM                   = new ConfigString( "toolItem", "minecraft:stick").apply(GENERIC_KEY);
         public static final ConfigBoolean       TOOL_ITEM_ENABLED           = new ConfigBoolean("toolItemEnabled", true).apply(GENERIC_KEY);
         public static final ConfigString        TOOL_ITEM_COMPONENTS        = new ConfigString( "toolItemComponents", "empty").apply(GENERIC_KEY);
+        public static final ConfigBoolean       TRACE_TARGET_ANY_SHAPE      = new ConfigBoolean("traceTargetAnyShape", false).apply(GENERIC_KEY);
         public static final ConfigOptionList    TRANSLATION_LANGUAGE        = new ConfigOptionList("translationLanguage", new i18nConfig(LANG.orElseThrow())).apply(GENERIC_KEY);
         public static final ConfigOptionList    TRANSLATION_MODE            = new ConfigOptionList("translationMode",     i18nMode.FOLLOW_VANILLA).apply(GENERIC_KEY);
         public static final ConfigBoolean       UNHIDE_SCHEMATIC_PROJECTS   = new ConfigBoolean("unhideSchematicVCS", false).apply(GENERIC_KEY);
@@ -237,6 +238,7 @@ public class Configs implements IConfigHandler
                 PICK_BLOCKABLE_SLOTS,
                 TOOL_ITEM,
                 TOOL_ITEM_COMPONENTS,
+                TRACE_TARGET_ANY_SHAPE,
                 TRANSLATION_LANGUAGE,
                 TRANSLATION_MODE
         );
