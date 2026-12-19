@@ -778,6 +778,7 @@ public class WorldUtils
             BlockState stateSchematic = world.getBlockState(pos);
             BlockState stateClient = mc.level.getBlockState(pos);
             ItemStack stack = MaterialCache.getInstance().getRequiredBuildItemForState(stateSchematic, world, pos);
+            // Ignore's if item is a block entity for the most part (ie; no inventory etc.)
 
             if (stateSchematic.is(BlockTags.AIR))
             {

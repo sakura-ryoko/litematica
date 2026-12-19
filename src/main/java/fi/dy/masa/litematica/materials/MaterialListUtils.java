@@ -154,12 +154,8 @@ public class MaterialListUtils
                                 tileToState.put(pos, state);
                                 continue;
                             }
-                            else
-                            {
-                                countsTotal.addTo(state, 1);
-                            }
 
-//                            countsTotal.addTo(state, 1);
+                            countsTotal.addTo(state, 1);
                         }
                     }
                 }

@@ -12,6 +12,7 @@ import fi.dy.masa.malilib.util.i18n.i18nMode;
 import net.minecraft.client.Minecraft;
 
 import fi.dy.masa.litematica.command.PmCommand;
+import fi.dy.masa.litematica.compat.iris.IrisCompat;
 import fi.dy.masa.litematica.config.Configs;
 import fi.dy.masa.litematica.data.DataManager;
 import fi.dy.masa.litematica.data.EntityDataManager;
@@ -68,5 +69,8 @@ public class InitHandler implements IInitializationHandler
 
         DataManager.getAreaSelectionsBaseDirectory();
         DataManager.getSchematicsBaseDirectory();
+
+        // Ensure Pipelines are registered from broken Clients (Looking at you again ... Lunar)
+        IrisCompat.registerPipelines();
     }
 }

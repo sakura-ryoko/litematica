@@ -677,10 +677,10 @@ public class WorldRendererSchematic implements IWorldSchematicRenderer
     @Override
     public void drawBlockLayerGroup(LevelTargetBundle targets, ChunkSectionLayerGroup group)
     {
-        if (IrisCompat.isShaderActive() && !IrisCompat.wasWarned)
+        if (IrisCompat.isShaderActive() && !IrisCompat.hasBeenWarned())
         {
             InfoUtils.showGuiOrInGameMessage(Message.MessageType.WARNING, "litematica.message.warn.shaders_on");
-            IrisCompat.wasWarned = true;
+            IrisCompat.tickHasBeenWarned();
         }
 
         try
