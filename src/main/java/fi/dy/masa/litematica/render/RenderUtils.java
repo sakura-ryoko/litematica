@@ -174,44 +174,15 @@ public class RenderUtils
                                                           Color4f color, float lineWidth,
                                                           BakedQuad quad)
     {
-        final float x = pos.getX();
-        final float y = pos.getY();
-        final float z = pos.getZ();
-
         final Vector3fc v0 = quad.position(0);
         final Vector3fc v1 = quad.position(1);
         final Vector3fc v2 = quad.position(2);
         final Vector3fc v3 = quad.position(3);
 
-        renderDebugQuadFakeOutlineEdge(x, y, z, v0, v1, color, lineWidth, buffer);
-        renderDebugQuadFakeOutlineEdge(x, y, z, v1, v2, color, lineWidth, buffer);
-        renderDebugQuadFakeOutlineEdge(x, y, z, v2, v3, color, lineWidth, buffer);
-        renderDebugQuadFakeOutlineEdge(x, y, z, v3, v0, color, lineWidth, buffer);
-    }
-
-    private static void renderDebugQuadFakeOutlineEdge(float offsetX, float offsetY, float offsetZ,
-                                                   Vector3fc start, Vector3fc end,
-                                                   Color4f color, float lineWidth,
-                                                   BufferBuilderSchematic buffer)
-    {
-        // Compute direction in local [0..1] model space before adding block offsets
-        final float dx = end.x() - start.x();
-        final float dy = end.y() - start.y();
-        final float dz = end.z() - start.z();
-        final float lenSq = dx * dx + dy * dy + dz * dz;
-
-        if (lenSq < 1.0E-8F)
-        {
-            return;
-        }
-
-        final float invLen = org.joml.Math.invsqrt(lenSq);
-        final float nx = dx * invLen;
-        final float ny = dy * invLen;
-        final float nz = dz * invLen;
-
-        buffer.addVertex(offsetX + start.x(), offsetY + start.y(), offsetZ + start.z()).setColor(color.r, color.g, color.b, color.a).setNormal(nx, ny, nz).setLineWidth(lineWidth);
-        buffer.addVertex(offsetX + end.x(), offsetY + end.y(), offsetZ + end.z()).setColor(color.r, color.g, color.b, color.a).setNormal(nx, ny, nz).setLineWidth(lineWidth);
+        buffer.addModelOutline(pos, v0, v1, color, lineWidth);
+        buffer.addModelOutline(pos, v1, v2, color, lineWidth);
+        buffer.addModelOutline(pos, v2, v3, color, lineWidth);
+        buffer.addModelOutline(pos, v3, v0, color, lineWidth);
     }
 
     public static boolean stateModelHasQuads(BlockState state)
