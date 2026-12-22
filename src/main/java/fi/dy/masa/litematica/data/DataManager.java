@@ -10,7 +10,6 @@ import javax.annotation.Nullable;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
-
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -46,6 +45,10 @@ import fi.dy.masa.litematica.util.ToBooleanFunction;
 public class DataManager implements IDirectoryCache
 {
     private static final DataManager INSTANCE = new DataManager();
+
+    private static final ConfigGuiTab DEFAULT_CONFIG_GUI_TAB = ConfigGuiTab.GENERIC;
+    private static final boolean DEFAULT_CREATE_PLACEMENT_ON_LOAD = true;
+
     public static DataManager getInstance()
     {
         return INSTANCE;
@@ -81,7 +84,7 @@ public class DataManager implements IDirectoryCache
 
     private DataManager()
     {
-        this.configGuiTab = ConfigGuiTab.GENERIC;
+        this.configGuiTab = DEFAULT_CONFIG_GUI_TAB;
         this.toolItemComponents = null;
         this.createPlacementOnLoad = true;
         this.hasIntegratedServer = false;
@@ -326,10 +329,9 @@ public class DataManager implements IDirectoryCache
         Path file = getCurrentStorageFile(true);
         JsonElement element = JsonUtils.parseJsonFile(file);
 
+        this.setDefaultPersistedValues();
         if (element != null && element.isJsonObject())
         {
-            LAST_DIRECTORIES.clear();
-
             JsonObject root = element.getAsJsonObject();
 
             if (JsonUtils.hasObject(root, "last_directories"))
@@ -363,11 +365,14 @@ public class DataManager implements IDirectoryCache
 
                 if (this.configGuiTab == null)
                 {
-                    this.configGuiTab = ConfigGuiTab.GENERIC;
+                    this.configGuiTab = DEFAULT_CONFIG_GUI_TAB;
                 }
             }
 
-            this.createPlacementOnLoad = JsonUtils.getBooleanOrDefault(root, "create_placement_on_load", true);
+            this.createPlacementOnLoad = JsonUtils.getBooleanOrDefault(
+                    root,
+                    "create_placement_on_load",
+                    DEFAULT_CREATE_PLACEMENT_ON_LOAD);
         }
 
         this.canSave = true;
@@ -387,20 +392,42 @@ public class DataManager implements IDirectoryCache
         JsonObject root = new JsonObject();
         JsonObject objDirs = new JsonObject();
 
-        for (Map.Entry<String, Path> entry : LAST_DIRECTORIES.entrySet())
-        {
+        for (Map.Entry<String, Path> entry : LAST_DIRECTORIES.entrySet()) {
             objDirs.add(entry.getKey(), new JsonPrimitive(entry.getValue().toAbsolutePath().toString()));
         }
 
-        root.add("last_directories", objDirs);
+        if(!objDirs.isEmpty()) {
+            root.add("last_directories", objDirs);
+        }
 
-        root.add("create_placement_on_load", new JsonPrimitive(this.createPlacementOnLoad));
-        root.add("config_gui_tab", new JsonPrimitive(this.configGuiTab.name()));
+        if(DEFAULT_CREATE_PLACEMENT_ON_LOAD != createPlacementOnLoad) {
+            root.add("create_placement_on_load", new JsonPrimitive(this.createPlacementOnLoad));
+        }
 
-        Path file = getCurrentStorageFile(true);
-        JsonUtils.writeJsonToFile(root, file);
+        if(DEFAULT_CONFIG_GUI_TAB != configGuiTab) {
+            root.add("config_gui_tab", new JsonPrimitive(this.configGuiTab.name()));
+        }
+
+        saveJsonToFile(root, getCurrentStorageFile(true));
 
         this.canSave = false;
+    }
+
+    private static void saveJsonToFile(JsonObject root, Path file) {
+        if(root.isEmpty()) {
+            if(Files.exists(file)) {
+                FileUtils.delete(file);
+            }
+        } else {
+            JsonUtils.writeJsonToFile(root, file);
+        }
+    }
+
+    void setDefaultPersistedValues()
+    {
+        LAST_DIRECTORIES.clear();
+        this.createPlacementOnLoad = DEFAULT_CREATE_PLACEMENT_ON_LOAD;
+        this.configGuiTab = DEFAULT_CONFIG_GUI_TAB;
     }
 
     public void clear()
