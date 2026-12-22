@@ -1227,15 +1227,4 @@ public class EntityDataManager implements IClientTickHandler, IDataSyncer
             this.completedChunks.remove(pos);
         }
     }
-
-    // TODO --> Only in case we need to save config settings in the future
-    public JsonObject toJson()
-    {
-        return new JsonObject();
-    }
-
-    public void fromJson(JsonObject obj)
-    {
-        // NO-OP
-    }
 }

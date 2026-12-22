@@ -451,10 +451,7 @@ public class DataManager implements IDirectoryCache
         this.schematicProjectsManager.saveCurrentProject();
         JsonObject root = this.toJson();
 
-        root.add("block_entities", EntityDataManager.getInstance().toJson());
-
-        Path file = getCurrentStorageFile(false);
-        JsonUtils.writeJsonToFile(root, file);
+        saveJsonToFile(root, getCurrentStorageFile(false));
     }
 
     private void loadPerDimensionData()
@@ -471,11 +468,6 @@ public class DataManager implements IDirectoryCache
         {
             JsonObject root = element.getAsJsonObject();
             this.fromJson(root);
-
-            if (JsonUtils.hasObject(root, "block_entities"))
-            {
-                EntityDataManager.getInstance().fromJson(JsonUtils.getNestedObject(root, "block_entities", false));
-            }
         }
     }
 
