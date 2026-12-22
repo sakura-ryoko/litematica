@@ -5,8 +5,11 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.function.Supplier;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+
+import com.google.common.base.Suppliers;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
@@ -41,7 +44,6 @@ import fi.dy.masa.litematica.tool.ToolMode;
 import fi.dy.masa.litematica.tool.ToolModeData;
 import fi.dy.masa.litematica.util.SchematicWorldRefresher;
 import fi.dy.masa.litematica.util.ToBooleanFunction;
-import org.jspecify.annotations.NonNull;
 
 public class DataManager implements IDirectoryCache
 {
@@ -51,7 +53,9 @@ public class DataManager implements IDirectoryCache
     private static final boolean DEFAULT_CREATE_PLACEMENT_ON_LOAD = true;
 
     private static final ToolMode DEFAULT_OPERATION_MODE = ToolMode.SCHEMATIC_PLACEMENT;
-    private static final JsonObject DEFAULT_ARE_SIMPLE_JSON = createDefaultAreaSimple().toJson();
+    // Use memoized supplier to improve startup performance
+    private static final Supplier<JsonObject> DEFAULT_AREA_SIMPLE_JSON_SUPPLIER =
+            Suppliers.memoize(() -> createDefaultAreaSimple().toJson());
 
     public static DataManager getInstance()
     {
@@ -523,7 +527,7 @@ public class DataManager implements IDirectoryCache
             addToJsonObjectIfNotEmpty(obj, "render_range", this.renderRange.toJson());
         }
         JsonObject areaSimpleJson = this.areaSimple.toJson();
-        if(!DEFAULT_ARE_SIMPLE_JSON.equals(areaSimpleJson)) {
+        if(!DEFAULT_AREA_SIMPLE_JSON_SUPPLIER.get().equals(areaSimpleJson)) {
             addToJsonObjectIfNotEmpty(obj, "area_simple", areaSimpleJson);
         }
         addToJsonObjectIfNotEmpty(obj, "tool_mode_data", this.toolModeDataToJson());
