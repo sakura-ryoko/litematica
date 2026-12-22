@@ -67,7 +67,6 @@ public class InitHandler implements IInitializationHandler
 
         ClientCommandHandler.INSTANCE.registerCommand(new PmCommand());
 
-        DataManager.getAreaSelectionsBaseDirectory();
         DataManager.getSchematicsBaseDirectory();
 
         // Ensure Pipelines are registered from broken Clients (Looking at you again ... Lunar)
