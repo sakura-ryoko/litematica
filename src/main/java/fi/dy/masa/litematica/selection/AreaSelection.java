@@ -538,10 +538,56 @@ public class AreaSelection
         return area;
     }
 
+    private boolean isEmpty()
+    {
+        boolean result = true;
+
+        if (!this.name.equals("Unnamed"))
+        {
+            result = false;
+        }
+
+        Set<Map.Entry<String, Box>> set = this.subRegionBoxes.entrySet();
+
+        if (!set.isEmpty() && set.size() > 1)
+        {
+            result = false;
+        }
+        else
+        {
+            Optional<Map.Entry<String, Box>> first = set.stream().findFirst();
+
+            if (first.isPresent())
+            {
+                Map.Entry<String, Box> entry = first.get();
+
+                if (!entry.getKey().equals("Unnamed"))
+                {
+                    result = false;
+                }
+
+                Box box = entry.getValue();
+
+                if (box != null && !box.isEmpty())
+                {
+                    result = false;
+                }
+            }
+        }
+
+        return result;
+    }
+
     public JsonObject toJson()
     {
         JsonObject obj = new JsonObject();
         JsonArray arr = new JsonArray();
+
+        // Don't save the Default selection box
+        if (this.isEmpty())
+        {
+            return obj;
+        }
 
         for (Box box : this.subRegionBoxes.values())
         {

@@ -837,34 +837,56 @@ public class SelectionManager
         }
     }
 
+    public boolean isEmpty()
+    {
+        boolean result = true;
+
+        SelectionMode defMode = (SelectionMode) Configs.InfoOverlays.DEFAULT_SELECTION_MODE.getOptionListValue();
+
+        if (!this.mode.equals(defMode))
+        {
+            result = false;
+        }
+
+        if (!this.selections.isEmpty())
+        {
+            result = false;
+        }
+
+        return result;
+    }
+
     public JsonObject toJson()
     {
         JsonObject obj = new JsonObject();
 
-        obj.add("mode", new JsonPrimitive(this.mode.name()));
-
-        try
+        if (!this.isEmpty())
         {
-            for (Map.Entry<String, AreaSelection> entry : this.selections.entrySet())
+            obj.add("mode", new JsonPrimitive(this.mode.name()));
+
+            try
             {
-                JsonUtils.writeJsonToFile(entry.getValue().toJson(), Path.of(entry.getKey()));
+                for (Map.Entry<String, AreaSelection> entry : this.selections.entrySet())
+                {
+                    JsonUtils.writeJsonToFile(entry.getValue().toJson(), Path.of(entry.getKey()));
+                }
             }
-        }
-        catch (Exception e)
-        {
-            Litematica.LOGGER.warn("Exception while writing area selections to disk", e);
-        }
+            catch (Exception e)
+            {
+                Litematica.LOGGER.warn("Exception while writing area selections to disk", e);
+            }
 
-        AreaSelection current = this.currentSelectionId != null ? this.selections.get(this.currentSelectionId) : null;
+            AreaSelection current = this.currentSelectionId != null ? this.selections.get(this.currentSelectionId) : null;
 
-        // Clear the loaded selections, except for the currently selected one
-        this.selections.clear();
-        this.readOnlySelections.clear();
+            // Clear the loaded selections, except for the currently selected one
+            this.selections.clear();
+            this.readOnlySelections.clear();
 
-        if (current != null)
-        {
-            obj.add("current", new JsonPrimitive(this.currentSelectionId));
-            this.selections.put(this.currentSelectionId, current);
+            if (current != null)
+            {
+                obj.add("current", new JsonPrimitive(this.currentSelectionId));
+                this.selections.put(this.currentSelectionId, current);
+            }
         }
 
         return obj;

@@ -26,13 +26,18 @@ public class ToolModeData
         public JsonObject toJson()
         {
             JsonObject obj = new JsonObject();
-            obj.add("use_placement", new JsonPrimitive(this.usePlacement));
+
+            if (this.usePlacement)
+            {
+                obj.add("use_placement", new JsonPrimitive(true));
+            }
+
             return obj;
         }
 
         public void fromJson(JsonObject obj)
         {
-            this.usePlacement = JsonUtils.getBoolean(obj, "use_placement");
+            this.usePlacement = JsonUtils.getBooleanOrDefault(obj, "use_placement", false);
         }
     }
 }

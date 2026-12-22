@@ -1,5 +1,6 @@
 package fi.dy.masa.litematica.data;
 
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -123,6 +124,7 @@ public class DataManager implements IDirectoryCache
     public void onWorldPre(@Nonnull RegistryAccess registryManager)
     {
         Litematica.debugLog("DataManager#onWorldPre()");
+        getAreaSelectionsBaseDirectory();
         this.setToolItemComponents(Configs.Generic.TOOL_ITEM_COMPONENTS.getStringValue(), registryManager);
     }
 
@@ -392,13 +394,41 @@ public class DataManager implements IDirectoryCache
             objDirs.add(entry.getKey(), new JsonPrimitive(entry.getValue().toAbsolutePath().toString()));
         }
 
-        root.add("last_directories", objDirs);
+        if (!objDirs.isEmpty())
+        {
+            root.add("last_directories", objDirs);
+        }
 
-        root.add("create_placement_on_load", new JsonPrimitive(this.createPlacementOnLoad));
-        root.add("config_gui_tab", new JsonPrimitive(this.configGuiTab.name()));
+        if (!this.createPlacementOnLoad)
+        {
+            root.add("create_placement_on_load", new JsonPrimitive(false));
+        }
+
+        if (this.configGuiTab != null && this.configGuiTab != ConfigGuiTab.GENERIC)
+        {
+            root.add("config_gui_tab", new JsonPrimitive(this.configGuiTab.name()));
+        }
 
         Path file = getCurrentStorageFile(true);
-        JsonUtils.writeJsonToFile(root, file);
+
+        if (!root.isEmpty())
+        {
+            JsonUtils.writeJsonToFile(root, file);
+        }
+        else
+        {
+            if (Files.exists(file))
+            {
+                try
+                {
+                    Files.delete(file);
+                }
+                catch (IOException e)
+                {
+                    Litematica.LOGGER.error("save: Exception deleting empty file: '{}'; {}", file.toAbsolutePath(), e.getLocalizedMessage());
+                }
+            }
+        }
 
         this.canSave = false;
     }
@@ -423,11 +453,33 @@ public class DataManager implements IDirectoryCache
     {
         this.schematicProjectsManager.saveCurrentProject();
         JsonObject root = this.toJson();
+        JsonObject obj = EntityDataManager.getInstance().toJson();
 
-        root.add("block_entities", EntityDataManager.getInstance().toJson());
+        if (obj != null && !obj.isEmpty())
+        {
+            root.add("block_entities", obj);
+        }
 
         Path file = getCurrentStorageFile(false);
-        JsonUtils.writeJsonToFile(root, file);
+
+        if (!root.isEmpty())
+        {
+            JsonUtils.writeJsonToFile(root, file);
+        }
+        else
+        {
+            if (Files.exists(file))
+            {
+                try
+                {
+                    Files.delete(file);
+                }
+                catch (IOException e)
+                {
+                    Litematica.LOGGER.error("savePerDimensionData: Exception deleting empty file: '{}'; {}", file.toAbsolutePath(), e.getLocalizedMessage());
+                }
+            }
+        }
     }
 
     private void loadPerDimensionData()
@@ -501,24 +553,70 @@ public class DataManager implements IDirectoryCache
 
     private JsonObject toJson()
     {
-        JsonObject obj = new JsonObject();
+        JsonObject root = new JsonObject();
+        JsonObject obj;
 
-        obj.add("selections", this.selectionManager.toJson());
-        obj.add("placements", this.schematicPlacementManager.toJson());
-        obj.add("schematic_projects_manager", this.schematicProjectsManager.toJson());
-        obj.add("operation_mode", new JsonPrimitive(this.operationMode.name()));
-        obj.add("render_range", this.renderRange.toJson());
-        obj.add("area_simple", this.areaSimple.toJson());
-        obj.add("tool_mode_data", this.toolModeDataToJson());
+        obj = this.selectionManager.toJson();
 
-        return obj;
+        if (obj != null && !obj.isEmpty())
+        {
+            root.add("selections", obj);
+        }
+
+        obj = this.schematicPlacementManager.toJson();
+
+        if (obj != null && !obj.isEmpty())
+        {
+            root.add("placements", obj);
+        }
+
+        obj = this.schematicProjectsManager.toJson();
+
+        if (obj != null && !obj.isEmpty())
+        {
+            root.add("schematic_projects_manager", obj);
+        }
+
+        if (this.operationMode != ToolMode.SCHEMATIC_PLACEMENT)
+        {
+            root.add("operation_mode", new JsonPrimitive(this.operationMode.name()));
+        }
+
+        LayerRange empty = new LayerRange(null);
+
+        if (!this.renderRange.equals(empty))
+        {
+            root.add("render_range", this.renderRange.toJson());
+        }
+
+        obj = this.areaSimple.toJson();
+
+        if (obj != null && !obj.isEmpty())
+        {
+            root.add("area_simple", obj);
+        }
+
+        obj = this.toolModeDataToJson();
+
+        if (!obj.isEmpty())
+        {
+            root.add("tool_mode_data", obj);
+        }
+
+        return root;
     }
 
     private JsonObject toolModeDataToJson()
     {
-        JsonObject obj = new JsonObject();
-        obj.add("delete", ToolModeData.DELETE.toJson());
-        return obj;
+        JsonObject root = new JsonObject();
+        JsonObject obj = ToolModeData.DELETE.toJson();
+
+        if (!obj.isEmpty())
+        {
+            root.add("delete", obj);
+        }
+
+        return root;
     }
 
     private void toolModeDataFromJson(JsonObject obj)

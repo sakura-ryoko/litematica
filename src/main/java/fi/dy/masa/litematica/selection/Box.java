@@ -231,24 +231,52 @@ public class Box
         return null;
     }
 
+    public boolean isEmpty()
+    {
+        boolean result = true;
+
+        if (this.pos1 != null && !this.pos1.equals(BlockPos.ZERO))
+        {
+            result = false;
+        }
+
+        if (this.pos2 != null && !this.pos2.equals(BlockPos.ZERO))
+        {
+            result = false;
+        }
+
+        if (!this.size.equals(BlockPos.ZERO) &&
+            !this.size.equals(new BlockPos(1, 1, 1)))
+        {
+            result = false;
+        }
+
+        return result;
+    }
+
     @Nullable
     public JsonObject toJson()
     {
         JsonObject obj = new JsonObject();
 
-        if (this.pos1 != null)
+        if (!this.isEmpty())
         {
-            obj.add("pos1", JsonUtils.blockPosToJson(this.pos1));
+            if (this.pos1 != null)
+            {
+                obj.add("pos1", JsonUtils.blockPosToJson(this.pos1));
+            }
+
+            if (this.pos2 != null)
+            {
+                obj.add("pos2", JsonUtils.blockPosToJson(this.pos2));
+            }
+
+            obj.add("name", new JsonPrimitive(this.name));
+
+            return obj;
         }
 
-        if (this.pos2 != null)
-        {
-            obj.add("pos2", JsonUtils.blockPosToJson(this.pos2));
-        }
-
-        obj.add("name", new JsonPrimitive(this.name));
-
-        return this.pos1 != null || this.pos2 != null ? obj : null;
+        return null;
     }
 
     public net.minecraft.world.level.levelgen.structure.BoundingBox toVanilla()
