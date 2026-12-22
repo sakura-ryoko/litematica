@@ -41,6 +41,7 @@ import fi.dy.masa.litematica.tool.ToolMode;
 import fi.dy.masa.litematica.tool.ToolModeData;
 import fi.dy.masa.litematica.util.SchematicWorldRefresher;
 import fi.dy.masa.litematica.util.ToBooleanFunction;
+import org.jspecify.annotations.NonNull;
 
 public class DataManager implements IDirectoryCache
 {
@@ -48,6 +49,9 @@ public class DataManager implements IDirectoryCache
 
     private static final ConfigGuiTab DEFAULT_CONFIG_GUI_TAB = ConfigGuiTab.GENERIC;
     private static final boolean DEFAULT_CREATE_PLACEMENT_ON_LOAD = true;
+
+    private static final ToolMode DEFAULT_OPERATION_MODE = ToolMode.SCHEMATIC_PLACEMENT;
+    private static final JsonObject DEFAULT_ARE_SIMPLE_JSON = createDefaultAreaSimple().toJson();
 
     public static DataManager getInstance()
     {
@@ -93,9 +97,17 @@ public class DataManager implements IDirectoryCache
         this.schematicPlacementManager = new SchematicPlacementManager();
         this.schematicProjectsManager = new SchematicProjectsManager();
         this.schematicBufferManager = new SchematicBufferManager();
-        this.renderRange = new LayerRange(SchematicWorldRefresher.INSTANCE);
-        this.operationMode = ToolMode.SCHEMATIC_PLACEMENT;
-        this.areaSimple = new AreaSelectionSimple(true);
+        this.renderRange = createDefaultRenderRange();
+        this.operationMode = DEFAULT_OPERATION_MODE;
+        this.areaSimple = createDefaultAreaSimple();
+    }
+
+    private static AreaSelectionSimple createDefaultAreaSimple() {
+        return new AreaSelectionSimple(true);
+    }
+
+    private static LayerRange createDefaultRenderRange() {
+        return new LayerRange(SchematicWorldRefresher.INSTANCE);
     }
 
     public void reset(boolean isLogout)
@@ -391,9 +403,7 @@ public class DataManager implements IDirectoryCache
             objDirs.add(entry.getKey(), new JsonPrimitive(entry.getValue().toAbsolutePath().toString()));
         }
 
-        if(!objDirs.isEmpty()) {
-            root.add("last_directories", objDirs);
-        }
+        addToJsonObjectIfNotEmpty(root, "last_directories", objDirs);
 
         if(DEFAULT_CREATE_PLACEMENT_ON_LOAD != createPlacementOnLoad) {
             root.add("create_placement_on_load", new JsonPrimitive(this.createPlacementOnLoad));
@@ -459,88 +469,88 @@ public class DataManager implements IDirectoryCache
         Path file = getCurrentStorageFile(false);
         JsonElement element = JsonUtils.parseJsonFile(file);
 
-        if (element != null && element.isJsonObject())
-        {
-            JsonObject root = element.getAsJsonObject();
-            this.fromJson(root);
-        }
+        this.fromJson(element != null && element.isJsonObject()
+                ? element.getAsJsonObject()
+                : new JsonObject());
     }
 
     private void fromJson(JsonObject obj)
     {
-        if (JsonUtils.hasObject(obj, "selections"))
-        {
-            this.selectionManager.loadFromJson(obj.get("selections").getAsJsonObject());
-        }
+        this.selectionManager.loadFromJson(getJsonObjectOrEmpty(obj, "selections"));
+        this.schematicPlacementManager.loadFromJson(getJsonObjectOrEmpty(obj, "placements"));
+        this.schematicProjectsManager.loadFromJson(getJsonObjectOrEmpty(obj, "schematic_projects_manager"));
+        this.renderRange = LayerRange.createFromJson(
+                getJsonObjectOrEmpty(obj, "render_range"),
+                SchematicWorldRefresher.INSTANCE);
 
-        if (JsonUtils.hasObject(obj, "placements"))
-        {
-            this.schematicPlacementManager.loadFromJson(obj.get("placements").getAsJsonObject());
-        }
-
-        if (JsonUtils.hasObject(obj, "schematic_projects_manager"))
-        {
-            this.schematicProjectsManager.loadFromJson(obj.get("schematic_projects_manager").getAsJsonObject());
-        }
-
-        if (JsonUtils.hasObject(obj, "render_range"))
-        {
-            this.renderRange = LayerRange.createFromJson(JsonUtils.getNestedObject(obj, "render_range", false), SchematicWorldRefresher.INSTANCE);
-        }
-
+        this.operationMode = DEFAULT_OPERATION_MODE;
         if (JsonUtils.hasString(obj, "operation_mode"))
         {
             try
             {
                 this.operationMode = ToolMode.valueOf(obj.get("operation_mode").getAsString());
             }
-            catch (Exception ignored) {}
-
-            if (this.operationMode == null)
+            catch(final Exception ignored)
             {
-                this.operationMode = ToolMode.AREA_SELECTION;
             }
         }
 
-        if (JsonUtils.hasObject(obj, "area_simple"))
-        {
-            this.areaSimple = AreaSelectionSimple.fromJson(obj.get("area_simple").getAsJsonObject());
-        }
+        this.areaSimple = AreaSelectionSimple.fromJson(getJsonObjectOrEmpty(obj, "area_simple"));
+        this.toolModeDataFromJson(getJsonObjectOrEmpty(obj, "tool_mode_data"));
+    }
 
-        if (JsonUtils.hasObject(obj, "tool_mode_data"))
-        {
-            this.toolModeDataFromJson(obj.get("tool_mode_data").getAsJsonObject());
-        }
+    private static JsonObject getJsonObjectOrEmpty(final JsonObject source, final String key)
+    {
+        final JsonElement jsonElement = source.get(key);
+        return jsonElement != null
+                ? jsonElement.getAsJsonObject()
+                : new JsonObject();
     }
 
     private JsonObject toJson()
     {
         JsonObject obj = new JsonObject();
 
-        obj.add("selections", this.selectionManager.toJson());
-        obj.add("placements", this.schematicPlacementManager.toJson());
-        obj.add("schematic_projects_manager", this.schematicProjectsManager.toJson());
-        obj.add("operation_mode", new JsonPrimitive(this.operationMode.name()));
-        obj.add("render_range", this.renderRange.toJson());
-        obj.add("area_simple", this.areaSimple.toJson());
-        obj.add("tool_mode_data", this.toolModeDataToJson());
+        addToJsonObjectIfNotEmpty(obj, "selections", this.selectionManager.toJson());
+        addToJsonObjectIfNotEmpty(obj, "placements", this.schematicPlacementManager.toJson());
+        addToJsonObjectIfNotEmpty(obj, "schematic_projects_manager", this.schematicProjectsManager.toJson());
+        if(operationMode != DEFAULT_OPERATION_MODE) {
+            obj.add("operation_mode", new JsonPrimitive(this.operationMode.name()));
+        }
+        // Don't use static field for createDefaultRenderRange because
+        // it uses external SchematicWorldRefresher
+        if(!createDefaultRenderRange().equals(this.renderRange)) {
+            addToJsonObjectIfNotEmpty(obj, "render_range", this.renderRange.toJson());
+        }
+        JsonObject areaSimpleJson = this.areaSimple.toJson();
+        if(!DEFAULT_ARE_SIMPLE_JSON.equals(areaSimpleJson)) {
+            addToJsonObjectIfNotEmpty(obj, "area_simple", areaSimpleJson);
+        }
+        addToJsonObjectIfNotEmpty(obj, "tool_mode_data", this.toolModeDataToJson());
 
         return obj;
+    }
+
+    private static void addToJsonObjectIfNotEmpty(
+            final JsonObject src,
+            final String key,
+            final JsonObject toAdd)
+    {
+        if(!toAdd.isEmpty()) {
+            src.add(key, toAdd);
+        }
     }
 
     private JsonObject toolModeDataToJson()
     {
         JsonObject obj = new JsonObject();
-        obj.add("delete", ToolModeData.DELETE.toJson());
+        addToJsonObjectIfNotEmpty(obj, "delete", ToolModeData.DELETE.toJson());
         return obj;
     }
 
     private void toolModeDataFromJson(JsonObject obj)
     {
-        if (JsonUtils.hasObject(obj, "delete"))
-        {
-            ToolModeData.DELETE.fromJson(obj.get("delete").getAsJsonObject());
-        }
+        ToolModeData.DELETE.fromJson(getJsonObjectOrEmpty(obj, "delete"));
     }
 
     public static Path getDefaultBaseSchematicDirectory()

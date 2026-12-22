@@ -89,7 +89,7 @@ public class AreaSelectionSimple extends AreaSelection
         {
             JsonArray arr = obj.get("boxes").getAsJsonArray();
 
-            if (arr.size() > 0)
+            if (!arr.isEmpty())
             {
                 // The simple area will only have one box
                 JsonElement el = arr.get(0);

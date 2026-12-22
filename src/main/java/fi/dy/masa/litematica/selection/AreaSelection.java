@@ -49,6 +49,8 @@ public class AreaSelection
                     ).apply(inst, AreaSelection::new)
     );
 
+    private static final String DEFAULT_NAME = "Unnamed";
+
     protected final Map<String, Box> subRegionBoxes;
     protected String name;
     protected boolean originSelected;
@@ -60,7 +62,7 @@ public class AreaSelection
     public AreaSelection()
     {
         this.subRegionBoxes = new HashMap<>();
-        this.name = "Unnamed";
+        this.name = DEFAULT_NAME;
         this.calculatedOrigin = BlockPos.ZERO;
         this.calculatedOriginDirty = true;
         this.explicitOrigin = null;
@@ -553,9 +555,11 @@ public class AreaSelection
             }
         }
 
-        obj.add("name", new JsonPrimitive(this.name));
+        if(!DEFAULT_NAME.equals(this.name)) {
+            obj.add("name", new JsonPrimitive(this.name));
+        }
 
-        if (arr.size() > 0)
+        if (!arr.isEmpty())
         {
             if (this.currentBox != null)
             {

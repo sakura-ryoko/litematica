@@ -1255,7 +1255,7 @@ public class SchematicPlacementManager
     {
         JsonObject obj = new JsonObject();
 
-        if (this.schematicPlacements.size() > 0)
+        if (!this.schematicPlacements.isEmpty())
         {
             JsonArray arr = new JsonArray();
             int selectedIndex = 0;
@@ -1263,7 +1263,7 @@ public class SchematicPlacementManager
 
             for (SchematicPlacement placement : this.schematicPlacements)
             {
-                if (placement.shouldBeSaved() == false)
+                if (!placement.shouldBeSaved())
                 {
                     continue;
                 }
@@ -1278,7 +1278,7 @@ public class SchematicPlacementManager
                     {
                         indexValid = true;
                     }
-                    else if (indexValid == false)
+                    else if (!indexValid)
                     {
                         selectedIndex++;
                     }

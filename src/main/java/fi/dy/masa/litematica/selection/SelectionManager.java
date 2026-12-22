@@ -841,7 +841,9 @@ public class SelectionManager
     {
         JsonObject obj = new JsonObject();
 
-        obj.add("mode", new JsonPrimitive(this.mode.name()));
+        if(Configs.InfoOverlays.DEFAULT_SELECTION_MODE.getOptionListValue() != this.mode) {
+            obj.add("mode", new JsonPrimitive(this.mode.name()));
+        }
 
         try
         {
