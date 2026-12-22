@@ -362,11 +362,6 @@ public class DataManager implements IDirectoryCache
                     this.configGuiTab = ConfigGuiTab.valueOf(root.get("config_gui_tab").getAsString());
                 }
                 catch (Exception ignored) {}
-
-                if (this.configGuiTab == null)
-                {
-                    this.configGuiTab = DEFAULT_CONFIG_GUI_TAB;
-                }
             }
 
             this.createPlacementOnLoad = JsonUtils.getBooleanOrDefault(
