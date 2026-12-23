@@ -2,6 +2,7 @@ package fi.dy.masa.litematica.gui;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.concurrent.atomic.AtomicReference;
 
 import fi.dy.masa.malilib.gui.Message.MessageType;
 import fi.dy.masa.malilib.gui.button.ButtonBase;
@@ -12,8 +13,11 @@ import fi.dy.masa.malilib.util.FileUtils;
 import fi.dy.masa.malilib.util.StringUtils;
 import fi.dy.masa.malilib.util.input.InputUtils;
 import fi.dy.masa.litematica.data.DataManager;
+import fi.dy.masa.litematica.schematic.placement.PlacementManagerDaemonHandler;
+import fi.dy.masa.litematica.schematic.placement.PlacementManagerTaskOther;
 import fi.dy.masa.litematica.util.FileType;
 import fi.dy.masa.litematica.util.WorldUtils;
+import fi.dy.masa.litematica.world.SchematicWorldHandler;
 
 public class GuiSchematicSaveImported extends GuiSchematicSaveBase
 {
@@ -91,44 +95,70 @@ public class GuiSchematicSaveImported extends GuiSchematicSaveBase
                     }
 
                     FileType fileType = FileType.fromFile(inDir.resolve(inFile));
+                    AtomicReference<String> inFileRef = new AtomicReference<>(inFile);
+                    AtomicReference<String> fileNameRef = new AtomicReference<>(fileName);
 
                     if (fileType == FileType.LITEMATICA_SCHEMATIC)
                     {
-                        if (WorldUtils.convertLitematicaSchematicToLitematicaSchematic(inDir, inFile, dir, fileName, ignoreEntities, override, this.gui))
-                        {
-                            this.gui.addMessage(MessageType.SUCCESS, "litematica.message.litematic_saved_as", fileName);
-                            this.gui.getListWidget().refreshEntries();
-                        }
+//                        if (WorldUtils.convertLitematicaSchematicToLitematicaSchematic(inDir, inFile, dir, fileName, ignoreEntities, override, this.gui))
+//                        {
+//                            this.gui.addMessage(MessageType.SUCCESS, "litematica.message.litematic_saved_as", fileName);
+//                            this.gui.getListWidget().refreshEntries();
+//                        }
+
+                        PlacementManagerDaemonHandler.INSTANCE.addTask(new PlacementManagerTaskOther(SchematicWorldHandler::getSchematicWorld, 0, 0, () ->
+                                importLitematicWrapper(inDir, inFileRef.get(), dir, fileNameRef.get(), ignoreEntities, override, this.gui)
+                        ));
+
+                        this.gui.addMessage(MessageType.INFO, "litematica.info.schematic_import.task_submitted", fileName);
 
                         return true;
                     }
                     else if (fileType == FileType.SPONGE_SCHEMATIC)
                     {
-                        if (WorldUtils.convertSpongeSchematicToLitematicaSchematic(inDir, inFile, dir, fileName, ignoreEntities, override, this.gui))
-                        {
-                            this.gui.addMessage(MessageType.SUCCESS, "litematica.message.schematic_saved_as", fileName);
-                            this.gui.getListWidget().refreshEntries();
-                        }
+//                        if (WorldUtils.convertSpongeSchematicToLitematicaSchematic(inDir, inFile, dir, fileName, ignoreEntities, override, this.gui))
+//                        {
+//                            this.gui.addMessage(MessageType.SUCCESS, "litematica.message.schematic_saved_as", fileName);
+//                            this.gui.getListWidget().refreshEntries();
+//                        }
+
+                        PlacementManagerDaemonHandler.INSTANCE.addTask(new PlacementManagerTaskOther(SchematicWorldHandler::getSchematicWorld, 0, 0, () ->
+                                importSpongeWrapper(inDir, inFileRef.get(), dir, fileNameRef.get(), ignoreEntities, override, this.gui)
+                        ));
+
+                        this.gui.addMessage(MessageType.INFO, "litematica.info.schematic_import.task_submitted", fileName);
 
                         return true;
                     }
                     else if (fileType == FileType.SCHEMATICA_SCHEMATIC)
                     {
-                        if (WorldUtils.convertSchematicaSchematicToLitematicaSchematic(inDir, inFile, dir, fileName, ignoreEntities, override, this.gui))
-                        {
-                            this.gui.addMessage(MessageType.SUCCESS, "litematica.message.schematic_saved_as", fileName);
-                            this.gui.getListWidget().refreshEntries();
-                        }
+//                        if (WorldUtils.convertSchematicaSchematicToLitematicaSchematic(inDir, inFile, dir, fileName, ignoreEntities, override, this.gui))
+//                        {
+//                            this.gui.addMessage(MessageType.SUCCESS, "litematica.message.schematic_saved_as", fileName);
+//                            this.gui.getListWidget().refreshEntries();
+//                        }
+
+                        PlacementManagerDaemonHandler.INSTANCE.addTask(new PlacementManagerTaskOther(SchematicWorldHandler::getSchematicWorld, 0, 0, () ->
+                                importSchematicaWrapper(inDir, inFileRef.get(), dir, fileNameRef.get(), ignoreEntities, override, this.gui)
+                        ));
+
+                        this.gui.addMessage(MessageType.INFO, "litematica.info.schematic_import.task_submitted", fileName);
 
                         return true;
                     }
                     else if (fileType == FileType.VANILLA_STRUCTURE)
                     {
-                        if (WorldUtils.convertStructureToLitematicaSchematic(inDir, inFile, dir, fileName, ignoreEntities, override, this.gui))
-                        {
-                            this.gui.addMessage(MessageType.SUCCESS, "litematica.message.schematic_saved_as", fileName);
-                            this.gui.getListWidget().refreshEntries();
-                        }
+//                        if (WorldUtils.convertStructureToLitematicaSchematic(inDir, inFile, dir, fileName, ignoreEntities, override, this.gui))
+//                        {
+//                            this.gui.addMessage(MessageType.SUCCESS, "litematica.message.schematic_saved_as", fileName);
+//                            this.gui.getListWidget().refreshEntries();
+//                        }
+
+                        PlacementManagerDaemonHandler.INSTANCE.addTask(new PlacementManagerTaskOther(SchematicWorldHandler::getSchematicWorld, 0, 0, () ->
+                                importVanillaStructureWrapper(inDir, inFileRef.get(), dir, fileNameRef.get(), ignoreEntities, override, this.gui)
+                        ));
+
+                        this.gui.addMessage(MessageType.INFO, "litematica.info.schematic_import.task_submitted", fileName);
 
                         return true;
                     }
@@ -139,5 +169,76 @@ public class GuiSchematicSaveImported extends GuiSchematicSaveBase
 
             return false;
         }
+    }
+
+    private static boolean importLitematicWrapper(Path inDir, String inFile, Path dir, String fileName, boolean ignoreEntities, boolean override, GuiSchematicSaveImported gui)
+    {
+        if (WorldUtils.convertLitematicaSchematicToLitematicaSchematic(inDir, inFile, dir, fileName, ignoreEntities, override, gui))
+        {
+            gui.addMessage(MessageType.SUCCESS, "litematica.message.litematic_saved_as", fileName);
+
+            if (gui.getListWidget() != null)
+            {
+                gui.getListWidget().refreshEntries();
+            }
+
+            return true;
+        }
+
+        return false;
+    }
+
+
+    private static boolean importSpongeWrapper(Path inDir, String inFile, Path dir, String fileName, boolean ignoreEntities, boolean override, GuiSchematicSaveImported gui)
+    {
+        if (WorldUtils.convertSpongeSchematicToLitematicaSchematic(inDir, inFile, dir, fileName, ignoreEntities, override, gui))
+        {
+            gui.addMessage(MessageType.SUCCESS, "litematica.message.schematic_saved_as", fileName);
+
+            if (gui.getListWidget() != null)
+            {
+                gui.getListWidget().refreshEntries();
+            }
+
+            return true;
+        }
+
+        return false;
+    }
+
+
+    private static boolean importSchematicaWrapper(Path inDir, String inFile, Path dir, String fileName, boolean ignoreEntities, boolean override, GuiSchematicSaveImported gui)
+    {
+        if (WorldUtils.convertSchematicaSchematicToLitematicaSchematic(inDir, inFile, dir, fileName, ignoreEntities, override, gui))
+        {
+            gui.addMessage(MessageType.SUCCESS, "litematica.message.schematic_saved_as", fileName);
+
+            if (gui.getListWidget() != null)
+            {
+                gui.getListWidget().refreshEntries();
+            }
+
+            return true;
+        }
+
+        return false;
+    }
+
+
+    private static boolean importVanillaStructureWrapper(Path inDir, String inFile, Path dir, String fileName, boolean ignoreEntities, boolean override, GuiSchematicSaveImported gui)
+    {
+        if (WorldUtils.convertStructureToLitematicaSchematic(inDir, inFile, dir, fileName, ignoreEntities, override, gui))
+        {
+            gui.addMessage(MessageType.SUCCESS, "litematica.message.schematic_saved_as", fileName);
+
+            if (gui.getListWidget() != null)
+            {
+                gui.getListWidget().refreshEntries();
+            }
+
+            return true;
+        }
+
+        return false;
     }
 }

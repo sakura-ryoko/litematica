@@ -31,7 +31,10 @@ import fi.dy.masa.litematica.materials.MaterialListPreview;
 import fi.dy.masa.litematica.schematic.LitematicaSchematic;
 import fi.dy.masa.litematica.schematic.SchematicMetadata;
 import fi.dy.masa.litematica.schematic.SchematicSchema;
+import fi.dy.masa.litematica.schematic.placement.PlacementManagerDaemonHandler;
+import fi.dy.masa.litematica.schematic.placement.PlacementManagerTaskOther;
 import fi.dy.masa.litematica.util.FileType;
+import fi.dy.masa.litematica.world.SchematicWorldHandler;
 
 public class WidgetSchematicBrowser extends WidgetFileBrowserBase
 {
@@ -42,6 +45,7 @@ public class WidgetSchematicBrowser extends WidgetFileBrowserBase
     // PreviewImage TextureResources need to be closed when done, since ExternalTextureProvider doesn't manage lifetime.
     protected final Map<Path, PreviewImage> cachedPreviewImages = new HashMap<>();
     protected final Map<Path, MaterialListPreview> cachedMatsMetadata = new HashMap<>();
+    protected final Map<Path, LitematicaSchematic> cachedSchematics = new HashMap<>();
     protected final GuiSchematicBrowserBase parent;
     protected final int infoWidth;
     protected final int infoHeight;
@@ -307,6 +311,7 @@ public class WidgetSchematicBrowser extends WidgetFileBrowserBase
         this.cachedMetadata.clear();
         this.cachedVersion.clear();
         this.cachedMatsMetadata.clear();
+        this.cachedSchematics.clear();
     }
 
     @Deprecated
@@ -318,7 +323,13 @@ public class WidgetSchematicBrowser extends WidgetFileBrowserBase
 
         if (meta == null && !this.cachedMetadata.containsKey(file))
         {
-            if (entry.name().endsWith(LitematicaSchematic.FILE_EXTENSION))
+            LitematicaSchematic cached = this.getCachedSchematicOrNull(entry);
+
+            if (cached != null)
+            {
+                meta = cached.getMetadata();
+            }
+            else if (entry.name().endsWith(LitematicaSchematic.FILE_EXTENSION))
             {
                 meta = LitematicaSchematic.readMetadataFromFile(entry.getDirectory(), entry.name());
 
@@ -343,13 +354,26 @@ public class WidgetSchematicBrowser extends WidgetFileBrowserBase
 
         if (meta == null && !this.cachedMetadata.containsKey(file))
         {
-            Pair<SchematicSchema, SchematicMetadata> pair = LitematicaSchematic.readMetadataAndVersionFromFile(entry.getDirectory(), entry.name());
+            LitematicaSchematic cached = this.getCachedSchematicOrNull(entry);
 
-            if (pair != null)
+            if (cached != null)
             {
-                meta = pair.getRight();
-                version = pair.getLeft();
+                meta = cached.getMetadata();
+                version = meta.getSchematicSchema();
+            }
+            else
+            {
+                Pair<SchematicSchema, SchematicMetadata> pair = LitematicaSchematic.readMetadataAndVersionFromFile(entry.getDirectory(), entry.name());
 
+                if (pair != null)
+                {
+                    meta = pair.getRight();
+                    version = pair.getLeft();
+                }
+            }
+
+            if (meta != null && version != null)
+            {
                 if (entry.name().endsWith(LitematicaSchematic.FILE_EXTENSION))
                 {
                     this.createPreviewImage(file, meta);
@@ -361,6 +385,40 @@ public class WidgetSchematicBrowser extends WidgetFileBrowserBase
         }
 
         return Pair.of(version, meta);
+    }
+
+    @Nullable
+    protected LitematicaSchematic getCachedSchematicOrNull(DirectoryEntry entry)
+    {
+        Path file = entry.getDirectory().resolve(entry.name());
+        return this.cachedSchematics.getOrDefault(file, null);
+    }
+
+    @Nullable
+    protected LitematicaSchematic getCachedSchematicOrLoad(DirectoryEntry entry)
+    {
+        Path file = entry.getDirectory().resolve(entry.name());
+        LitematicaSchematic schem = this.cachedSchematics.getOrDefault(file, null);
+
+        if (schem == null && !this.cachedSchematics.containsKey(file))
+        {
+            PlacementManagerDaemonHandler.INSTANCE.addTask(new PlacementManagerTaskOther(SchematicWorldHandler::getSchematicWorld, 0, 0, () ->
+                    this.readSchematicWrapper(entry))
+            );
+        }
+
+        return schem;
+    }
+
+    private void readSchematicWrapper(DirectoryEntry entry)
+    {
+        LitematicaSchematic schem = LitematicaSchematic.createFromFile(entry.getDirectory(), entry.name());
+
+        if (schem != null)
+        {
+            Path file = entry.getDirectory().resolve(entry.name());
+            this.cachedSchematics.put(file, schem);
+        }
     }
 
     @Nullable

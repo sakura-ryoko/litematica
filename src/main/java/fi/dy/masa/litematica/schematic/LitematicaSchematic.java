@@ -113,7 +113,7 @@ public class LitematicaSchematic
 	private final Path schematicFile;
 	private final FileType schematicType;
 
-	public LitematicaSchematic(Path file, CompoundData nbt, FileType type)
+	public LitematicaSchematic(@Nullable Path file, CompoundData nbt, FileType type)
 	{
 		this.readFromData(nbt);
 		this.schematicFile = file;

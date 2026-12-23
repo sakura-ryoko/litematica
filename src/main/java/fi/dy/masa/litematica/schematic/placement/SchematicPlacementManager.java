@@ -5,6 +5,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import com.google.common.collect.ImmutableList;
@@ -1317,12 +1318,16 @@ public class SchematicPlacementManager
 
                 if (el.isJsonObject())
                 {
-                    SchematicPlacement placement = SchematicPlacement.fromJson(el.getAsJsonObject());
+//                    SchematicPlacement placement = SchematicPlacement.fromJson(el.getAsJsonObject());
+//
+//                    if (placement != null)
+//                    {
+//                        this.addSchematicPlacement(placement, false);
+//                    }
 
-                    if (placement != null)
-                    {
-                        this.addSchematicPlacement(placement, false);
-                    }
+                    PlacementManagerDaemonHandler.INSTANCE.addTask(new PlacementManagerTaskOther(SchematicWorldHandler::getSchematicWorld, 0, 0, () ->
+                            this.loadPlacementWrapper(el.getAsJsonObject()))
+                    );
                 }
                 else
                 {
@@ -1331,13 +1336,40 @@ public class SchematicPlacementManager
                 }
             }
 
-            if (index >= 0 && index < this.schematicPlacements.size())
-            {
-                this.selectedPlacement = this.schematicPlacements.get(index);
-            }
+//            if (index >= 0 && index < this.schematicPlacements.size())
+//            {
+//                this.selectedPlacement = this.schematicPlacements.get(index);
+//            }
+            AtomicInteger indexRef = new AtomicInteger(index);
+
+            PlacementManagerDaemonHandler.INSTANCE.addTask(new PlacementManagerTaskOther(SchematicWorldHandler::getSchematicWorld, 0, 0, () ->
+                    this.updateEmptySelectedPlacementWrapper(indexRef.get())
+            ));
         }
 
-        OverlayRenderer.getInstance().updatePlacementCache();
+//        OverlayRenderer.getInstance().updatePlacementCache();
+
+        PlacementManagerDaemonHandler.INSTANCE.addTask(new PlacementManagerTaskOther(SchematicWorldHandler::getSchematicWorld, 0, 0, () ->
+                OverlayRenderer.getInstance().updatePlacementCache()
+        ));
+    }
+
+    private void loadPlacementWrapper(JsonObject obj)
+    {
+        SchematicPlacement placement = SchematicPlacement.fromJson(obj);
+
+        if (placement != null)
+        {
+            this.addSchematicPlacement(placement, false);
+        }
+    }
+
+    private void updateEmptySelectedPlacementWrapper(int index)
+    {
+        if (index >= 0 && index < this.schematicPlacements.size())
+        {
+            this.selectedPlacement = this.schematicPlacements.get(index);
+        }
     }
 
     public static class PlacementPart
