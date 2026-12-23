@@ -7,6 +7,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 
+import fi.dy.masa.litematica.config.Configs;
 import fi.dy.masa.litematica.materials.IMaterialList;
 import fi.dy.masa.litematica.materials.MaterialListBlockEntityInfo;
 import fi.dy.masa.litematica.materials.MaterialListEntityInfo;
@@ -27,7 +28,7 @@ public class TaskCountBlocksArea extends TaskCountBlocksBase
         BlockState stateClient = this.clientWorld.getBlockState(pos);
 
         // We also count AIR here
-        if (stateClient.hasBlockEntity())
+        if (Configs.Generic.MATERIAL_LIST_BLOCK_ENTITY_DATA.getBooleanValue() && stateClient.hasBlockEntity())
         {
             MaterialListBlockEntityInfo info = MaterialListBlockEntityInfo.create(this.clientWorld, pos.immutable(), stateClient);
 
@@ -43,6 +44,7 @@ public class TaskCountBlocksArea extends TaskCountBlocksBase
 
     /**
      * Only counts Pick Stack entities (Cushions, Item Frames, Armor Stands, etc.)
+     * -- This does not cause nearly as much lag as Block Entities; and usually only grabs the "client" available NBT
      */
     @Override
     protected void countEntitiesInBox(final AABB aabb, final List<Entity> clientEntities, final List<Entity> schematicEntities)
@@ -51,21 +53,6 @@ public class TaskCountBlocksArea extends TaskCountBlocksBase
         {
             if (aabb.contains(entry.position()))
             {
-//                ItemStack pickStack = entry.getPickResult();
-//
-//                if (pickStack != null && !pickStack.isEmpty())
-//                {
-//                    NbtView view = NbtView.getWriter(this.clientWorld.registryAccess());
-//                    entry.save(view.getWriter());
-//                    Vec3 pos = entry.position();
-//                    CompoundData data = view.readData();
-//
-//                    if (data != null && !data.isEmpty())
-//                    {
-//                        this.entitiesTotal.addTo(new MaterialListEntityInfo(pos, data, pickStack, false), 1);
-//                    }
-//                }
-
                 MaterialListEntityInfo info = MaterialListEntityInfo.create(this.clientWorld, entry);
 
                 if (info != null)

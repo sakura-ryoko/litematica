@@ -146,13 +146,16 @@ public class MaterialListUtils
                         for (int x = 0; x < sizeX; ++x)
                         {
                             BlockState state = container.get(x, y, z);
-                            // TODO
-                            BlockPos pos = new BlockPos(x, y, z);
 
-                            if (state.hasBlockEntity() && tiles != null && tiles.containsKey(pos))
+                            if (Configs.Generic.MATERIAL_LIST_BLOCK_ENTITY_DATA.getBooleanValue())
                             {
-                                tileToState.put(pos, state);
-                                continue;
+                                BlockPos pos = new BlockPos(x, y, z);
+
+                                if (state.hasBlockEntity() && tiles != null && tiles.containsKey(pos))
+                                {
+                                    tileToState.put(pos, state);
+                                    continue;
+                                }
                             }
 
                             countsTotal.addTo(state, 1);
@@ -192,44 +195,47 @@ public class MaterialListUtils
                 }
             }
 
-            // TODO (Need to finish Task / Verifier shenanigans)
-            if (tiles != null && !tiles.isEmpty())
+            // todo - Using this can cause massive lag spikes with large storage heavy schematics
+            if (Configs.Generic.MATERIAL_LIST_BLOCK_ENTITY_DATA.getBooleanValue())
             {
-                for (Map.Entry<BlockPos, CompoundData> entry : tiles.entrySet())
+                if (tiles != null && !tiles.isEmpty())
                 {
-                    BlockPos pos = entry.getKey();
-                    CompoundData data = entry.getValue();
-                    ItemStack pickStack = null;
-                    BlockEntity te = null;
-
-                    if (registry != null && world != null)
+                    for (Map.Entry<BlockPos, CompoundData> entry : tiles.entrySet())
                     {
-                        BlockState state = tileToState.get(pos);
-                        BlockEntityType<?> type = DataBlockUtils.getBlockEntityType(data);
+                        BlockPos pos = entry.getKey();
+                        CompoundData data = entry.getValue();
+                        ItemStack pickStack = null;
+                        BlockEntity te = null;
 
-                        if (type != null)
+                        if (registry != null && world != null)
                         {
-                            pickStack = state.getCloneItemStack(world, pos, true);
+                            BlockState state = tileToState.get(pos);
+                            BlockEntityType<?> type = DataBlockUtils.getBlockEntityType(data);
 
-                            if (!pickStack.isEmpty() && !data.isEmpty())
+                            if (type != null)
                             {
-                                te = type.create(pos, state);
-                                NbtView view = NbtView.getReader(data, registry);
-                                te.loadWithComponents(view.getReader());
+                                pickStack = state.getCloneItemStack(world, pos, true);
 
-                                if (!Configs.Generic.MATERIAL_LIST_IGNORE_ENTITY_DATA.getBooleanValue() ||
-                                    CachedTagManager.isOnEntityDataWhitelist(pickStack.typeHolder()))
+                                if (!pickStack.isEmpty() && !data.isEmpty())
                                 {
-                                    BlockUtils.setStackNbt(pickStack, te, registry);
-                                }
+                                    te = type.create(pos, state);
+                                    NbtView view = NbtView.getReader(data, registry);
+                                    te.loadWithComponents(view.getReader());
 
-                                if (pickStack.getComponentsPatch().size() > 1 && pickStack.has(DataComponents.BLOCK_ENTITY_DATA))
-                                {
-                                    pickStack.remove(DataComponents.BLOCK_ENTITY_DATA);
-                                }
+                                    if (!Configs.Generic.MATERIAL_LIST_IGNORE_ENTITY_DATA.getBooleanValue() ||
+                                        CachedTagManager.isOnEntityDataWhitelist(pickStack.typeHolder()))
+                                    {
+                                        BlockUtils.setStackNbt(pickStack, te, registry);
+                                    }
 
-                                // hasData: true for Schematic Sourced
-                                tilesTotal.addTo(new MaterialListBlockEntityInfo(pos, state, data.copy(), pickStack.copy(), true), 1);
+                                    if (pickStack.getComponentsPatch().size() > 1 && pickStack.has(DataComponents.BLOCK_ENTITY_DATA))
+                                    {
+                                        pickStack.remove(DataComponents.BLOCK_ENTITY_DATA);
+                                    }
+
+                                    // hasData: true for Schematic Sourced
+                                    tilesTotal.addTo(new MaterialListBlockEntityInfo(pos, state, data.copy(), pickStack.copy(), true), 1);
+                                }
                             }
                         }
                     }
@@ -275,10 +281,13 @@ public class MaterialListUtils
             convertEntitiesToStacks(entitiesMissing, itemTypesMissing, cache);
             convertEntitiesToStacks(entitiesMismatch, itemTypesMismatch, cache);
 
-            // TODO (Need to finish Task / Verifier shenanigans)
-            convertBlockEntityToStacks(blockEntitiesTotal, itemTypesTotal, cache);
-            convertBlockEntityToStacks(blockEntitiesMissing, itemTypesMissing, cache);
-            convertBlockEntityToStacks(blockEntitiesMismatch, itemTypesMismatch, cache);
+            // todo - Using this can cause massive lag spikes with large storage heavy schematics
+            if (Configs.Generic.MATERIAL_LIST_BLOCK_ENTITY_DATA.getBooleanValue())
+            {
+                convertBlockEntityToStacks(blockEntitiesTotal, itemTypesTotal, cache);
+                convertBlockEntityToStacks(blockEntitiesMissing, itemTypesMissing, cache);
+                convertBlockEntityToStacks(blockEntitiesMismatch, itemTypesMismatch, cache);
+            }
 
             if (player != null)
             {
@@ -421,7 +430,6 @@ public class MaterialListUtils
         return false;
     }
 
-    // TODO (Need to finish Task / Verifier shenanigans)
     private static void convertBlockEntityToStacks(Object2IntOpenHashMap<MaterialListBlockEntityInfo> tilesIn,
                                                    Object2IntOpenHashMap<ItemType> itemTypesOut,
                                                    MaterialCache cache)

@@ -104,6 +104,7 @@ public class Configs implements IConfigHandler
         public static final ConfigBoolean       ITEM_USE_PACKET_CHECK_BYPASS= new ConfigBoolean("itemUsePacketCheckBypass", true).apply(GENERIC_KEY);
         public static final ConfigBoolean       LAYER_MODE_DYNAMIC          = new ConfigBoolean("layerModeFollowsPlayer", false).apply(GENERIC_KEY);
         public static final ConfigBoolean       LOAD_ENTIRE_SCHEMATICS      = new ConfigBoolean("loadEntireSchematics", false).apply(GENERIC_KEY);
+        public static final ConfigBoolean       MATERIAL_LIST_BLOCK_ENTITY_DATA       = new ConfigBoolean("materialListBlockEntityData", false).apply(GENERIC_KEY);
         public static final ConfigBoolean       MATERIAL_LIST_COUNT_ENDER_CACHE       = new ConfigBoolean("materialListCountEnderCache", false).apply(GENERIC_KEY);
         public static final ConfigStringList    MATERIAL_LIST_ENTITY_DATA_WHITELIST   = new ConfigStringList("materialListEntityDataWhitelist", ImmutableList.of("#minecraft:banners", "#minecraft:skulls")).apply(GENERIC_KEY);
         public static final ConfigBoolean       MATERIAL_LIST_IGNORE_ENTITY_DATA      = new ConfigBoolean("materialListIgnoreEntityData", true).apply(GENERIC_KEY);
@@ -185,6 +186,7 @@ public class Configs implements IConfigHandler
                 ITEM_USE_PACKET_CHECK_BYPASS,
                 LAYER_MODE_DYNAMIC,
 //                LOAD_ENTIRE_SCHEMATICS,
+                MATERIAL_LIST_BLOCK_ENTITY_DATA,
                 MATERIAL_LIST_COUNT_ENDER_CACHE,
                 MATERIAL_LIST_ENTITY_DATA_WHITELIST,
                 MATERIAL_LIST_IGNORE_ENTITY_DATA,

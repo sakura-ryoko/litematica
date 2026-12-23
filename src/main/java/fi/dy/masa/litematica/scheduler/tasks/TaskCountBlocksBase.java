@@ -13,6 +13,7 @@ import net.minecraft.world.phys.AABB;
 
 import fi.dy.masa.malilib.util.position.IntBoundingBox;
 import fi.dy.masa.malilib.util.position.LayerRange;
+import fi.dy.masa.litematica.config.Configs;
 import fi.dy.masa.litematica.data.DataManager;
 import fi.dy.masa.litematica.data.EntityDataManager;
 import fi.dy.masa.litematica.materials.*;
@@ -55,6 +56,13 @@ public abstract class TaskCountBlocksBase extends TaskProcessChunkBase
     @Override
     protected boolean canProcessChunk(ChunkPos pos)
     {
+        // todo - Using this can cause massive lag spikes with large storage heavy schematics;
+        //  so disable the mass-entity data query also
+        if (!Configs.Generic.MATERIAL_LIST_BLOCK_ENTITY_DATA.getBooleanValue())
+        {
+            return this.areSurroundingChunksLoaded(pos, this.clientWorld, 0);
+        }
+
         // Request entity data from Servux, if the ClientWorld matches, and treat it as not yet loaded
         if ((EntityDataManager.getInstance().hasServuxServer() ||
             EntityDataManager.getInstance().getIfReceivedBackupPackets()) &&

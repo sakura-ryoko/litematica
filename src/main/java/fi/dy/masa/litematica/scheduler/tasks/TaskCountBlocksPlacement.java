@@ -74,7 +74,7 @@ public class TaskCountBlocksPlacement extends TaskCountBlocksBase
         {
             BlockState stateClient = this.clientWorld.getBlockState(pos);
 
-            if (stateSchematic.hasBlockEntity())
+            if (Configs.Generic.MATERIAL_LIST_BLOCK_ENTITY_DATA.getBooleanValue() && stateSchematic.hasBlockEntity())
             {
                 MaterialListBlockEntityInfo clientInfo = MaterialListBlockEntityInfo.create(this.clientWorld, pos.immutable(), stateClient);
                 MaterialListBlockEntityInfo schematicInfo = MaterialListBlockEntityInfo.create(this.schematicWorld, pos.immutable(), stateSchematic);
@@ -127,6 +127,7 @@ public class TaskCountBlocksPlacement extends TaskCountBlocksBase
 
     /**
      * Only counts Pick Stack entities (Cushions, Item Frames, Armor Stands, etc.)
+     * -- This does not cause nearly as much lag as Block Entities; and usually only grabs the "client" available NBT
      */
     @Override
     protected void countEntitiesInBox(final AABB enclosingBox, final List<Entity> clientEntities, final List<Entity> schematicEntities)
