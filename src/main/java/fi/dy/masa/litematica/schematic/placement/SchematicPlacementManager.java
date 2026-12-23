@@ -29,7 +29,6 @@ import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.gui.GuiConfirmAction;
 import fi.dy.masa.malilib.gui.Message.MessageType;
 import fi.dy.masa.malilib.interfaces.IConfirmationListener;
-import fi.dy.masa.malilib.network.PacketSplitter;
 import fi.dy.masa.malilib.util.InfoUtils;
 import fi.dy.masa.malilib.util.LayerMode;
 import fi.dy.masa.malilib.util.StringUtils;
@@ -1251,11 +1250,16 @@ public class SchematicPlacementManager
         SchematicHolder.getInstance().clearLoadedSchematics();
     }
 
+    public boolean isEmpty()
+    {
+        return this.schematicPlacements.isEmpty();
+    }
+
     public JsonObject toJson()
     {
         JsonObject obj = new JsonObject();
 
-        if (this.schematicPlacements.size() > 0)
+        if (!this.isEmpty())
         {
             JsonArray arr = new JsonArray();
             int selectedIndex = 0;

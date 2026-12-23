@@ -538,7 +538,7 @@ public class AreaSelection
         return area;
     }
 
-    private boolean isEmpty()
+    public boolean isEmpty()
     {
         boolean result = true;
 

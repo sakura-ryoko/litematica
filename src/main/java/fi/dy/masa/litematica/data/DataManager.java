@@ -1,6 +1,5 @@
 package fi.dy.masa.litematica.data;
 
-import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -124,7 +123,7 @@ public class DataManager implements IDirectoryCache
     public void onWorldPre(@Nonnull RegistryAccess registryManager)
     {
         Litematica.debugLog("DataManager#onWorldPre()");
-        getAreaSelectionsBaseDirectory();
+//        getAreaSelectionsBaseDirectory();
         this.setToolItemComponents(Configs.Generic.TOOL_ITEM_COMPONENTS.getStringValue(), registryManager);
     }
 
@@ -387,17 +386,8 @@ public class DataManager implements IDirectoryCache
         this.savePerDimensionData();
 
         JsonObject root = new JsonObject();
-        JsonObject objDirs = new JsonObject();
 
-        for (Map.Entry<String, Path> entry : LAST_DIRECTORIES.entrySet())
-        {
-            objDirs.add(entry.getKey(), new JsonPrimitive(entry.getValue().toAbsolutePath().toString()));
-        }
-
-        if (!objDirs.isEmpty())
-        {
-            root.add("last_directories", objDirs);
-        }
+        this.saveLastDirectories(root);
 
         if (!this.createPlacementOnLoad)
         {
@@ -419,18 +409,39 @@ public class DataManager implements IDirectoryCache
         {
             if (Files.exists(file))
             {
-                try
-                {
-                    Files.delete(file);
-                }
-                catch (IOException e)
-                {
-                    Litematica.LOGGER.error("save: Exception deleting empty file: '{}'; {}", file.toAbsolutePath(), e.getLocalizedMessage());
-                }
+                FileUtils.delete(file);
             }
         }
 
         this.canSave = false;
+    }
+
+    private void saveLastDirectories(JsonObject root)
+    {
+        Path baseDir = getSchematicsBaseDirectory();
+        int size = LAST_DIRECTORIES.size();
+        boolean first = true;
+        JsonObject obj = new JsonObject();
+
+        for (Map.Entry<String, Path> entry : LAST_DIRECTORIES.entrySet())
+        {
+            if (first)
+            {
+                if (size < 2 && entry.getValue().equals(baseDir))
+                {
+                    return;
+                }
+
+                first = false;
+            }
+
+            obj.add(entry.getKey(), new JsonPrimitive(entry.getValue().toAbsolutePath().toString()));
+        }
+
+        if (!obj.isEmpty())
+        {
+            root.add("last_directories", obj);
+        }
     }
 
     public void clear()
@@ -470,14 +481,7 @@ public class DataManager implements IDirectoryCache
         {
             if (Files.exists(file))
             {
-                try
-                {
-                    Files.delete(file);
-                }
-                catch (IOException e)
-                {
-                    Litematica.LOGGER.error("savePerDimensionData: Exception deleting empty file: '{}'; {}", file.toAbsolutePath(), e.getLocalizedMessage());
-                }
+                FileUtils.delete(file);
             }
         }
     }
@@ -554,27 +558,20 @@ public class DataManager implements IDirectoryCache
     private JsonObject toJson()
     {
         JsonObject root = new JsonObject();
-        JsonObject obj;
 
-        obj = this.selectionManager.toJson();
-
-        if (obj != null && !obj.isEmpty())
+        if (!this.selectionManager.isEmpty())
         {
-            root.add("selections", obj);
+            root.add("selections", this.selectionManager.toJson());
         }
 
-        obj = this.schematicPlacementManager.toJson();
-
-        if (obj != null && !obj.isEmpty())
+        if (!this.schematicPlacementManager.isEmpty())
         {
-            root.add("placements", obj);
+            root.add("placements", this.schematicPlacementManager.toJson());
         }
 
-        obj = this.schematicProjectsManager.toJson();
-
-        if (obj != null && !obj.isEmpty())
+        if (!this.schematicProjectsManager.isEmpty())
         {
-            root.add("schematic_projects_manager", obj);
+            root.add("schematic_projects_manager", this.schematicProjectsManager.toJson());
         }
 
         if (this.operationMode != ToolMode.SCHEMATIC_PLACEMENT)
@@ -589,31 +586,32 @@ public class DataManager implements IDirectoryCache
             root.add("render_range", this.renderRange.toJson());
         }
 
-        obj = this.areaSimple.toJson();
-
-        if (obj != null && !obj.isEmpty())
+        if (!this.areaSimple.isEmpty())
         {
-            root.add("area_simple", obj);
+            root.add("area_simple", this.areaSimple.toJson());
         }
 
-        obj = this.toolModeDataToJson();
-
-        if (!obj.isEmpty())
+        if (!this.isToolModeDataEmpty())
         {
-            root.add("tool_mode_data", obj);
+            root.add("tool_mode_data", this.toolModeDataToJson());
         }
 
         return root;
     }
 
+    private boolean isToolModeDataEmpty()
+    {
+        return ToolModeData.DELETE.isEmpty();
+    }
+
     private JsonObject toolModeDataToJson()
     {
         JsonObject root = new JsonObject();
-        JsonObject obj = ToolModeData.DELETE.toJson();
 
-        if (!obj.isEmpty())
+        // I assume this was intended to save more than just the "DELETE" mode data.
+        if (!ToolModeData.DELETE.isEmpty())
         {
-            root.add("delete", obj);
+            root.add("delete", ToolModeData.DELETE.toJson());
         }
 
         return root;
@@ -650,22 +648,28 @@ public class DataManager implements IDirectoryCache
             dir = getDefaultBaseSchematicDirectory();
         }
 
+//        if (!Files.exists(dir) || !Files.isDirectory(dir))
+//        {
+//            try
+//            {
+//                Files.deleteIfExists(dir);
+//                Files.createDirectory(dir);
+//                Litematica.LOGGER.warn("getSchematicsBaseDirectory(): Created schematic directory '{}'", dir.toAbsolutePath().toString());
+//            }
+//            catch (Exception err)
+//            {
+//                Litematica.LOGGER.error("Failed to create the schematic directory '{}'; {}", dir.toAbsolutePath().toString(), err.getLocalizedMessage());
+//            }
+//        }
+
         if (!Files.exists(dir) || !Files.isDirectory(dir))
         {
-            try
+            if (Files.exists(dir))
             {
-                if (Files.exists(dir))
-                {
-                    Files.delete(dir);
-                }
+                FileUtils.delete(dir);
+            }
 
-                Files.createDirectory(dir);
-                Litematica.LOGGER.warn("getSchematicsBaseDirectory(): Created schematic directory '{}'", dir.toAbsolutePath().toString());
-            }
-            catch (Exception err)
-            {
-                Litematica.LOGGER.error("Failed to create the schematic directory '{}'; {}", dir.toAbsolutePath().toString(), err.getLocalizedMessage());
-            }
+            FileUtils.createDirectoriesIfMissing(dir);
         }
 
         if (!Files.isDirectory(dir))
@@ -686,22 +690,28 @@ public class DataManager implements IDirectoryCache
     {
         Path dir = getSchematicsBaseDirectory().resolve("transmit");
 
+//        if (!Files.exists(dir) || !Files.isDirectory(dir))
+//        {
+//            try
+//            {
+//                Files.deleteIfExists(dir);
+//                Files.createDirectory(dir);
+//                Litematica.LOGGER.warn("getSchematicTransmitDirectory(): Created schematic transmit directory '{}'", dir.toAbsolutePath().toString());
+//            }
+//            catch (Exception err)
+//            {
+//                Litematica.LOGGER.error("Failed to create the schematic transmit directory '{}'; {}", dir.toAbsolutePath().toString(), err.getLocalizedMessage());
+//            }
+//        }
+
         if (!Files.exists(dir) || !Files.isDirectory(dir))
         {
-            try
+            if (Files.exists(dir))
             {
-                if (Files.exists(dir))
-                {
-                    Files.delete(dir);
-                }
+                FileUtils.delete(dir);
+            }
 
-                Files.createDirectory(dir);
-                Litematica.LOGGER.warn("getSchematicTransmitDirectory(): Created schematic transmit directory '{}'", dir.toAbsolutePath().toString());
-            }
-            catch (Exception err)
-            {
-                Litematica.LOGGER.error("Failed to create the schematic transmit directory '{}'; {}", dir.toAbsolutePath().toString(), err.getLocalizedMessage());
-            }
+            FileUtils.createDirectoriesIfMissing(dir);
         }
 
         if (!Files.isDirectory(dir))
@@ -736,14 +746,24 @@ public class DataManager implements IDirectoryCache
             dir = FileUtils.getRealPathIfPossible(getCurrentConfigDirectory().resolve("area_selections"));
         }
 
-        if (!Files.exists(dir))
+        if (!Files.exists(dir) || !Files.isDirectory(dir))
         {
+            if (Files.exists(dir))
+            {
+                FileUtils.delete(dir);
+            }
+
             FileUtils.createDirectoriesIfMissing(dir);
         }
 
         if (!Files.isDirectory(dir))
         {
             Litematica.LOGGER.warn("Failed to create the area selections base directory '{}'", dir.toAbsolutePath());
+        }
+
+        if (!Files.isWritable(dir))
+        {
+            Litematica.LOGGER.error("Area Selections Base directory '{}'; is not writeable.", dir.toAbsolutePath().toString());
         }
 
         return dir;
@@ -753,14 +773,29 @@ public class DataManager implements IDirectoryCache
     {
         Path dir = getCurrentConfigDirectory();
 
-        if (!Files.exists(dir))
+//        if (!Files.exists(dir))
+//        {
+//            FileUtils.createDirectoriesIfMissing(dir);
+//        }
+
+        if (!Files.exists(dir) || !Files.isDirectory(dir))
         {
+            if (Files.exists(dir))
+            {
+                FileUtils.delete(dir);
+            }
+
             FileUtils.createDirectoriesIfMissing(dir);
         }
 
         if (!Files.isDirectory(dir))
         {
             Litematica.LOGGER.warn("Failed to create the config directory '{}'", dir.toAbsolutePath());
+        }
+
+        if (!Files.isWritable(dir))
+        {
+            Litematica.LOGGER.error("Config directory '{}'; is not writeable.", dir.toAbsolutePath().toString());
         }
 
         return dir.resolve(StringUtils.getStorageFileName(globalData, Reference.MOD_ID + "_", ".json", "default"));

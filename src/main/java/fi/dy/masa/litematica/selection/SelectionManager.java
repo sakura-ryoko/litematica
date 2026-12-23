@@ -839,21 +839,8 @@ public class SelectionManager
 
     public boolean isEmpty()
     {
-        boolean result = true;
-
-        SelectionMode defMode = (SelectionMode) Configs.InfoOverlays.DEFAULT_SELECTION_MODE.getOptionListValue();
-
-        if (!this.mode.equals(defMode))
-        {
-            result = false;
-        }
-
-        if (!this.selections.isEmpty())
-        {
-            result = false;
-        }
-
-        return result;
+        return  this.mode.equals(Configs.InfoOverlays.DEFAULT_SELECTION_MODE.getOptionListValue()) &&
+                this.selections.isEmpty();
     }
 
     public JsonObject toJson()
