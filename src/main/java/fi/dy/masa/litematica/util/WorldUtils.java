@@ -801,7 +801,7 @@ public class WorldUtils
             }
 
             InventoryUtils.schematicWorldPickBlock(stack, pos, world, mc);
-            InteractionHand hand = EntityUtils.getUsedHandForItem(mc.player, stack);
+            InteractionHand hand = InventoryUtils.getBlockPickHand(mc.player, stack);
 
             // Abort if a wrong item is in the player's hand
             if (hand == null)

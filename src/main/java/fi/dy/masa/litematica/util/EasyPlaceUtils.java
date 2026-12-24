@@ -497,7 +497,7 @@ public class EasyPlaceUtils
 
 		// *** ADDED Easy Place Code from Pre-Rewrite ***
 		InventoryUtils.schematicWorldPickBlock(requiredStack, targetBlockPos, world, mc);
-		InteractionHand hand = EntityUtils.getUsedHandForItem(mc.player, requiredStack);
+		InteractionHand hand = InventoryUtils.getBlockPickHand(mc.player, requiredStack);
 
 		// Didn't find a valid or safe click position, or was unable to pick block
 		if (clickPosition == null || hand == null)
