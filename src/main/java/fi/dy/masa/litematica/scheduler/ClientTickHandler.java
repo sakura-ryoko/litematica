@@ -14,6 +14,7 @@ public class ClientTickHandler implements IClientTickHandler
     @Override
     public void onClientTick(Minecraft mc)
     {
+        EasyPlaceUtils.processPendingPlacement(mc);
         if (mc.level != null && mc.player != null)
         {
             SelectionManager sm = DataManager.getSelectionManager();

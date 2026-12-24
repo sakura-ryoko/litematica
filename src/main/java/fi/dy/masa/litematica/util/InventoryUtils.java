@@ -48,6 +48,20 @@ public class InventoryUtils
 {
     private static final List<Integer> PICK_BLOCKABLE_SLOTS = new ArrayList<>();
     private static int nextPickSlotIndex;
+    private static long lastBlockPickTime;
+    private static boolean hasBlockPickTime;
+
+    private static void markBlockPicked()
+    {
+        lastBlockPickTime = System.nanoTime();
+        hasBlockPickTime = true;
+    }
+
+    public static boolean isBlockPickDelayActive()
+    {
+        return hasBlockPickTime && System.nanoTime() - lastBlockPickTime <
+                Configs.Generic.EASY_PLACE_PICK_DELAY.getIntegerValue() * 1_000_000L;
+    }
     private static Pair<BlockPos, InventoryOverlayContext> lastBlockEntityContext = null;
 
     public static void setPickBlockableSlots(String configStr)
@@ -294,6 +308,7 @@ public class InventoryUtils
             if (inventory.getSelectedSlot() != slot)
             {
                 inventory.setSelectedSlot(slot);
+                markBlockPicked();
             }
             return;
         }
@@ -317,8 +332,10 @@ public class InventoryUtils
         mc.gameMode.handleContainerInput(player.inventoryMenu.containerId, slot, hotbarSlot,
                 ContainerInput.SWAP, player);
         inventory.setSelectedSlot(hotbarSlot);
+        markBlockPicked();
         EasyPlaceUtils.setEasyPlaceLastPickBlockTime();
     }
+
     public static void schematicWorldPickBlock(ItemStack stack, BlockPos pos,
                                                Level schematicWorld, Minecraft mc)
     {
@@ -345,7 +362,14 @@ public class InventoryUtils
                     //stack.set(DataComponentTypes.LORE, new LoreComponent(ImmutableList.of(Text.of("(+NBT)"))));
                 }
 
+                int previousSlot = inv.getSelectedSlot();
+                ItemStack previousHand = mc.player.getMainHandItem().copy();
                 setPickedItemToHand(stack, mc);
+                if (previousSlot != inv.getSelectedSlot() ||
+                        !ItemStack.isSameItemSameComponents(previousHand, mc.player.getMainHandItem()))
+                {
+                    markBlockPicked();
+                }
                 mc.gameMode.handleCreativeModeItemAdd(mc.player.getItemInHand(InteractionHand.MAIN_HAND), 36 + inv.getSelectedSlot());
 
                 //return true;
