@@ -137,7 +137,7 @@
     "litematica.config.generic.comment.pickBlockAvoidDamageable": "取塊而避可損之物於捷槽",
     "litematica.config.generic.comment.pickBlockAvoidTools": "辟替工具於捷槽。\n\n原版工器之類者，皆不得替捷槽。",
     "litematica.config.generic.comment.pickBlockEnabled": "啟蜃世[取塊]捷鍵。\n亦有他鍵以迭是項…o.o",
-    "litematica.config.generic.comment.pickBlockIgnoreNbt": "啟[取塊而不顧名錄籤]之功，\n用於一點一二版Ornithe之[易置之覆寫]。",
+    "litematica.config.generic.comment.pickBlockIgnoreNbt": "啟之，則取方及簡易放置惟較物之識別碼，忽略題名、說明等自訂資料；不啟則諸資料亦須相同。",
     "litematica.config.generic.comment.pickBlockShulkers": "If enabled, then if the required item for the pick block\nis not found directly in the player's inventory, but there\nis a Shulker box that contains it, the Shulker Box\nwill be switched to the player's hand instead",
     "litematica.config.generic.comment.pickBlockableSlots": "捷槽之用以取蜃圖之塊",
     "litematica.config.generic.comment.placementManagerProfile": "Adjust the Placement Manager Thread performance metrics as follows:\n\nMAX - 32 tasks per cycle (20ms yield, 2048 deferred cap)\nDEFAULT - 16 tasks per cycle (50ms yield, 1024 deferred cap)\nMINIMAL - 8 tasks per cycle (100ms yield, 512 deferred cap)\nPOTATO - 4 task per cycle (150ms yield, 128 deferred cap)\n\nLower profiles reduce CPU load and prevent frame drops on weaker\nsystems, but chunk rebuilds will take noticeably longer to complete.",

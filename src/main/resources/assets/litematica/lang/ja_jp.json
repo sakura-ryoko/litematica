@@ -137,7 +137,7 @@
     "litematica.config.generic.comment.pickBlockAvoidDamageable": "ホットバー内の耐久値を持つアイテムを持ち替えないようにする",
     "litematica.config.generic.comment.pickBlockAvoidTools": "ホットバー内の道具アイテムを持ち替えないようにする．\n\nバニラのToolItemクラスを継承するアイテムすべてを対象とする．",
     "litematica.config.generic.comment.pickBlockEnabled": "図面からのブロック選択ショートカットを有効にする．\nこの設定および関連するショートカットを\n切り替えるためのショートカットも存在する... o.o",
-    "litematica.config.generic.comment.pickBlockIgnoreNbt": "ブロック選択でNBTデータを無視する．\n名前を変更したアイテムでもブロック選択が機能するようになる．",
+    "litematica.config.generic.comment.pickBlockIgnoreNbt": "有効にすると、ブロック選択と簡易設置で説明文や名前などのカスタムコンポーネントを無視し、ID で照合します。無効の場合はコンポーネントも一致する必要があります。",
     "litematica.config.generic.comment.pickBlockShulkers": "ブロック選択で対象のアイテム自体が\nインベントリにない場合でも，そのアイテムが入った\nシュルカーボックスがあれば，それに持ち替える",
     "litematica.config.generic.comment.pickBlockableSlots": "図面からのブロック選択で使用できるホットバースロット",
     "litematica.config.generic.comment.placementManagerProfile": "Adjust the Placement Manager Thread performance metrics as follows:\n\nMAX - 32 tasks per cycle (20ms yield, 2048 deferred cap)\nDEFAULT - 16 tasks per cycle (50ms yield, 1024 deferred cap)\nMINIMAL - 8 tasks per cycle (100ms yield, 512 deferred cap)\nPOTATO - 4 task per cycle (150ms yield, 128 deferred cap)\n\nLower profiles reduce CPU load and prevent frame drops on weaker\nsystems, but chunk rebuilds will take noticeably longer to complete.",

@@ -137,7 +137,7 @@
     "litematica.config.generic.comment.pickBlockAvoidDamageable": "在開啟簡單放置後，避免方塊取代掉任何在快捷欄欄位中\n有耐久度的物品。§d例如：打火石，毛刷等§r",
     "litematica.config.generic.comment.pickBlockAvoidTools": "在開啟簡單放置後，避免方塊取代掉任何在快捷欄欄位中的工具",
     "litematica.config.generic.comment.pickBlockEnabled": "啟用原理圖的拾取方塊快捷鍵。\n還有一個快捷鍵可以切換此選項，從而切換這些快捷鍵...o.o",
-    "litematica.config.generic.comment.pickBlockIgnoreNbt": "啟用 §6[拾取方塊忽略 NBT]§r 功能，用於來自 1.12.2 版本 Ornithe 模組的 §6[簡單放置模式重寫]§r 功能",
+    "litematica.config.generic.comment.pickBlockIgnoreNbt": "啟用後，選取方塊和輕鬆放置會依 ID 比對物品，忽略描述、名稱等自訂元件。停用時，元件也必須相符。",
     "litematica.config.generic.comment.pickBlockShulkers": "如果啟用，那麼如果選取方塊物品沒有在玩家背包找到\n那麼就切換出包含它的界伏盒",
     "litematica.config.generic.comment.pickBlockableSlots": "允許用於投影原理圖挑選的快捷欄欄位\n\n§b譯註：12345 指的是物品欄 1-5 的位置，也就是說你物品欄 1-5 位置全是工具，且開啟了 §6[避免取代工具]§r，投影會報錯",
     "litematica.config.generic.comment.placementManagerProfile": "調整藍圖放置管理器線程的性能指標如下：\n\n最高: - 32 個任務/週期 (20 毫秒收益，2048 個任務隊列上限)\n預設 - 16 個任務/週期 (50 毫秒收益，1024 個任務隊列上限)\n低 - 8 個任務/週期 (100 毫秒收益，512 個任務隊列上限)\n馬鈴薯 - 4 個任務/週期 (150 毫秒收益，128 個任務隊列上限)\n\n較低的配置可以降低 CPU 的負載，並防止在較弱的系統上出現畫面卡頓，\n但任務重建會花費更長的時間。",

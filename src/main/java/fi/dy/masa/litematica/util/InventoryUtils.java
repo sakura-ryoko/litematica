@@ -239,6 +239,57 @@ public class InventoryUtils
 		}
 	}
 
+    // Only use the relaxed comparison when the user enables it.
+    private static int findSlotIgnoringComponents(Inventory inventory, ItemStack reference)
+    {
+        for (int slot = 0; slot < 36; ++slot)
+        {
+            ItemStack candidate = inventory.getItem(slot);
+            if (!candidate.isEmpty() && ItemStack.isSameItem(candidate, reference))
+            {
+                return slot;
+            }
+        }
+        return -1;
+    }
+
+    private static void selectMatchingSlot(int slot, Minecraft mc)
+    {
+        Player player = mc.player;
+        if (player == null || mc.gameMode == null || slot < 0 || slot >= 36)
+        {
+            return;
+        }
+
+        Inventory inventory = player.getInventory();
+        if (Inventory.isHotbarSlot(slot))
+        {
+            inventory.setSelectedSlot(slot);
+            return;
+        }
+        if (player.containerMenu != player.inventoryMenu)
+        {
+            return;
+        }
+
+        int hotbarSlot = getEmptyPickBlockableHotbarSlot(inventory);
+        if (hotbarSlot == -1)
+        {
+            hotbarSlot = getPickBlockTargetSlot(player);
+        }
+        if (hotbarSlot == -1)
+        {
+            InfoUtils.showGuiOrInGameMessage(MessageType.WARNING, "litematica.message.warn.pickblock.no_suitable_slot_found");
+            return;
+        }
+
+        // Swap the actual stack so server-provided components are preserved.
+        mc.gameMode.handleContainerInput(player.inventoryMenu.containerId, slot, hotbarSlot,
+                ContainerInput.SWAP, player);
+        inventory.setSelectedSlot(hotbarSlot);
+        EasyPlaceUtils.setEasyPlaceLastPickBlockTime();
+    }
+
     public static void schematicWorldPickBlock(ItemStack stack, BlockPos pos,
                                                Level schematicWorld, Minecraft mc)
     {
@@ -273,8 +324,17 @@ public class InventoryUtils
             else
             {
                 int slot = inv.findSlotMatchingItem(stack);
-                boolean shouldPick = inv.getSelectedSlot() != slot;
+                if (slot == -1 && Configs.Generic.PICK_BLOCK_IGNORE_NBT.getBooleanValue())
+                {
+                    slot = findSlotIgnoringComponents(inv, stack);
+                    if (slot != -1)
+                    {
+                        selectMatchingSlot(slot, mc);
+                        return;
+                    }
+                }
 
+                boolean shouldPick = inv.getSelectedSlot() != slot;
                 if (shouldPick && slot != -1)
                 {
                     setPickedItemToHand(stack, mc);

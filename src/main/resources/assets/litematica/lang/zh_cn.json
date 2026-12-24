@@ -137,7 +137,7 @@
     "litematica.config.generic.comment.pickBlockAvoidDamageable": "避免替换快捷栏中的耐久物品",
     "litematica.config.generic.comment.pickBlockAvoidTools": "开启后，将不会替换快捷栏中的任何工具类物品。\n（即继承原版ToolItem类的所有物品）",
     "litematica.config.generic.comment.pickBlockEnabled": "启用该选项后，可在结构世界中使用\"选取方块\"快捷键\n（该功能本身还配有专属快捷键用于快速开关... o.o）",
-    "litematica.config.generic.comment.pickBlockIgnoreNbt": "启用适用于1.12.2版本Ornithe核心的“轻松放置 - 重写后（Easy Place Post-Rewrite）”\n功能的“选取方块忽略NBT数据（pickBlockIgnoreNbt）”设置。",
+    "litematica.config.generic.comment.pickBlockIgnoreNbt": "启用后，选取方块和轻松放置会按 ID 匹配物品，忽略描述、名称等自定义组件。禁用时，组件也必须匹配。",
     "litematica.config.generic.comment.pickBlockShulkers": "若启用此选项，\n当玩家物品栏中未直接找到选取方块所需的物品、\n但潜影盒中含有该物品时，\n系统会自动将潜影盒切换至玩家手中。",
     "litematica.config.generic.comment.pickBlockableSlots": "允许用于选取投影方块的快捷栏槽位配置",
     "litematica.config.generic.comment.placementManagerProfile": "请按如下方式调整“放置管理器线程”（Placement Manager Thread）的性能参数：\n\n最大(MAX)—— 每周期 32 个任务（让步间隔 20ms，延迟任务上限 2048）\n默认(DEFAULT)—— 每周期 16 个任务（让步间隔 50ms，延迟任务上限 1024）\n极低(MINIMAL)—— 每周期 8 个任务（让步间隔 100ms，延迟任务上限 512）\n极简(POTATO)—— 每周期 4 个任务（让步间隔 150ms，延迟任务上限 128）\n\n较低的配置模式有助于降低 CPU 负载，\n从而防止在性能较弱的系统上出现帧率骤降（掉帧）的问题；\n但作为代价，区块重构（Chunk Rebuilds）所需的时间将会显著增加。",
