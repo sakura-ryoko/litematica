@@ -745,6 +745,11 @@ public class WorldUtils
     @Deprecated
     private static InteractionResult doEasyPlaceAction(Minecraft mc)
     {
+        return doEasyPlaceAction(mc, null);
+    }
+
+    static InteractionResult doEasyPlaceAction(Minecraft mc, @Nullable BlockPos expectedPos)
+    {
         RayTraceWrapper traceWrapper;
         double traceMaxRange = getValidBlockRange(mc);
 
@@ -774,6 +779,10 @@ public class WorldUtils
             BlockHitResult trace = traceWrapper.getBlockHitResult();
             HitResult traceVanilla = RayTraceUtils.getRayTraceFromEntity(mc.level, mc.player, false, traceMaxRange);
             BlockPos pos = trace.getBlockPos();
+            if (expectedPos != null && !expectedPos.equals(pos))
+            {
+                return InteractionResult.FAIL;
+            }
             Level world = SchematicWorldHandler.getSchematicWorld();
             BlockState stateSchematic = world.getBlockState(pos);
             BlockState stateClient = mc.level.getBlockState(pos);
@@ -801,7 +810,12 @@ public class WorldUtils
             }
 
             InventoryUtils.schematicWorldPickBlock(stack, pos, world, mc);
-            InteractionHand hand = EntityUtils.getUsedHandForItem(mc.player, stack);
+            if (InventoryUtils.isBlockPickDelayActive())
+            {
+                EasyPlaceUtils.deferPlacement(pos, mc.level);
+                return InteractionResult.CONSUME;
+            }
+            InteractionHand hand = InventoryUtils.getBlockPickHand(mc.player, stack);
 
             // Abort if a wrong item is in the player's hand
             if (hand == null)

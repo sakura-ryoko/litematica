@@ -57,6 +57,53 @@ public class EasyPlaceUtils
     private static boolean isFirstClickEasyPlace;
     private static boolean isFirstClickPlacementRestriction;
 	private static long easyPlaceLastPickBlockTime = System.nanoTime();
+        private static BlockPos pendingPlacement;
+    private static Level pendingPlacementWorld;
+
+    static void deferPlacement(BlockPos pos, Level world)
+    {
+        pendingPlacement = pos.immutable();
+        pendingPlacementWorld = world;
+    }
+
+    public static void processPendingPlacement(Minecraft mc)
+    {
+        if (pendingPlacement == null)
+        {
+            return;
+        }
+        if (mc.gui.screen() != null || mc.level == null || mc.player == null ||
+                mc.level != pendingPlacementWorld || !Configs.Generic.EASY_PLACE_MODE.getBooleanValue())
+        {
+            pendingPlacement = null;
+            pendingPlacementWorld = null;
+            return;
+        }
+        if (InventoryUtils.isBlockPickDelayActive() || easyPlaceIsTooFast() || isHandling)
+        {
+            return;
+        }
+
+        BlockPos pos = pendingPlacement;
+        pendingPlacement = null;
+        pendingPlacementWorld = null;
+        isHandling = true;
+        try
+        {
+            if (Configs.Generic.EASY_PLACE_POST_REWRITE.getBooleanValue())
+            {
+                handleEasyPlace(pos);
+            }
+            else
+            {
+                WorldUtils.doEasyPlaceAction(mc, pos);
+            }
+        }
+        finally
+        {
+            isHandling = false;
+        }
+    }
 
 	public static boolean isHandling()
     {
@@ -436,6 +483,11 @@ public class EasyPlaceUtils
 
     private static InteractionResult handleEasyPlace()
     {
+        return handleEasyPlace(null);
+    }
+
+    private static InteractionResult handleEasyPlace(@Nullable BlockPos expectedPos)
+    {
         Minecraft mc = Minecraft.getInstance();
         Entity entity = mc.getCameraEntity();
         ClientLevel world = mc.level;
@@ -471,6 +523,10 @@ public class EasyPlaceUtils
 		}
 
 		final BlockPos targetBlockPos = targetPosition.getBlockPos();
+        if (expectedPos != null && !expectedPos.equals(targetBlockPos))
+        {
+            return InteractionResult.FAIL;
+        }
 		Level schematicWorld = SchematicWorldHandler.getSchematicWorld();
 		BlockState stateSchematic = schematicWorld.getBlockState(targetBlockPos);
 		BlockState stateClient = world.getBlockState(targetBlockPos);
@@ -497,7 +553,13 @@ public class EasyPlaceUtils
 
 		// *** ADDED Easy Place Code from Pre-Rewrite ***
 		InventoryUtils.schematicWorldPickBlock(requiredStack, targetBlockPos, world, mc);
-		InteractionHand hand = EntityUtils.getUsedHandForItem(mc.player, requiredStack);
+		InteractionHand hand = InventoryUtils.getBlockPickHand(mc.player, requiredStack);
+        // Retry only while targeting the same block.
+        if (clickPosition != null && hand != null && InventoryUtils.isBlockPickDelayActive())
+        {
+            deferPlacement(targetBlockPos, world);
+            return InteractionResult.CONSUME;
+        }
 
 		// Didn't find a valid or safe click position, or was unable to pick block
 		if (clickPosition == null || hand == null)
