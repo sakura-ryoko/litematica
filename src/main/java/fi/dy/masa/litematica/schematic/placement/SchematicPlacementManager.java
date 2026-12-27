@@ -1249,6 +1249,7 @@ public class SchematicPlacementManager
         this.chunksPreChange.clear();
         this.visibleChunks.clear();
 
+        OverlayRenderer.getInstance().clear();
         SchematicHolder.getInstance().clearLoadedSchematics();
     }
 
@@ -1348,8 +1349,7 @@ public class SchematicPlacementManager
             ));
         }
 
-//        OverlayRenderer.getInstance().updatePlacementCache();
-
+        OverlayRenderer.getInstance().clear();
         PlacementManagerDaemonHandler.INSTANCE.addTask(new PlacementManagerTaskOther(SchematicWorldHandler::getSchematicWorld, 0, 0, () ->
                 OverlayRenderer.getInstance().updatePlacementCache()
         ));

@@ -559,7 +559,7 @@ public class DataManager implements IDirectoryCache
 
         if (!this.schematicPlacementManager.isEmpty())
         {
-            root.add("placements", this.schematicProjectsManager.toJson());
+            root.add("placements", this.schematicPlacementManager.toJson());
         }
 
         if (!this.schematicProjectsManager.isEmpty())
