@@ -2,6 +2,7 @@ package fi.dy.masa.litematica.render.uniform;
 
 import java.nio.ByteBuffer;
 import javax.annotation.Nonnull;
+import jdk.jfr.Experimental;
 import org.joml.Vector4f;
 import org.lwjgl.system.MemoryStack;
 
@@ -14,6 +15,7 @@ import net.minecraft.client.renderer.MappableRingBuffer;
 
 import fi.dy.masa.litematica.Reference;
 
+@Experimental
 public class ColorModulationUniform implements AutoCloseable
 {
 	private static final int UBO_SIZE = new Std140SizeCalculator().putIVec4().get();
@@ -21,7 +23,7 @@ public class ColorModulationUniform implements AutoCloseable
 
 	public ColorModulationUniform()
 	{
-		this.ubo = new MappableRingBuffer(() -> Reference.MOD_NAME+" ColorModulation UBO", 130, UBO_SIZE);
+		this.ubo = new MappableRingBuffer(() -> Reference.MOD_NAME + " ColorModulation UBO", 130, UBO_SIZE);
 
 		try (MemoryStack stack = MemoryStack.stackPush())
 		{
@@ -52,6 +54,7 @@ public class ColorModulationUniform implements AutoCloseable
 
 	/**
 	 * Draw the UBO buffer to a render pass
+	 *
 	 * @param pass ()
 	 */
 	public void drawPass(@Nonnull RenderPass pass)
@@ -61,6 +64,7 @@ public class ColorModulationUniform implements AutoCloseable
 
 	/**
 	 * Get the 'currentBuffer' from the Ring Buffer.
+	 *
 	 * @return ()
 	 */
 	public GpuBufferSlice getCurrentBufferSlice()

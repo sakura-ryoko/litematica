@@ -1,4 +1,4 @@
-package fi.dy.masa.litematica.render.schematic;
+package fi.dy.masa.litematica.render.schematic.entry;
 
 import javax.annotation.Nullable;
 import jdk.jfr.Experimental;
@@ -8,11 +8,12 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.ChunkPos;
 
+import fi.dy.masa.litematica.render.schematic.ChunkRenderDataSchematic;
 import fi.dy.masa.litematica.render.schematic.cache.ChunkCacheSchematic;
 import fi.dy.masa.litematica.world.WorldSchematic;
 
 @Experimental
-public class ChunkRenderSchematicEntry implements AutoCloseable
+public class SchematicRendererEntry implements AutoCloseable
 {
     private final BlockPos origin;
     private final ChunkRenderDataSchematic chunkRenderData;
@@ -23,7 +24,7 @@ public class ChunkRenderSchematicEntry implements AutoCloseable
     private boolean needsRebuild;
     private boolean needsImmediateRebuild;
 
-    private ChunkRenderSchematicEntry(BlockPos origin)
+    private SchematicRendererEntry(BlockPos origin)
     {
         this.origin = origin;
         this.chunkRenderData = new ChunkRenderDataSchematic();
@@ -32,12 +33,12 @@ public class ChunkRenderSchematicEntry implements AutoCloseable
     }
 
     @Nullable
-    public static ChunkRenderSchematicEntry create(final BlockPos origin, WorldSchematic world)
+    public static SchematicRendererEntry create(final BlockPos origin, WorldSchematic world)
     {
         ClientLevel level = Minecraft.getInstance().level;
         if (level == null || world == null) { return null; }
 
-        ChunkRenderSchematicEntry result = new ChunkRenderSchematicEntry(origin);
+        SchematicRendererEntry result = new SchematicRendererEntry(origin);
 
         result.rebuildWorldView(world);
 
@@ -53,8 +54,8 @@ public class ChunkRenderSchematicEntry implements AutoCloseable
             throw new RuntimeException("World Schematic and/or Client World is missing");
         }
 
-        this.schematicWorldView = new ChunkCacheSchematic(world, level, origin, 2);
-        this.clientWorldView = new ChunkCacheSchematic(level, level, origin, 2);
+        this.schematicWorldView = new ChunkCacheSchematic(world, level, this.origin(), 2);
+        this.clientWorldView = new ChunkCacheSchematic(level, level, this.origin(), 2);
     }
 
     public void setNeedsRebuild(boolean immediate)

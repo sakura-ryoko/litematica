@@ -29,6 +29,8 @@ import fi.dy.masa.litematica.config.Configs;
 import fi.dy.masa.litematica.config.Hotkeys;
 import fi.dy.masa.litematica.render.IWorldSchematicRenderer;
 import fi.dy.masa.litematica.render.schematic.buffers.ChunkRenderGpuBuffers;
+import fi.dy.masa.litematica.render.schematic.chunk.ChunkRenderLayers;
+import fi.dy.masa.litematica.render.schematic.overlay.OverlayRenderType;
 import fi.dy.masa.litematica.render.schematic.upload.ChunkRenderGpuUploader;
 
 /**

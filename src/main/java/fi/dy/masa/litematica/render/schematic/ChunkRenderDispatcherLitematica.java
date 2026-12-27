@@ -19,6 +19,7 @@ import net.minecraft.world.phys.Vec3;
 import fi.dy.masa.litematica.Litematica;
 import fi.dy.masa.litematica.config.Configs;
 import fi.dy.masa.litematica.render.schematic.buffers.MeshDataSchematic;
+import fi.dy.masa.litematica.render.schematic.overlay.OverlayRenderType;
 import fi.dy.masa.litematica.render.schematic.upload.ChunkRenderGpuUploader;
 
 public class ChunkRenderDispatcherLitematica

@@ -89,7 +89,8 @@ import fi.dy.masa.litematica.data.DataManager;
 import fi.dy.masa.litematica.render.IWorldSchematicRenderer;
 import fi.dy.masa.litematica.render.schematic.block.*;
 import fi.dy.masa.litematica.render.schematic.buffers.ChunkRenderGpuBuffers;
-import fi.dy.masa.litematica.render.schematic.cache.ChunkRenderSchematicCache;
+import fi.dy.masa.litematica.render.schematic.entry.SchematicRendererEntryCache;
+import fi.dy.masa.litematica.render.schematic.overlay.OverlayRenderType;
 import fi.dy.masa.litematica.render.schematic.upload.ChunkRenderGpuDispatcher;
 import fi.dy.masa.litematica.render.schematic.upload.ChunkRenderGpuUploader;
 import fi.dy.masa.litematica.render.uniform.ColorModulationUniform;
@@ -111,7 +112,7 @@ public class WorldRendererSchematic implements IWorldSchematicRenderer
     private Set<ChunkRendererSchematicVbo> chunksToUpdate;
     private WorldSchematic world;
     private ChunkRenderDispatcherSchematic chunkRendererDispatcher;
-    private final ChunkRenderSchematicCache chunkRenderSchematicCache;
+    private final SchematicRendererEntryCache schematicRendererEntryCache;
     private ChunkRenderGpuDispatcher chunkRendererGpuDispatcher;
     private final ChunkRenderBatchDrawSimple chunkRenderBatchDrawSimple;
     private GpuBufferSlice vanillaFogBuffer;
@@ -144,7 +145,7 @@ public class WorldRendererSchematic implements IWorldSchematicRenderer
     {
         this.mc = mc;
         this.renderChunkFactory = ChunkRendererSchematicVbo::new;
-        this.chunkRenderSchematicCache = new ChunkRenderSchematicCache();
+        this.schematicRendererEntryCache = new SchematicRendererEntryCache();
         this.chunkRenderBatchDrawSimple = new ChunkRenderBatchDrawSimple();
 	    this.renderInfos = new ArrayList<>(1024);
         this.renderedEntities = new ConcurrentHashMap<>();
@@ -239,9 +240,9 @@ public class WorldRendererSchematic implements IWorldSchematicRenderer
     }
 
     @Override
-    public ChunkRenderSchematicCache getChunkRenderSchematicCache()
+    public SchematicRendererEntryCache getChunkRenderSchematicCache()
     {
-        return this.chunkRenderSchematicCache;
+        return this.schematicRendererEntryCache;
     }
 
     @Override
@@ -355,7 +356,7 @@ public class WorldRendererSchematic implements IWorldSchematicRenderer
             this.renderDispatcher = null;
             this.profiler = null;
 
-            this.chunkRenderSchematicCache.destroy();
+            this.schematicRendererEntryCache.destroy();
             this.chunkRenderBatchDrawSimple.reset();
 			this.clearWorldRenderStates();
             this.getSchematicRenderState().clearUniforms();
@@ -403,7 +404,7 @@ public class WorldRendererSchematic implements IWorldSchematicRenderer
                 this.chunkRendererGpuDispatcher = null;
             }
 
-            this.chunkRenderSchematicCache.destroy();
+            this.schematicRendererEntryCache.destroy();
             this.stopChunkUpdates(profiler);
 			this.clearWorldRenderStates();
 
@@ -427,7 +428,7 @@ public class WorldRendererSchematic implements IWorldSchematicRenderer
 
         this.chunksToUpdate.clear();
         this.renderDispatcher.stopChunkUpdates();
-        this.chunkRenderSchematicCache.destroy();
+        this.schematicRendererEntryCache.destroy();
         this.chunkRenderBatchDrawSimple.reset();
         this.profiler = null;
 		this.clearWorldRenderStates();

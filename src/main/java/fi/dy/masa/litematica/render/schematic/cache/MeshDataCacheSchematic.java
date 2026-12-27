@@ -6,7 +6,7 @@ import javax.annotation.Nullable;
 
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 
-import fi.dy.masa.litematica.render.schematic.OverlayRenderType;
+import fi.dy.masa.litematica.render.schematic.overlay.OverlayRenderType;
 import fi.dy.masa.litematica.render.schematic.buffers.MeshDataSchematic;
 
 public class MeshDataCacheSchematic implements AutoCloseable

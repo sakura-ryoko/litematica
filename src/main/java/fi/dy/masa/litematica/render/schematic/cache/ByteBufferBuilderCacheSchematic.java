@@ -8,8 +8,8 @@ import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
-import fi.dy.masa.litematica.render.schematic.ChunkRenderLayers;
-import fi.dy.masa.litematica.render.schematic.OverlayRenderType;
+import fi.dy.masa.litematica.render.schematic.chunk.ChunkRenderLayers;
+import fi.dy.masa.litematica.render.schematic.overlay.OverlayRenderType;
 
 @Environment(EnvType.CLIENT)
 public class ByteBufferBuilderCacheSchematic implements AutoCloseable

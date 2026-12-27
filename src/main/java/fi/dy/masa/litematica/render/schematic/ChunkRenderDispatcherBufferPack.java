@@ -7,6 +7,7 @@ import fi.dy.masa.litematica.render.schematic.buffers.BufferBuilderSchematic;
 import fi.dy.masa.litematica.render.schematic.cache.BufferBuilderCache;
 import fi.dy.masa.litematica.render.schematic.cache.ByteBufferBuilderCacheSchematic;
 import fi.dy.masa.litematica.render.schematic.cache.SectionBufferBuilderCacheSchematic;
+import fi.dy.masa.litematica.render.schematic.overlay.OverlayRenderType;
 
 public class ChunkRenderDispatcherBufferPack
 {
@@ -21,7 +22,7 @@ public class ChunkRenderDispatcherBufferPack
 		this.builderCache = new BufferBuilderCache();
 	}
 
-	protected ByteBufferBuilderCacheSchematic allocatorCache()
+	public ByteBufferBuilderCacheSchematic allocatorCache()
 	{
 		return this.allocatorCache;
 	}
@@ -31,12 +32,12 @@ public class ChunkRenderDispatcherBufferPack
 		return this.sectionBuilderCache;
 	}
 
-	protected BufferBuilderCache builderCache()
+	public BufferBuilderCache builderCache()
 	{
 		return this.builderCache;
 	}
 
-	protected BufferBuilderSchematic getSchematicBuilder(ChunkSectionLayer layer)
+	public BufferBuilderSchematic getSchematicBuilder(ChunkSectionLayer layer)
 	{
 		return this.builderCache().getBuilder(layer, this.allocatorCache.getAllocator(layer));
 	}
@@ -46,7 +47,7 @@ public class ChunkRenderDispatcherBufferPack
 		return this.sectionBuilderCache().getBuilder(layer, this.allocatorCache.getAllocator(layer));
 	}
 
-	protected BufferBuilderSchematic getBuilder(OverlayRenderType type)
+	public BufferBuilderSchematic getBuilder(OverlayRenderType type)
 	{
 		return this.builderCache().getBuilder(type, this.allocatorCache.getAllocator(type));
 	}

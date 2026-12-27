@@ -21,6 +21,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import fi.dy.masa.litematica.Litematica;
 import fi.dy.masa.litematica.render.schematic.buffers.MeshDataSchematic;
 import fi.dy.masa.litematica.render.schematic.cache.MeshDataCacheSchematic;
+import fi.dy.masa.litematica.render.schematic.overlay.OverlayRenderType;
 
 public class ChunkMeshDataSchematic implements AutoCloseable
 {
@@ -37,13 +38,13 @@ public class ChunkMeshDataSchematic implements AutoCloseable
 	public static final ChunkMeshDataSchematic EMPTY = new ChunkMeshDataSchematic()
 	{
 		@Override
-		protected void saveMeshData(ChunkSectionLayer layer, @NonNull MeshDataSchematic meshData)
+		public void saveMeshData(ChunkSectionLayer layer, @NonNull MeshDataSchematic meshData)
 		{
 			throw new UnsupportedOperationException();
 		}
 
 		@Override
-		protected void saveMeshData(OverlayRenderType type, @NonNull MeshDataSchematic meshData)
+        public void saveMeshData(OverlayRenderType type, @NonNull MeshDataSchematic meshData)
 		{
 			throw new UnsupportedOperationException();
 		}
@@ -61,25 +62,25 @@ public class ChunkMeshDataSchematic implements AutoCloseable
 		}
 
 		@Override
-		protected void addBlockEntity(BlockEntity be)
+        public void addBlockEntity(BlockEntity be)
 		{
 			throw new UnsupportedOperationException();
 		}
 
 		@Override
-		protected void addNoCullBlockEntity(BlockEntity be)
+        public void addNoCullBlockEntity(BlockEntity be)
 		{
 			throw new UnsupportedOperationException();
 		}
 
 		@Override
-		protected void setTransparentSortingDataForBlockLayer(ChunkSectionLayer layer, MeshData.@NonNull SortState transparentSortingData)
+        public void setTransparentSortingDataForBlockLayer(ChunkSectionLayer layer, MeshData.@NonNull SortState transparentSortingData)
 		{
 			throw new UnsupportedOperationException();
 		}
 
 		@Override
-		protected void setTransparentSortingDataForOverlay(OverlayRenderType type, MeshData.@NonNull SortState transparentSortingData)
+        public void setTransparentSortingDataForOverlay(OverlayRenderType type, MeshData.@NonNull SortState transparentSortingData)
 		{
 			throw new UnsupportedOperationException();
 		}
@@ -143,13 +144,13 @@ public class ChunkMeshDataSchematic implements AutoCloseable
 		return this.meshDataCacheSchematic;
 	}
 
-	protected void saveMeshData(ChunkSectionLayer layer, @Nonnull MeshDataSchematic meshData)
+	public void saveMeshData(ChunkSectionLayer layer, @Nonnull MeshDataSchematic meshData)
 	{
 		this.meshDataCacheSchematic.saveMeshData(layer, meshData);
 //		LOGGER.warn("[Mesh] saveMeshData(): layer: [{}] --> VBO-POS: [{}]", layer.label(), meshData.vertexBuffer().position());
 	}
 
-	protected void saveMeshData(OverlayRenderType type, @Nonnull MeshDataSchematic meshData)
+	public void saveMeshData(OverlayRenderType type, @Nonnull MeshDataSchematic meshData)
 	{
 		this.meshDataCacheSchematic.saveMeshData(type, meshData);
 //		LOGGER.warn("[Mesh] saveMeshData(): type: [{}] --> VBO-POS: [{}]", type.name(), meshData.vertexBuffer().position());
@@ -160,19 +161,19 @@ public class ChunkMeshDataSchematic implements AutoCloseable
 		return this.meshDataCacheSchematic.hasMeshData(layer);
 	}
 
-	protected boolean hasMeshData(OverlayRenderType type)
+	public boolean hasMeshData(OverlayRenderType type)
 	{
 		return this.meshDataCacheSchematic.hasMeshData(type);
 	}
 
 	@Nullable
-	protected MeshDataSchematic getMeshDataOrNull(ChunkSectionLayer layer)
+	public MeshDataSchematic getMeshDataOrNull(ChunkSectionLayer layer)
 	{
 		return this.meshDataCacheSchematic.getMeshDataOrNull(layer);
 	}
 
 	@Nullable
-	protected MeshDataSchematic getMeshDataOrNull(OverlayRenderType type)
+	public MeshDataSchematic getMeshDataOrNull(OverlayRenderType type)
 	{
 		return this.meshDataCacheSchematic.getMeshDataOrNull(type);
 	}
@@ -204,13 +205,13 @@ public class ChunkMeshDataSchematic implements AutoCloseable
 		return this.noCullBlockEntities;
 	}
 
-	protected void addBlockEntity(BlockEntity be)
+	public void addBlockEntity(BlockEntity be)
 	{
 //		LOGGER.warn("[Mesh] addBlockEntity(): type: [{}], pos: [{}], level: [{}]", BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(be.getType()).toString(), be.getBlockPos(), be.getLevel().dimension().identifier().toString());
 		this.blockEntities.add(be);
 	}
 
-	protected void addNoCullBlockEntity(BlockEntity be)
+	public void addNoCullBlockEntity(BlockEntity be)
 	{
 //		LOGGER.warn("[Mesh] addNoCullBlockEntity(): type: [{}], pos: [{}], level: [{}]", BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(be.getType()).toString(), be.getBlockPos(), be.getLevel().dimension().identifier().toString());
 		this.noCullBlockEntities.add(be);
@@ -221,12 +222,12 @@ public class ChunkMeshDataSchematic implements AutoCloseable
 		return this.blockSortingData.get(layer) != null;
 	}
 
-	protected void setTransparentSortingDataForBlockLayer(ChunkSectionLayer layer, @Nonnull MeshData.SortState transparentSortingData)
+	public void setTransparentSortingDataForBlockLayer(ChunkSectionLayer layer, @Nonnull MeshData.SortState transparentSortingData)
 	{
 		this.blockSortingData.put(layer, transparentSortingData);
 	}
 
-	protected MeshData.SortState getTransparentSortingDataForBlockLayer(ChunkSectionLayer layer)
+	public MeshData.SortState getTransparentSortingDataForBlockLayer(ChunkSectionLayer layer)
 	{
 		return this.blockSortingData.get(layer);
 	}
@@ -236,13 +237,13 @@ public class ChunkMeshDataSchematic implements AutoCloseable
 		return this.overlaySortingData.get(type) != null;
 	}
 
-	protected void setTransparentSortingDataForOverlay(OverlayRenderType type, @Nonnull MeshData.SortState transparentSortingData)
+	public void setTransparentSortingDataForOverlay(OverlayRenderType type, @Nonnull MeshData.SortState transparentSortingData)
 	{
 		this.overlaySortingData.put(type, transparentSortingData);
 	}
 
 	@Nullable
-	protected MeshData.SortState getTransparentSortingDataForOverlay(OverlayRenderType type)
+    public MeshData.SortState getTransparentSortingDataForOverlay(OverlayRenderType type)
 	{
 		return this.overlaySortingData.get(type);
 	}
@@ -353,7 +354,7 @@ public class ChunkMeshDataSchematic implements AutoCloseable
 //        this.translucentPov = pov;
 //    }
 
-	protected void setTimeBuilt(long time)
+	public void setTimeBuilt(long time)
 	{
 		this.timeBuilt = time;
 	}

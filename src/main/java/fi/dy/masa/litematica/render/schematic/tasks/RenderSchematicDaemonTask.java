@@ -1,8 +1,11 @@
 package fi.dy.masa.litematica.render.schematic.tasks;
 
+import java.util.function.Supplier;
 import jdk.jfr.Experimental;
 
 import net.minecraft.world.level.ChunkPos;
+
+import fi.dy.masa.litematica.world.WorldSchematic;
 
 /**
  * "Daemon Thread" means that this task is safe to be run off-thread
@@ -11,18 +14,18 @@ import net.minecraft.world.level.ChunkPos;
 @Deprecated
 public abstract class RenderSchematicDaemonTask extends AbstractRenderSchematicTask
 {
-    protected RenderSchematicDaemonTask(int chunkX, int chunkZ)
+    protected RenderSchematicDaemonTask(Supplier<WorldSchematic> world, int chunkX, int chunkZ)
     {
-        super(chunkX, chunkZ, false);
+        super(world, chunkX, chunkZ, false);
     }
 
-    protected RenderSchematicDaemonTask(ChunkPos chunkPos)
+    protected RenderSchematicDaemonTask(Supplier<WorldSchematic> world, ChunkPos chunkPos)
     {
-        super(chunkPos, false);
+        super(world, chunkPos, false);
     }
 
-    protected RenderSchematicDaemonTask(Long longPos)
+    protected RenderSchematicDaemonTask(Supplier<WorldSchematic> world, Long longPos)
     {
-        super(longPos, false);
+        super(world, longPos, false);
     }
 }

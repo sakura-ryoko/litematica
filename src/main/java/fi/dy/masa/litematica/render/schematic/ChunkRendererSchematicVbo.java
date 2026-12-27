@@ -52,6 +52,8 @@ import fi.dy.masa.litematica.render.schematic.buffers.BufferBuilderSchematic;
 import fi.dy.masa.litematica.render.schematic.block.BlockModelCacheSchematic;
 import fi.dy.masa.litematica.render.schematic.buffers.MeshDataSchematic;
 import fi.dy.masa.litematica.render.schematic.cache.ChunkCacheSchematic;
+import fi.dy.masa.litematica.render.schematic.chunk.ChunkRenderLayers;
+import fi.dy.masa.litematica.render.schematic.overlay.OverlayRenderType;
 import fi.dy.masa.litematica.schematic.placement.SchematicPlacementManager.PlacementPart;
 import fi.dy.masa.litematica.util.IgnoreBlockRegistry;
 import fi.dy.masa.litematica.util.OverlayType;
@@ -1184,7 +1186,7 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 		return pack.getSchematicBuilder(layer);
 	}
 
-	private BufferBuilderSchematic preRenderOverlay(ChunkRenderDispatcherBufferPack pack, OverlayRenderType type)
+	public BufferBuilderSchematic preRenderOverlay(ChunkRenderDispatcherBufferPack pack, OverlayRenderType type)
 	{
 		this.existingOverlays.add(type);
 		this.hasOverlay = true;

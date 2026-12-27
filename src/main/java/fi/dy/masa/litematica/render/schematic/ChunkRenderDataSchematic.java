@@ -11,6 +11,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.ChunkPos;
 
 import fi.dy.masa.litematica.Litematica;
+import fi.dy.masa.litematica.render.schematic.overlay.OverlayRenderType;
 
 public class ChunkRenderDataSchematic implements AutoCloseable
 {
@@ -19,13 +20,13 @@ public class ChunkRenderDataSchematic implements AutoCloseable
 	public static final ChunkRenderDataSchematic EMPTY = new ChunkRenderDataSchematic()
 	{
 		@Override
-		protected void setBlockLayerUsed(ChunkSectionLayer layer)
+        public void setBlockLayerUsed(ChunkSectionLayer layer)
 		{
 			throw new UnsupportedOperationException();
 		}
 
 		@Override
-		protected void setBlockLayerUnused(ChunkSectionLayer layer)
+        public void setBlockLayerUnused(ChunkSectionLayer layer)
 		{
 			throw new UnsupportedOperationException();
 		}
@@ -37,25 +38,25 @@ public class ChunkRenderDataSchematic implements AutoCloseable
 		}
 
 		@Override
-		protected void setBlockLayerStarted(ChunkSectionLayer layer)
+        public void setBlockLayerStarted(ChunkSectionLayer layer)
 		{
 			throw new UnsupportedOperationException();
 		}
 
 		@Override
-		protected void setOverlayTypeUsed(OverlayRenderType layer)
+        public void setOverlayTypeUsed(OverlayRenderType layer)
 		{
 			throw new UnsupportedOperationException();
 		}
 
 		@Override
-		protected void setOverlayTypeUnused(OverlayRenderType type)
+        public void setOverlayTypeUnused(OverlayRenderType type)
 		{
 			throw new UnsupportedOperationException();
 		}
 
 		@Override
-		protected void setTimeBuilt(long time)
+        public void setTimeBuilt(long time)
 		{
 			throw new UnsupportedOperationException();
 		}
@@ -67,7 +68,7 @@ public class ChunkRenderDataSchematic implements AutoCloseable
 		}
 
 		@Override
-		protected void setOverlayTypeStarted(OverlayRenderType layer)
+        public void setOverlayTypeStarted(OverlayRenderType layer)
 		{
 			throw new UnsupportedOperationException();
 		}
@@ -184,35 +185,35 @@ public class ChunkRenderDataSchematic implements AutoCloseable
 		return this.overlayLayersStarted.contains(type);
 	}
 
-	protected void setBlockLayerStarted(ChunkSectionLayer layer)
+	public void setBlockLayerStarted(ChunkSectionLayer layer)
 	{
 		this.blockLayersStarted.add(layer);
 	}
 
-	protected void setBlockLayerUsed(ChunkSectionLayer layer)
+	public void setBlockLayerUsed(ChunkSectionLayer layer)
 	{
 		this.blocksEmpty = false;
 		this.blockLayersUsed.add(layer);
 	}
 
-	protected void setBlockLayerUnused(ChunkSectionLayer layer)
+	public void setBlockLayerUnused(ChunkSectionLayer layer)
 	{
 		this.blockLayersStarted.remove(layer);
 		this.blockLayersUsed.remove(layer);
 	}
 
-	protected void setOverlayTypeStarted(OverlayRenderType type)
+	public void setOverlayTypeStarted(OverlayRenderType type)
 	{
 		this.overlayLayersStarted.add(type);
 	}
 
-	protected void setOverlayTypeUsed(OverlayRenderType type)
+	public void setOverlayTypeUsed(OverlayRenderType type)
 	{
 		this.overlayEmpty = false;
 		this.overlayLayersUsed.add(type);
 	}
 
-	protected void setOverlayTypeUnused(OverlayRenderType type)
+	public void setOverlayTypeUnused(OverlayRenderType type)
 	{
 		this.overlayLayersStarted.remove(type);
 		this.overlayLayersUsed.remove(type);
@@ -224,7 +225,7 @@ public class ChunkRenderDataSchematic implements AutoCloseable
 		return this.pos;
 	}
 
-	protected void setPos(ChunkPos pos)
+	public void setPos(ChunkPos pos)
 	{
 		this.pos = pos;
 	}
@@ -235,7 +236,7 @@ public class ChunkRenderDataSchematic implements AutoCloseable
 		return this.origin;
 	}
 
-	protected void setOrigin(BlockPos origin)
+	public void setOrigin(BlockPos origin)
 	{
 		this.origin = origin;
 	}
@@ -245,7 +246,7 @@ public class ChunkRenderDataSchematic implements AutoCloseable
 		return this.timeBuilt;
 	}
 
-	protected void setTimeBuilt(long time)
+	public void setTimeBuilt(long time)
 	{
 		this.timeBuilt = time;
 	}
@@ -255,7 +256,7 @@ public class ChunkRenderDataSchematic implements AutoCloseable
 		return (this.blocksEmpty && this.overlayEmpty) && this.meshDataCache.isEmpty() && this.timeBuilt < 1L;
 	}
 
-	protected void clearAll()
+	public void clearAll()
 	{
 		if (this.meshDataCache != null)
 		{

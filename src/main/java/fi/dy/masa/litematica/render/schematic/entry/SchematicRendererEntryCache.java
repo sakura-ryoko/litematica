@@ -1,4 +1,4 @@
-package fi.dy.masa.litematica.render.schematic.cache;
+package fi.dy.masa.litematica.render.schematic.entry;
 
 import java.util.concurrent.ConcurrentHashMap;
 import javax.annotation.Nullable;
@@ -7,25 +7,24 @@ import jdk.jfr.Experimental;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.ChunkPos;
 
-import fi.dy.masa.litematica.render.schematic.ChunkRenderSchematicEntry;
 import fi.dy.masa.litematica.world.SchematicWorldHandler;
 
 @Experimental
-public class ChunkRenderSchematicCache implements AutoCloseable
+public class SchematicRendererEntryCache implements AutoCloseable
 {
-    private final ConcurrentHashMap<Long, ChunkRenderSchematicEntry> cache;
+    private final ConcurrentHashMap<Long, SchematicRendererEntry> cache;
 
-    public ChunkRenderSchematicCache()
+    public SchematicRendererEntryCache()
     {
         this.cache = new ConcurrentHashMap<>(1024, 0.9f, 2);
     }
 
-    public void store(final ChunkRenderSchematicEntry entry)
+    public void store(final SchematicRendererEntry entry)
     {
         ChunkPos cp = entry.cp();
         long packed = cp.pack();
 
-        ChunkRenderSchematicEntry oldEntry = this.cache.put(packed, entry);
+        SchematicRendererEntry oldEntry = this.cache.put(packed, entry);
 
         if (oldEntry != null)
         {
@@ -34,7 +33,7 @@ public class ChunkRenderSchematicCache implements AutoCloseable
     }
 
     @Nullable
-    public ChunkRenderSchematicEntry getOrNull(BlockPos origin)
+    public SchematicRendererEntry getOrNull(BlockPos origin)
     {
         ChunkPos cp = ChunkPos.containing(origin);
         long packed = cp.pack();
@@ -44,11 +43,11 @@ public class ChunkRenderSchematicCache implements AutoCloseable
             return this.cache.get(packed);
         }
 
-        ChunkRenderSchematicEntry result = ChunkRenderSchematicEntry.create(origin, SchematicWorldHandler.getSchematicWorld());
+        SchematicRendererEntry result = SchematicRendererEntry.create(origin, SchematicWorldHandler.getSchematicWorld());
 
         if (result != null)
         {
-            ChunkRenderSchematicEntry oldEntry = this.cache.put(packed, result);
+            SchematicRendererEntry oldEntry = this.cache.put(packed, result);
 
             if (oldEntry != null)
             {
@@ -62,9 +61,9 @@ public class ChunkRenderSchematicCache implements AutoCloseable
     }
 
     @Nullable
-    public ChunkRenderSchematicEntry markForRebuildOrNull(BlockPos origin, boolean immediate)
+    public SchematicRendererEntry markForRebuildOrNull(BlockPos origin, boolean immediate)
     {
-        ChunkRenderSchematicEntry result = this.getOrNull(origin);
+        SchematicRendererEntry result = this.getOrNull(origin);
 
         if (result != null)
         {

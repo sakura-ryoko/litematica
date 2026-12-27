@@ -1,4 +1,4 @@
-package fi.dy.masa.litematica.render.schematic;
+package fi.dy.masa.litematica.render.schematic.chunk;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -11,6 +11,7 @@ import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.rendertype.RenderType;
 
 import fi.dy.masa.litematica.render.LitematicaPipelines;
+import fi.dy.masa.litematica.render.schematic.overlay.OverlayRenderType;
 
 public record ChunkRenderLayers()
 {
