@@ -111,9 +111,14 @@ public class OverlayRenderer
         return INSTANCE;
     }
 
-    public void updatePlacementCache()
+    public void clear()
     {
         this.placements.clear();
+    }
+
+    public void updatePlacementCache()
+    {
+        this.clear();
         List<SchematicPlacement> list = DataManager.getSchematicPlacementManager().getAllSchematicsPlacements();
 
         for (SchematicPlacement placement : list)
