@@ -39,9 +39,9 @@ import fi.dy.masa.litematica.util.PositionUtils;
 @Deprecated
 public class SchematicOverlayRenderer extends AbstractSchematicRenderer<SchematicOverlayRendererSettings>
 {
-    public SchematicOverlayRenderer(BlockPos origin)
+    public SchematicOverlayRenderer(BlockPos origin, SchematicOverlayRendererSettings settings)
     {
-        super(origin, new SchematicOverlayRendererSettings());
+        super(origin, settings);
         this.prepareRenderer(origin);
     }
 

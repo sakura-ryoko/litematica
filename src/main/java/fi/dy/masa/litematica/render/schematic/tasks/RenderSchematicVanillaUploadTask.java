@@ -1,16 +1,17 @@
 package fi.dy.masa.litematica.render.schematic.tasks;
 
-import java.util.List;
 import java.util.function.Supplier;
 import jdk.jfr.Experimental;
 
-import net.minecraft.util.profiling.ProfilerFiller;
-import net.minecraft.world.phys.Vec3;
+import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 
-import fi.dy.masa.malilib.util.position.IntBoundingBox;
-import fi.dy.masa.litematica.render.IWorldSchematicRenderer;
+import fi.dy.masa.malilib.util.position.Vec3d;
+import fi.dy.masa.litematica.render.schematic.buffers.MeshDataSchematic;
 import fi.dy.masa.litematica.render.schematic.cache.SchematicRendererBufferPack;
+import fi.dy.masa.litematica.render.schematic.chunk.SchematicChunkRenderData;
 import fi.dy.masa.litematica.render.schematic.entry.SchematicRendererEntry;
+import fi.dy.masa.litematica.render.schematic.layers.SchematicChunkLayers;
+import fi.dy.masa.litematica.render.schematic.upload.SchematicChunkGpuUploader;
 import fi.dy.masa.litematica.world.WorldSchematic;
 
 @Experimental
@@ -18,25 +19,22 @@ import fi.dy.masa.litematica.world.WorldSchematic;
 public class RenderSchematicVanillaUploadTask extends RenderSchematicVanillaTask
 {
     private final Runnable task;
-    private final IWorldSchematicRenderer worldRenderer;
-    private final Vec3 cameraPos;
     private final SchematicRendererEntry entry;
     private final SchematicRendererBufferPack pack;
-    private final ProfilerFiller profiler;
+    private final SchematicChunkGpuUploader uploader;
+    private final Vec3d cameraPos;
 
     protected RenderSchematicVanillaUploadTask(Supplier<WorldSchematic> worldSupplier,
-                                               IWorldSchematicRenderer worldRenderer,
                                                SchematicRendererEntry entry,
-                                               Vec3 cameraPos, List<IntBoundingBox> boxes,
-                                               ProfilerFiller profiler)
+                                               SchematicChunkGpuUploader uploader,
+                                               Vec3d cameraPos)
     {
         super(worldSupplier, entry.cp());
         this.task = this.buildTask();
-        this.worldRenderer = worldRenderer;
         this.entry = entry;
         this.pack = SchematicRendererBufferPack.create();
+        this.uploader = uploader;
         this.cameraPos = cameraPos;
-        this.profiler = profiler;
     }
 
     @Override
@@ -48,6 +46,53 @@ public class RenderSchematicVanillaUploadTask extends RenderSchematicVanillaTask
     @Override
     protected Runnable buildTask()
     {
-        return () -> {};
+        return () ->
+        {
+            if (this.isRenderThread() &&
+                this.entry.compiled() && !this.entry.isInvalid() && this.entry.hasData() &&
+                (this.entry.needsUpload() || this.entry.needsImmediateUpload() || this.entry.resorting()))
+            {
+                SchematicChunkRenderData data = this.entry.chunkRenderData();
+
+                this.initSettings();
+
+                for (SchematicChunkLayers layer : SchematicChunkLayers.VALUES)
+                {
+                    if (data.isLayerUsed(layer))
+                    {
+                        boolean shouldResort = this.shouldResort(layer);
+
+                        if (this.entry.resorting() && shouldResort)
+                        {
+                            MeshDataSchematic.SortState sortState = data.sortState(layer);
+                            ByteBufferBuilder alloc = this.pack.getAllocator(layer);
+
+                            if (sortState != null)
+                            {
+                                ByteBufferBuilder.Result result = sortState.buildSortedIndexBuffer(alloc, this.entry.vertexSorter(this.cameraPos));
+
+                                if (result != null)
+                                {
+                                    this.uploader.uploadEachResortingResultOnly(data, layer, result);
+                                    this.entry.markResorted();
+                                }
+                            }
+                        }
+                        else if (this.entry.needsUpload() || this.entry.needsImmediateUpload())
+                        {
+                            boolean resorted = this.uploader.uploadEach(data, layer, shouldResort);
+                            this.entry.markUploaded();
+
+                            if (resorted)
+                            {
+                                this.entry.markResorted();
+                            }
+                        }
+                    }
+
+                    // TODO - Store Entry in cache?
+                }
+            }
+        };
     }
 }

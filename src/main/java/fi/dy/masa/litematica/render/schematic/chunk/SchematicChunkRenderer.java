@@ -33,9 +33,9 @@ import fi.dy.masa.litematica.render.schematic.layers.SchematicChunkLayers;
 @Deprecated
 public class SchematicChunkRenderer extends AbstractSchematicRenderer<SchematicChunkRendererSettings>
 {
-    public SchematicChunkRenderer(BlockPos origin)
+    public SchematicChunkRenderer(BlockPos origin, SchematicChunkRendererSettings settings)
     {
-        super(origin, new SchematicChunkRendererSettings());
+        super(origin, settings);
         this.prepareRenderer(origin);
     }
 

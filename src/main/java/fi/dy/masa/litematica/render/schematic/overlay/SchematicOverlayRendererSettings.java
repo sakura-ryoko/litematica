@@ -33,7 +33,7 @@ public class SchematicOverlayRendererSettings implements ISchematicRendererSetti
     private boolean renderThrough;
     private float outlinesWidth;
 
-    protected SchematicOverlayRendererSettings()
+    public SchematicOverlayRendererSettings()
     {
         this.ignoreBlockRegistry = new IgnoreBlockRegistry();
         this.types = new HashMap<>();
