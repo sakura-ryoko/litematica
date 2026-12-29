@@ -6,13 +6,9 @@ import fi.dy.masa.litematica.config.Configs;
 
 @Experimental
 @Deprecated
-public interface ISchematicRendererState<EntryType, RenderType>
+public interface ISchematicRendererSettings
 {
     void initSettings();
-
-    void buildTypes();
-
-    EntryType getType(RenderType renderType);
 
     default boolean rendering() { return Configs.Visuals.ENABLE_SCHEMATIC_RENDERING.getBooleanValue(); }
 

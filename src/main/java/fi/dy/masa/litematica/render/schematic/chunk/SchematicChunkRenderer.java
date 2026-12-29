@@ -1,11 +1,8 @@
 package fi.dy.masa.litematica.render.schematic.chunk;
 
-import java.util.HashSet;
-import java.util.Set;
 import jdk.jfr.Experimental;
 
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
-import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.VertexSorting;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
@@ -22,50 +19,30 @@ import net.minecraft.world.phys.Vec3;
 
 import fi.dy.masa.litematica.render.IWorldSchematicRenderer;
 import fi.dy.masa.litematica.render.schematic.AbstractSchematicRenderer;
-import fi.dy.masa.litematica.render.schematic.ChunkRenderDispatcherBufferPack;
 import fi.dy.masa.litematica.render.schematic.block.BlockModelRendererSchematic;
 import fi.dy.masa.litematica.render.schematic.block.FluidModelRendererSchematic;
 import fi.dy.masa.litematica.render.schematic.block.IBlockOutputSchematic;
 import fi.dy.masa.litematica.render.schematic.block.IFluidOutputSchematic;
 import fi.dy.masa.litematica.render.schematic.buffers.BufferBuilderSchematic;
 import fi.dy.masa.litematica.render.schematic.buffers.MeshDataSchematic;
+import fi.dy.masa.litematica.render.schematic.cache.SchematicRendererBufferPack;
 import fi.dy.masa.litematica.render.schematic.entry.SchematicRendererEntry;
+import fi.dy.masa.litematica.render.schematic.layers.SchematicChunkLayers;
 
 @Experimental
 @Deprecated
-public class SchematicChunkRenderer extends AbstractSchematicRenderer<SchematicChunkRendererState, ChunkSectionLayer>
+public class SchematicChunkRenderer extends AbstractSchematicRenderer<SchematicChunkRendererSettings>
 {
-    private final Set<ChunkSectionLayer> layersUsed;
     public SchematicChunkRenderer(BlockPos origin)
     {
-        super(origin, new SchematicChunkRendererState());
-        this.layersUsed = new HashSet<>();
+        super(origin, new SchematicChunkRendererSettings());
         this.prepareRenderer(origin);
     }
 
     @Override
-    public BufferBuilderSchematic builder(ChunkRenderDispatcherBufferPack pack, ChunkSectionLayer layer)
+    public BufferBuilderSchematic builder(SchematicRendererBufferPack pack, SchematicChunkLayers layer)
     {
-        this.setUsed(layer);
-        return pack.getSchematicBuilder(layer);
-    }
-
-    @Override
-    public void setUsed(ChunkSectionLayer layer)
-    {
-        this.layersUsed.add(layer);
-    }
-
-    @Override
-    public void clearUsed()
-    {
-        this.layersUsed.clear();
-    }
-
-    @Override
-    public Set<ChunkSectionLayer> getUsed()
-    {
-        return this.layersUsed;
+        return pack.getBuilder(layer);
     }
 
     @Override
@@ -73,59 +50,72 @@ public class SchematicChunkRenderer extends AbstractSchematicRenderer<SchematicC
                              BlockModelRendererSchematic blockRenderer, FluidModelRendererSchematic fluidRenderer,
                              BlockPos pos, Vec3 offset,
                              BlockState stateSchematic, BlockState stateClient,
-                             SchematicRendererEntry entry, ChunkRenderDispatcherBufferPack pack, ProfilerFiller profiler)
+                             SchematicRendererEntry entry, SchematicRendererBufferPack pack,
+                             SchematicChunkRenderData data, ProfilerFiller profiler)
     {
         profiler.push("render_blocks");
         IBlockOutputSchematic blockOutput = (bx, by, bz, quad, inst) ->
         {
-            boolean translucent = this.state.asTranslucent();
+            boolean translucent = this.settings.asTranslucent();
             ChunkSectionLayer layer = translucent ? ChunkSectionLayer.TRANSLUCENT : quad.materialInfo().layer();
-//					LOGGER.error("blockOutput: layer: {}", layer.label());
-            BufferBuilderSchematic builder = this.builder(pack, layer);
+            SchematicChunkLayers type = SchematicChunkLayers.ofVanilla(layer);
 
-            if (!entry.chunkRenderData().isBlockLayerStarted(layer))
+            if (type != null)
             {
-                entry.chunkRenderData().setBlockLayerStarted(layer);
-            }
+//					LOGGER.error("blockOutput: layer: {}", layer.label());
+                BufferBuilderSchematic builder = this.builder(pack, type);
 
-            builder.putBlockBakedQuad(bx, by, bz, quad, inst);
+                if (!data.isLayerStarted(type))
+                {
+                    data.setLayerStarted(type);
+                }
+
+                builder.putBlockBakedQuad(bx, by, bz, quad, inst);
+            }
         };
 
         IFluidOutputSchematic fluidOutput = (fluidLayer) ->
         {
 //					LOGGER.warn("fluidOutput: layer: {}", fluidLayer.label());
-            BufferBuilderSchematic builder = this.builder(pack, fluidLayer);
+            SchematicChunkLayers type = SchematicChunkLayers.ofVanilla(fluidLayer);
 
-            if (!entry.chunkRenderData().isBlockLayerStarted(fluidLayer))
+            if (type != null)
             {
-                entry.chunkRenderData().setBlockLayerStarted(fluidLayer);
+                BufferBuilderSchematic builder = this.builder(pack, type);
+
+                if (!data.isLayerStarted(type))
+                {
+                    data.setLayerStarted(type);
+                }
+
+                // Already applied Offset
+//					builder.add(x, y + offsetY, z, quad, color, brightness, lightCoords);
+                return builder;
             }
 
-            // Already applied Offset
-//					builder.add(x, y + offsetY, z, quad, color, brightness, lightCoords);
-            return builder;
+            throw new IllegalArgumentException("Invalid layer type");
         };
 
         boolean clientHasAir = stateClient.isAir();
 //        boolean schematicHasAir = stateSchematic.isAir();
 
-        if (clientHasAir || (stateSchematic != stateClient && this.state.offset()))
+        if (clientHasAir || (stateSchematic != stateClient && this.settings.offset()))
         {
-            if (stateSchematic.hasBlockEntity())
+            if (stateSchematic.hasBlockEntity() && this.settings.tileEntities())
             {
-                this.addBlockEntity(worldRenderer, stateSchematic, pos, entry);
+                this.addBlockEntity(worldRenderer, stateSchematic, pos, entry, data);
             }
 
             FluidState fluidState = stateSchematic.getFluidState();
 
-            if (!fluidState.isEmpty() && this.state.fluids())
+            if (!fluidState.isEmpty() && this.settings.fluids())
             {
                 profiler.popPush("render_build_fluids");
                 final int offsetY = ((pos.getY() >> 4) << 4) - this.origin.getY();
                 worldRenderer.renderFluid(fluidRenderer, entry.schematicWorldView(), stateSchematic, fluidState, pos, fluidOutput, offsetY);
             }
 
-            if (stateSchematic.getRenderShape() == RenderShape.MODEL)
+            if (stateSchematic.getRenderShape() == RenderShape.MODEL && this.settings.blocks())
             {
                 profiler.popPush("render_build_blocks");
                 worldRenderer.renderBlock(blockRenderer, entry.schematicWorldView(), stateSchematic, pos, offset, blockOutput);
@@ -135,7 +125,7 @@ public class SchematicChunkRenderer extends AbstractSchematicRenderer<SchematicC
         profiler.pop();
     }
 
-    private void addBlockEntity(IWorldSchematicRenderer worldRenderer, BlockState state, BlockPos pos, SchematicRendererEntry entry)
+    private void addBlockEntity(IWorldSchematicRenderer worldRenderer, BlockState state, BlockPos pos, SchematicRendererEntry entry, SchematicChunkRenderData data)
     {
         BlockEntity te = entry.schematicWorldView().getBlockEntity(pos, LevelChunk.EntityCreationType.CHECK);
 
@@ -159,40 +149,39 @@ public class SchematicChunkRenderer extends AbstractSchematicRenderer<SchematicC
                 if (tesr.shouldRenderOffScreen())
                 {
                     // Beacons, Structure Blocks?
-                    entry.chunkRenderData().getMeshDataCache().addNoCullBlockEntity(te);
+                    data.addNoCullBlockEntity(te);
                 }
                 else
                 {
-                    entry.chunkRenderData().getMeshDataCache().addBlockEntity(te);
+                    data.addBlockEntity(te);
                 }
             }
         }
     }
 
     @Override
-    public void renderOverlays(IWorldSchematicRenderer worldRenderer, BlockPos pos, BlockState stateSchematic, BlockState stateClient, boolean missing, SchematicRendererEntry entry, ChunkRenderDispatcherBufferPack pack, ProfilerFiller profiler)
+    public void renderOverlays(IWorldSchematicRenderer worldRenderer, BlockPos pos, BlockState stateSchematic, BlockState stateClient, boolean missing, SchematicRendererEntry entry, SchematicRendererBufferPack pack, SchematicChunkRenderData data, ProfilerFiller profiler)
     {
         // N/F
     }
 
     @Override
-    public void postRender(double x, double y, double z, SchematicRendererEntry entry, ChunkRenderDispatcherBufferPack pack, ProfilerFiller profiler)
+    public void postRender(double x, double y, double z, SchematicRendererEntry entry, SchematicRendererBufferPack pack, SchematicChunkRenderData data, ProfilerFiller profiler)
     {
         profiler.push("post_render_blocks");
 
         //if (GuiBase.isCtrlDown()) System.out.printf("postRenderOverlays\n");
-        for (ChunkSectionLayer layer : ChunkRenderLayers.BLOCK_RENDER_LAYERS)
+        for (SchematicChunkLayers layer : SchematicChunkLayers.LAYERS)
         {
-            if (entry.chunkRenderData().isBlockLayerStarted(layer))
+            if (data.isLayerStarted(layer))
             {
                 try
                 {
-                    entry.chunkRenderData().setBlockLayerUsed(layer);
-                    this.postRenderEach(layer, x, y, z, entry, pack, profiler);
+                    this.postRenderEach(layer, x, y, z, entry, pack, data, profiler);
                 }
                 catch (Exception e)
                 {
-                    LOGGER.error("postRender() [VBO] failed to postRenderBlocks() for layer [{}] --> {}", layer.label(), e.toString());
+                    LOGGER.error("postRender() [VBO] failed to postRenderBlocks() for layer [{}] --> {}", layer.name(), e.toString());
                 }
             }
         }
@@ -201,157 +190,43 @@ public class SchematicChunkRenderer extends AbstractSchematicRenderer<SchematicC
     }
 
     @Override
-    public void postRenderEach(ChunkSectionLayer layer, double x, double y, double z, SchematicRendererEntry entry, ChunkRenderDispatcherBufferPack pack, ProfilerFiller profiler)
+    public void postRenderEach(SchematicChunkLayers layer, double x, double y, double z, SchematicRendererEntry entry, SchematicRendererBufferPack pack, SchematicChunkRenderData data, ProfilerFiller profiler)
             throws RuntimeException
     {
 //        LOGGER.warn("[VBO] postRenderBlocks(): layer: [{}]", layer.label());
 
-        if (!entry.chunkRenderData().isBlockLayerEmpty(layer))
+        if (data.isLayerStarted(layer))
         {
-            MeshDataSchematic meshData;
-
-            if (entry.chunkRenderData().getMeshDataCache().hasMeshData(layer))
+            if (pack.hasBuilder(layer))
             {
-                MeshDataSchematic oldMesh = entry.chunkRenderData().getMeshDataCache().getMeshDataOrNull(layer);
+                BufferBuilderSchematic builder = pack.getBuilder(layer);
+                MeshDataSchematic meshData = builder.buildSchematicMesh();
 
-                if (oldMesh != null)
+                if (meshData != null)
                 {
-                    oldMesh.close();
-                }
-            }
+                    MeshDataSchematic.SortState sortingData = null;
 
-            if (pack.builderCache().hasBuilder(layer))
-            {
-                BufferBuilderSchematic builder = pack.getSchematicBuilder(layer);
-                meshData = builder.buildSchematicMesh();
+                    if (layer.translucent() && this.settings.resorting())
+                    {
+                        ByteBufferBuilder allocator = pack.getAllocator(layer);
+                        VertexSorting sorter = VertexSorting.byDistance((float) x, (float) y, (float) z);
+                        sortingData = meshData.sortQuadsSchematic(allocator, sorter);   // , ChunkSectionLayer.TRANSLUCENT
+                    }
 
-                if (meshData == null)
-                {
-                    LOGGER.error("[VBO] postRenderEach(): layer: [{}] -- Mesh is null!", layer.label());
-                    entry.chunkRenderData().setBlockLayerUnused(layer);
-                    return;
-                }
-                else
-                {
 //                    LOGGER.warn("[VBO] postRenderBlocks(): layer: [{}] -- Save Mesh Data; VC: [{}]", layer.label(), meshData.drawState().vertexCount());
-                    entry.chunkRenderData().getMeshDataCache().saveMeshData(layer, meshData);
+                    data.storeMeshData(layer, meshData, sortingData);
                 }
             }
             else
             {
-                LOGGER.error("[VBO] postRenderEach(): layer: [{}] -- Invalid Builder", layer.label());
-                entry.chunkRenderData().setBlockLayerUnused(layer);
-                return;
-            }
-
-            boolean resortBlocks = this.state.resorting();
-
-            if (layer.translucent() && resortBlocks)
-            {
-                try
-                {
-//                    LOGGER.warn("[VBO] postRenderBlocks(): layer: [{}] --> RESORT", layer.label());
-                    this.resortEach(layer, x, y, z, entry, pack, profiler);
-                }
-                catch (Exception e)
-                {
-                    LOGGER.error("[VBO] postRenderEach(): layer: [{}] -- resortRenderBlocks() Exception: {}", layer.label(), e.getLocalizedMessage());
-                    throw new RuntimeException(e.toString());
-                }
+                LOGGER.error("[VBO] postRenderEach(): layer: [{}] -- Invalid/Missing Builder", layer.name());
             }
         }
         else
         {
-            LOGGER.error("[VBO] postRenderEach(): layer: [{}] -- Layer not started!", layer.label());
+            LOGGER.error("[VBO] postRenderEach(): layer: [{}] -- Layer not started!", layer.name());
         }
 
 //        LOGGER.warn("[VBO] postRenderBlocks(): layer: [{}] --> END", layer.label());
-    }
-
-    @Override
-    public void resort(double x, double y, double z, SchematicRendererEntry entry, ChunkRenderDispatcherBufferPack pack, ProfilerFiller profiler)
-    {
-        if (this.state.resorting())
-        {
-            for (ChunkSectionLayer layer : ChunkRenderLayers.BLOCK_RENDER_LAYERS)
-            {
-                if (layer.translucent() &&
-                    !entry.chunkRenderData().isBlockLayerEmpty(layer) &&
-                    entry.chunkRenderData().getMeshDataCache().hasMeshData(layer))
-                {
-                    try
-                    {
-                        this.resortEach(layer, x, y, z, entry, pack, profiler);
-
-                        // TODO - Save mesh?
-                    }
-                    catch (Exception e)
-                    {
-                        throw new RuntimeException(e.toString());
-                    }
-                }
-            }
-        }
-    }
-
-    @Override
-    public void resortEach(ChunkSectionLayer layer, double x, double y, double z, SchematicRendererEntry entry, ChunkRenderDispatcherBufferPack pack, ProfilerFiller profiler)
-            throws InterruptedException
-    {
-//        LOGGER.warn("[VBO] resortRenderBlocks() layer [{}]", layer.label());
-
-        if (!entry.chunkRenderData().isBlockLayerEmpty(layer))
-        {
-            ByteBufferBuilder allocator = pack.allocatorCache().getAllocator(layer);
-            MeshDataSchematic meshData;
-
-            if (allocator == null)
-            {
-                entry.chunkRenderData().setBlockLayerUnused(layer);
-                return;
-            }
-            if (!entry.chunkRenderData().getMeshDataCache().hasMeshData(layer))
-            {
-                entry.chunkRenderData().setBlockLayerUnused(layer);
-                return;
-            }
-
-            meshData = entry.chunkRenderData().getMeshDataCache().getMeshDataOrNull(layer);
-
-            if (meshData == null)
-            {
-                entry.chunkRenderData().setBlockLayerUnused(layer);
-                return;
-            }
-
-            boolean resortBlocks = this.state.resorting();
-
-            if (layer.translucent() && resortBlocks)
-            {
-                MeshData.SortState sortingData;
-                VertexSorting sorter = VertexSorting.byDistance((float) x, (float) y, (float) z);
-
-                if (!entry.chunkRenderData().getMeshDataCache().hasTransparentSortingDataForBlockLayer(layer))
-                {
-                    sortingData = meshData.sortQuadsSchematic(allocator, sorter);   // , layer
-
-                    if (sortingData == null)
-                    {
-                        throw new InterruptedException("Sort State failure");
-                    }
-
-                    entry.chunkRenderData().getMeshDataCache().setTransparentSortingDataForBlockLayer(layer, sortingData);
-                }
-                else
-                {
-                    sortingData = entry.chunkRenderData().getMeshDataCache().getTransparentSortingDataForBlockLayer(layer);
-                }
-
-                if (sortingData == null)
-                {
-                    throw new InterruptedException("Sorting Data failure");
-                }
-            }
-        }
     }
 }

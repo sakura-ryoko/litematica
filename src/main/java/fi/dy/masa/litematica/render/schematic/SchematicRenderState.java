@@ -6,7 +6,6 @@ import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 
-import fi.dy.masa.litematica.render.uniform.ColorModulationUniform;
 import fi.dy.masa.litematica.render.uniform.LegacyTerrainFixUniform;
 
 public class SchematicRenderState
@@ -15,7 +14,6 @@ public class SchematicRenderState
 	protected final CopyOnWriteArrayList<BlockEntityRenderState> blockEntityStates;
 	protected final CopyOnWriteArrayList<EntityRenderState> entityStates;
 	protected LegacyTerrainFixUniform legacyTerrainFix;
-	protected ColorModulationUniform colorModulation;
 
 	protected SchematicRenderState()
 	{
@@ -23,7 +21,6 @@ public class SchematicRenderState
 		this.blockEntityStates = new CopyOnWriteArrayList<>();
 		this.entityStates = new CopyOnWriteArrayList<>();
 		this.legacyTerrainFix = new LegacyTerrainFixUniform();
-		this.colorModulation = new ColorModulationUniform();
 	}
 
 	protected void clear()
@@ -41,12 +38,5 @@ public class SchematicRenderState
 		}
 		catch (Exception _) {}
 		this.legacyTerrainFix = new LegacyTerrainFixUniform();
-
-		try
-		{
-			this.colorModulation.close();
-		}
-		catch (Exception _) {}
-		this.colorModulation = new ColorModulationUniform();
 	}
 }

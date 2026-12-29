@@ -40,7 +40,6 @@ import fi.dy.masa.litematica.render.schematic.block.IBlockOutputSchematic;
 import fi.dy.masa.litematica.render.schematic.block.IFluidOutputSchematic;
 import fi.dy.masa.litematica.render.schematic.entry.SchematicRendererEntryCache;
 import fi.dy.masa.litematica.render.schematic.upload.ChunkRenderGpuDispatcher;
-import fi.dy.masa.litematica.render.uniform.ColorModulationUniform;
 import fi.dy.masa.litematica.render.uniform.LegacyTerrainFixUniform;
 import fi.dy.masa.litematica.util.invoker.IEntityHitboxDebugRendererInvoker;
 import fi.dy.masa.litematica.world.ChunkSchematicState;
@@ -96,8 +95,6 @@ public interface IWorldSchematicRenderer
 
 	void capturePreMainValues(CameraRenderState camera, GpuBufferSlice fogBuffer, ProfilerFiller profiler);
 
-	int prepareBlockLayers_Legacy(Matrix4fc matrix4fc, double cameraX, double cameraY, double cameraZ, ProfilerFiller profiler);
-
 	int prepareBlockLayers(Matrix4fc matrix4fc, double cameraX, double cameraY, double cameraZ, ProfilerFiller profiler);
 
 	<T extends Comparable<T>> BlockState getFallbackState(BlockState origState);
@@ -109,8 +106,6 @@ public interface IWorldSchematicRenderer
 	boolean renderBlock(BlockModelRendererSchematic renderer, BlockAndTintGetter world, BlockState state, BlockPos pos, Vec3 offset, IBlockOutputSchematic output);
 
 	boolean renderFluid(FluidModelRendererSchematic renderer, BlockAndTintGetter world, BlockState blockState, FluidState fluidState, BlockPos pos, IFluidOutputSchematic output, final float offsetY);
-
-	void drawBlockLayerGroup_Legacy(LevelTargetBundle targets, ChunkSectionLayerGroup group);
 
 	void drawBlockLayerGroup(LevelTargetBundle targets, ChunkSectionLayerGroup group);
 
@@ -125,7 +120,6 @@ public interface IWorldSchematicRenderer
 	void renderBlockEntities(Camera camera, Frustum frustum, PoseStack matrices, LevelRenderState renderStates, SubmitNodeCollector queue, ProfilerFiller profiler);
 
 	void renderBlockOverlays(Camera camera, ProfilerFiller profiler);
-	void renderBlockOverlays_Legacy(Camera camera, ProfilerFiller profiler);
 
 	void scheduleChunkRenders(int chunkX, int chunkZ, boolean immediate);
 
@@ -134,8 +128,6 @@ public interface IWorldSchematicRenderer
 	void setChunkSchematicState(int chunkX, int chunkZ, ChunkSchematicState state);
 
 	LegacyTerrainFixUniform getLegacyTerrainFixUniform();
-
-	ColorModulationUniform getColorModulationUniform();
 
 	GpuSampler getGpuSampler();
 

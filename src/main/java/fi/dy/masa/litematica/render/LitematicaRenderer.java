@@ -124,11 +124,6 @@ public class LitematicaRenderer
             this.getWorldRenderer().getLegacyTerrainFixUniform().endFrame();
         }
 
-        if (this.getWorldRenderer().getColorModulationUniform() != null)
-        {
-            this.getWorldRenderer().getColorModulationUniform().endFrame();
-        }
-
         // Why Iris?
 //        if (IrisCompat.isShaderActive())
 //        {

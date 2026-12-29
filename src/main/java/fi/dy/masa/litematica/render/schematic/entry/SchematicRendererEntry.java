@@ -1,6 +1,5 @@
 package fi.dy.masa.litematica.render.schematic.entry;
 
-import javax.annotation.Nullable;
 import jdk.jfr.Experimental;
 
 import net.minecraft.client.Minecraft;
@@ -8,41 +7,45 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.ChunkPos;
 
-import fi.dy.masa.litematica.render.schematic.ChunkRenderDataSchematic;
 import fi.dy.masa.litematica.render.schematic.cache.ChunkCacheSchematic;
+import fi.dy.masa.litematica.render.schematic.chunk.SchematicChunkRenderData;
 import fi.dy.masa.litematica.world.WorldSchematic;
 
 @Experimental
+@Deprecated
 public class SchematicRendererEntry implements AutoCloseable
 {
     private final BlockPos origin;
-    private final ChunkRenderDataSchematic chunkRenderData;
+    private SchematicChunkRenderData chunkRenderData;
 
     private ChunkCacheSchematic schematicWorldView;
     private ChunkCacheSchematic clientWorldView;
 
+    private boolean invalid;
     private boolean needsRebuild;
     private boolean needsImmediateRebuild;
 
     private SchematicRendererEntry(BlockPos origin)
     {
         this.origin = origin;
-        this.chunkRenderData = new ChunkRenderDataSchematic();
+        this.chunkRenderData = SchematicChunkRenderData.EMPTY;
         this.schematicWorldView = null;
         this.clientWorldView = null;
     }
 
-    @Nullable
-    public static SchematicRendererEntry create(final BlockPos origin, WorldSchematic world)
+    public static SchematicRendererEntry create(final BlockPos origin)
     {
-        ClientLevel level = Minecraft.getInstance().level;
-        if (level == null || world == null) { return null; }
+        return new SchematicRendererEntry(origin);
+    }
 
-        SchematicRendererEntry result = new SchematicRendererEntry(origin);
+    public boolean hasData()
+    {
+        return !this.chunkRenderData.isEmpty();
+    }
 
-        result.rebuildWorldView(world);
-
-        return result;
+    public boolean isInvalid()
+    {
+        return this.invalid;
     }
 
     public void rebuildWorldView(WorldSchematic world) throws RuntimeException
@@ -100,16 +103,32 @@ public class SchematicRendererEntry implements AutoCloseable
         return this.clientWorldView;
     }
 
-    public ChunkRenderDataSchematic chunkRenderData()
+    public SchematicChunkRenderData chunkRenderData()
     {
         return this.chunkRenderData;
+    }
+
+    public void setChunkRenderData(SchematicChunkRenderData data)
+    {
+        this.chunkRenderData = data;
+    }
+
+    public void markInvalid()
+    {
+        this.invalid = true;
+        this.schematicWorldView = null;
+        this.clientWorldView = null;
+    }
+
+    public void destroy()
+    {
+        this.chunkRenderData.destroy();
+        this.markInvalid();
     }
 
     @Override
     public void close()
     {
-        this.chunkRenderData.clearAll();
-        this.schematicWorldView = null;
-        this.clientWorldView = null;
+        this.destroy();
     }
 }

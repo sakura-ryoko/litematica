@@ -1,6 +1,5 @@
 package fi.dy.masa.litematica.render.schematic;
 
-import java.util.Set;
 import jdk.jfr.Experimental;
 import org.apache.logging.log4j.Logger;
 
@@ -14,21 +13,24 @@ import fi.dy.masa.litematica.render.IWorldSchematicRenderer;
 import fi.dy.masa.litematica.render.schematic.block.BlockModelRendererSchematic;
 import fi.dy.masa.litematica.render.schematic.block.FluidModelRendererSchematic;
 import fi.dy.masa.litematica.render.schematic.buffers.BufferBuilderSchematic;
+import fi.dy.masa.litematica.render.schematic.cache.SchematicRendererBufferPack;
+import fi.dy.masa.litematica.render.schematic.layers.SchematicChunkLayers;
+import fi.dy.masa.litematica.render.schematic.chunk.SchematicChunkRenderData;
 import fi.dy.masa.litematica.render.schematic.entry.SchematicRendererEntry;
 
 @Experimental
 @Deprecated
-public abstract class AbstractSchematicRenderer<State extends ISchematicRendererState<?, ?>, RenderType>
+public abstract class AbstractSchematicRenderer<Settings extends ISchematicRendererSettings>
 {
     protected static final Logger LOGGER = Litematica.LOGGER;
-    protected State state;
+    protected Settings settings;
     protected BlockPos origin;
     protected BlockPos.MutableBlockPos chunkRelativePos;
 
-    public AbstractSchematicRenderer(BlockPos origin, State state)
+    public AbstractSchematicRenderer(BlockPos origin, Settings settings)
     {
-        this.state = state;
-        this.state.initSettings();
+        this.settings = settings;
+        this.settings.initSettings();
         this.setOrigin(origin);
     }
 
@@ -45,41 +47,27 @@ public abstract class AbstractSchematicRenderer<State extends ISchematicRenderer
 
     public void prepareRenderer(BlockPos origin)
     {
-        this.state.initSettings();
-        this.clearUsed();
+        this.settings.initSettings();
         this.setOrigin(origin.immutable());
     }
 
-    public abstract BufferBuilderSchematic builder(ChunkRenderDispatcherBufferPack pack, RenderType type);
-
-    public abstract void setUsed(RenderType type);
-
-    public abstract void clearUsed();
-
-    public abstract Set<RenderType> getUsed();
+    public abstract BufferBuilderSchematic builder(SchematicRendererBufferPack pack, SchematicChunkLayers type);
 
     public abstract void renderBlocks(IWorldSchematicRenderer worldRenderer,
                                       BlockModelRendererSchematic blockRenderer,
                                       FluidModelRendererSchematic fluidRenderer,
                                       BlockPos pos, Vec3 offset,
                                       BlockState stateSchematic, BlockState stateClient,
-                                      SchematicRendererEntry entry, ChunkRenderDispatcherBufferPack pack, ProfilerFiller profiler);
+                                      SchematicRendererEntry entry, SchematicRendererBufferPack pack, SchematicChunkRenderData data, ProfilerFiller profiler);
 
     public abstract void renderOverlays(IWorldSchematicRenderer worldRenderer, BlockPos pos,
                                         BlockState stateSchematic, BlockState stateClient, boolean missing,
-                                        SchematicRendererEntry entry, ChunkRenderDispatcherBufferPack pack, ProfilerFiller profiler);
+                                        SchematicRendererEntry entry, SchematicRendererBufferPack pack, SchematicChunkRenderData data, ProfilerFiller profiler);
 
     public abstract void postRender(double x, double y, double z,
-                                    SchematicRendererEntry entry, ChunkRenderDispatcherBufferPack pack, ProfilerFiller profiler);
+                                    SchematicRendererEntry entry, SchematicRendererBufferPack pack, SchematicChunkRenderData data, ProfilerFiller profiler);
 
-    public abstract void postRenderEach(RenderType type, double x, double y, double z,
-                                        SchematicRendererEntry entry, ChunkRenderDispatcherBufferPack pack, ProfilerFiller profiler)
+    public abstract void postRenderEach(SchematicChunkLayers type, double x, double y, double z,
+                                        SchematicRendererEntry entry, SchematicRendererBufferPack pack, SchematicChunkRenderData data, ProfilerFiller profiler)
             throws RuntimeException;
-
-    public abstract void resort(double x, double y, double z,
-                                SchematicRendererEntry entry, ChunkRenderDispatcherBufferPack pack, ProfilerFiller profiler);
-
-    public abstract void resortEach(RenderType type, double x, double y, double z,
-                                    SchematicRendererEntry entry, ChunkRenderDispatcherBufferPack pack, ProfilerFiller profiler)
-            throws InterruptedException;
 }

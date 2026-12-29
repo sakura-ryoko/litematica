@@ -10,7 +10,6 @@ public class LitematicaPipelines
 {
 	// todo UNIFORMS
 	public static BindGroupLayout LEGACY_TERRAIN_GROUP;
-	public static BindGroupLayout COLOR_MODULATOR_GROUP;
 
 	// todo LEGACY_TERRAIN Snippet
 	public static RenderPipeline.Snippet LEGACY_TERRAIN_STAGE;

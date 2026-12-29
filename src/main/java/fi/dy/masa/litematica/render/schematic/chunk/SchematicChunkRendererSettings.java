@@ -1,18 +1,14 @@
 package fi.dy.masa.litematica.render.schematic.chunk;
 
-import java.util.HashMap;
 import jdk.jfr.Experimental;
 
-import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
-
 import fi.dy.masa.litematica.config.Configs;
-import fi.dy.masa.litematica.render.schematic.ISchematicRendererState;
+import fi.dy.masa.litematica.render.schematic.ISchematicRendererSettings;
 
 @Experimental
 @Deprecated
-public class SchematicChunkRendererState implements ISchematicRendererState<SchematicChunkRendererState.Type, ChunkSectionLayer>
+public class SchematicChunkRendererSettings implements ISchematicRendererSettings
 {
-    private final HashMap<ChunkSectionLayer, Type> types;
     private boolean renderBlocks;
     private boolean renderFluids;
     private boolean renderTileEntities;
@@ -21,10 +17,6 @@ public class SchematicChunkRendererState implements ISchematicRendererState<Sche
     private boolean renderThrough;
     private boolean enableResorting;
     private boolean renderCollidingBlocks;
-    protected SchematicChunkRendererState()
-    {
-        this.types = new HashMap<>();
-    }
 
     @Override
     public void initSettings()
@@ -37,24 +29,6 @@ public class SchematicChunkRendererState implements ISchematicRendererState<Sche
         this.renderThrough = false;
         this.enableResorting = Configs.Visuals.RENDER_ENABLE_TRANSLUCENT_RESORTING.getBooleanValue();
         this.renderCollidingBlocks = Configs.Visuals.RENDER_COLLIDING_SCHEMATIC_BLOCKS.getBooleanValue();
-        this.buildTypes();
-    }
-
-    @Override
-    public void buildTypes()
-    {
-        this.types.clear();
-
-        for (ChunkSectionLayer layer : ChunkSectionLayer.values())
-        {
-            this.types.put(layer, new Type(layer, true, layer.translucent()));
-        }
-    }
-
-    @Override
-    public Type getType(ChunkSectionLayer layer)
-    {
-        return this.types.get(layer);
     }
 
     @Override
@@ -99,7 +73,4 @@ public class SchematicChunkRendererState implements ISchematicRendererState<Sche
     {
         return this.renderTranslucentInnerSides;
     }
-
-    public record Type(ChunkSectionLayer layer, boolean enabled, boolean translucent)
-    {}
 }

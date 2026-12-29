@@ -1,13 +1,10 @@
 package fi.dy.masa.litematica.render.schematic.overlay;
 
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 import javax.annotation.Nonnull;
 import jdk.jfr.Experimental;
 
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
-import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.VertexSorting;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.core.BlockPos;
@@ -26,56 +23,36 @@ import fi.dy.masa.litematica.data.DataManager;
 import fi.dy.masa.litematica.render.IWorldSchematicRenderer;
 import fi.dy.masa.litematica.render.RenderUtils;
 import fi.dy.masa.litematica.render.schematic.AbstractSchematicRenderer;
-import fi.dy.masa.litematica.render.schematic.ChunkRenderDispatcherBufferPack;
 import fi.dy.masa.litematica.render.schematic.block.BlockModelCacheSchematic;
 import fi.dy.masa.litematica.render.schematic.block.BlockModelRendererSchematic;
 import fi.dy.masa.litematica.render.schematic.block.FluidModelRendererSchematic;
 import fi.dy.masa.litematica.render.schematic.buffers.BufferBuilderSchematic;
 import fi.dy.masa.litematica.render.schematic.buffers.MeshDataSchematic;
+import fi.dy.masa.litematica.render.schematic.cache.SchematicRendererBufferPack;
+import fi.dy.masa.litematica.render.schematic.layers.SchematicChunkLayers;
+import fi.dy.masa.litematica.render.schematic.chunk.SchematicChunkRenderData;
 import fi.dy.masa.litematica.render.schematic.entry.SchematicRendererEntry;
 import fi.dy.masa.litematica.util.OverlayType;
 import fi.dy.masa.litematica.util.PositionUtils;
 
 @Experimental
 @Deprecated
-public class SchematicOverlayRenderer extends AbstractSchematicRenderer<SchematicOverlayRendererState, OverlayRenderType>
+public class SchematicOverlayRenderer extends AbstractSchematicRenderer<SchematicOverlayRendererSettings>
 {
-    private final Set<OverlayRenderType> overlaysUsed;
-
     public SchematicOverlayRenderer(BlockPos origin)
     {
-        super(origin, new SchematicOverlayRendererState());
-        this.overlaysUsed = new HashSet<>();
+        super(origin, new SchematicOverlayRendererSettings());
         this.prepareRenderer(origin);
     }
 
     @Override
-    public BufferBuilderSchematic builder(ChunkRenderDispatcherBufferPack pack, OverlayRenderType type)
+    public BufferBuilderSchematic builder(SchematicRendererBufferPack pack, SchematicChunkLayers layer)
     {
-        this.setUsed(type);
-        return pack.getBuilder(type);
+        return pack.getBuilder(layer);
     }
 
     @Override
-    public void setUsed(OverlayRenderType type)
-    {
-        this.overlaysUsed.add(type);
-    }
-
-    @Override
-    public void clearUsed()
-    {
-        this.overlaysUsed.clear();
-    }
-
-    @Override
-    public Set<OverlayRenderType> getUsed()
-    {
-        return this.overlaysUsed;
-    }
-
-    @Override
-    public void renderBlocks(IWorldSchematicRenderer worldRenderer, BlockModelRendererSchematic blockRenderer, FluidModelRendererSchematic fluidRenderer, BlockPos pos, Vec3 offset, BlockState stateSchematic, BlockState stateClient, SchematicRendererEntry entry, ChunkRenderDispatcherBufferPack pack, ProfilerFiller profiler)
+    public void renderBlocks(IWorldSchematicRenderer worldRenderer, BlockModelRendererSchematic blockRenderer, FluidModelRendererSchematic fluidRenderer, BlockPos pos, Vec3 offset, BlockState stateSchematic, BlockState stateClient, SchematicRendererEntry entry, SchematicRendererBufferPack pack, SchematicChunkRenderData data, ProfilerFiller profiler)
     {
         // N/F
     }
@@ -83,10 +60,11 @@ public class SchematicOverlayRenderer extends AbstractSchematicRenderer<Schemati
     @Override
     public void renderOverlays(IWorldSchematicRenderer worldRenderer, BlockPos pos,
                                BlockState stateSchematic, BlockState stateClient, boolean missing,
-                               SchematicRendererEntry entry, ChunkRenderDispatcherBufferPack pack, ProfilerFiller profiler)
+                               SchematicRendererEntry entry, SchematicRendererBufferPack pack,
+                               SchematicChunkRenderData data, ProfilerFiller profiler)
     {
         profiler.push("render_overlays");
-        SchematicOverlayRendererState.Type type = this.state.getAndSetTypeFor(stateSchematic, stateClient);
+        SchematicOverlayRendererSettings.Type type = this.settings.getAndSetTypeFor(stateSchematic, stateClient);
 
         if (type.enabled() && !type.color().equals(Color4f.ZERO))
         {
@@ -101,14 +79,14 @@ public class SchematicOverlayRenderer extends AbstractSchematicRenderer<Schemati
             List<BlockStateModelPart> modelParts = worldRenderer.getModelParts(relPos, stateSchematic, BlockModelCacheSchematic.INSTANCE.rand());
 //        LOGGER.error("[VBO] renderOverlay: type: [{}] (bool: {}), relPos: [{}] // stateSchematic: [{}]", type.name(), missing, relPos.toShortString(), stateSchematic.toString());
 
-            if (this.state.sides())
+            if (this.settings.sides())
             {
-                this.renderOverlaySides(type, pos, relPos, stateSchematic, missing, modelParts, entry, pack, profiler);
+                this.renderOverlaySides(type, pos, relPos, stateSchematic, missing, modelParts, entry, pack, data, profiler);
             }
 
-            if (this.state.outlines())
+            if (this.settings.outlines())
             {
-                this.renderOverlayOutlines(type, pos, relPos, stateSchematic, missing, modelParts, entry, pack, profiler);
+                this.renderOverlayOutlines(type, pos, relPos, stateSchematic, missing, modelParts, entry, pack, data, profiler);
             }
         }
 
@@ -153,24 +131,24 @@ public class SchematicOverlayRenderer extends AbstractSchematicRenderer<Schemati
         return false;
     }
 
-    private void renderOverlaySides(SchematicOverlayRendererState.Type type, BlockPos pos, BlockPos.MutableBlockPos relPos,
+    private void renderOverlaySides(SchematicOverlayRendererSettings.Type type, BlockPos pos, BlockPos.MutableBlockPos relPos,
                                     BlockState stateSchematic, boolean missing,
                                     List<BlockStateModelPart> modelParts,
                                     @Nonnull SchematicRendererEntry entry,
-                                    @Nonnull ChunkRenderDispatcherBufferPack pack,
+                                    @Nonnull SchematicRendererBufferPack pack, SchematicChunkRenderData data,
                                     ProfilerFiller profiler)
     {
         profiler.push("overlay_sides");
         boolean useDefault = false;
-        OverlayRenderType overlayType = OverlayRenderType.QUAD;
-        BufferBuilderSchematic bufferOverlayQuads = this.builder(pack, overlayType);
+        SchematicChunkLayers layer = SchematicChunkLayers.OVERLAY_QUADS;
+        BufferBuilderSchematic bufferOverlayQuads = this.builder(pack, layer);
 
-        if (!entry.chunkRenderData().isOverlayTypeStarted(overlayType))
+        if (!data.isLayerStarted(layer))
         {
-            entry.chunkRenderData().setOverlayTypeStarted(overlayType);
+            data.setLayerStarted(layer);
         }
 
-        if (this.state.reducedInnerSides())
+        if (this.settings.reducedInnerSides())
         {
             profiler.popPush("cull_inner_sides");
             BlockPos.MutableBlockPos posMutable = new BlockPos.MutableBlockPos();
@@ -185,7 +163,7 @@ public class SchematicOverlayRenderer extends AbstractSchematicRenderer<Schemati
                     posMutable.set(pos.getX() + side.getStepX(), pos.getY() + side.getStepY(), pos.getZ() + side.getStepZ());
                     BlockState adjStateSchematic = entry.schematicWorldView().getBlockState(posMutable);
                     BlockState adjStateClient = entry.clientWorldView().getBlockState(posMutable);
-                    OverlayType typeAdj = this.state.getTypeFor(adjStateSchematic, adjStateClient).type();
+                    OverlayType typeAdj = this.settings.getTypeFor(adjStateSchematic, adjStateClient).type();
                     boolean fullSquareSide = Block.isFaceFull(shape, side);
 
 //                        LOGGER.warn("renderOverlay: Quad; side [{}], fullSquareSide: [{}]", side.name(), fullSquareSide);
@@ -193,7 +171,7 @@ public class SchematicOverlayRenderer extends AbstractSchematicRenderer<Schemati
                     // Only render the model-based outlines or sides for missing blocks
                     boolean priority = type.type().getRenderPriority() > typeAdj.getRenderPriority();
 
-                    if (missing && this.state.modelOverlaySides())
+                    if (missing && this.settings.modelOverlaySides())
                     {
                         profiler.popPush("cull_render_model_sides");
 
@@ -204,7 +182,7 @@ public class SchematicOverlayRenderer extends AbstractSchematicRenderer<Schemati
                             for (BlockStateModelPart part : modelParts)
                             {
 //                                    LOGGER.warn("renderOverlay: Batched Block Model Side Quads [{}] -->", side.name());
-                                RenderUtils.drawBlockModelQuadOverlayBatched(part, stateSchematic, relPos, side, this.state.currentColor(), 0, bufferOverlayQuads);
+                                RenderUtils.drawBlockModelQuadOverlayBatched(part, stateSchematic, relPos, side, this.settings.currentColor(), 0, bufferOverlayQuads);
                             }
                         }
                         else
@@ -216,7 +194,7 @@ public class SchematicOverlayRenderer extends AbstractSchematicRenderer<Schemati
                     {
                         profiler.popPush("cull_render_default");
 //                            LOGGER.warn("renderOverlay: Batched Block Side Quads [{}] -->", side.name());
-                        RenderUtils.drawBlockBoxSideBatchedQuads(relPos, side, this.state.currentColor(), 0, bufferOverlayQuads);
+                        RenderUtils.drawBlockBoxSideBatchedQuads(relPos, side, this.settings.currentColor(), 0, bufferOverlayQuads);
                     }
                     else
                     {
@@ -232,7 +210,7 @@ public class SchematicOverlayRenderer extends AbstractSchematicRenderer<Schemati
         else
         {
             // Only render the model-based outlines or sides for missing blocks
-            if (missing && this.state.modelOverlaySides())
+            if (missing && this.settings.modelOverlaySides())
             {
                 profiler.popPush("render_model_sides");
 
@@ -240,7 +218,7 @@ public class SchematicOverlayRenderer extends AbstractSchematicRenderer<Schemati
                 {
 //                    profiler.swap("render_model");
 //                        LOGGER.warn("renderOverlay: Batched Block Model Quads -->");
-                    RenderUtils.drawBlockModelQuadOverlayBatched(modelParts, stateSchematic, relPos, this.state.currentColor(), 0, bufferOverlayQuads);
+                    RenderUtils.drawBlockModelQuadOverlayBatched(modelParts, stateSchematic, relPos, this.settings.currentColor(), 0, bufferOverlayQuads);
                 }
                 else
                 {
@@ -252,7 +230,7 @@ public class SchematicOverlayRenderer extends AbstractSchematicRenderer<Schemati
                 profiler.popPush("render_batched");
 //                    LOGGER.warn("renderOverlay: Batched Default Quads A -->");
 //                    fi.dy.masa.malilib.render.RenderUtils.drawBlockBoundingBoxSidesBatchedQuads(relPos, this.overlayColor, 0, bufferOverlayQuads);
-                RenderUtils.drawBlockBoxBatchedQuads(relPos, this.state.currentColor(), 0, bufferOverlayQuads);
+                RenderUtils.drawBlockBoxBatchedQuads(relPos, this.settings.currentColor(), 0, bufferOverlayQuads);
             }
         }
 
@@ -262,7 +240,7 @@ public class SchematicOverlayRenderer extends AbstractSchematicRenderer<Schemati
             {
                 profiler.popPush("render_batched_default");
 //                    LOGGER.warn("renderOverlay: Batched Default Quads B -->");
-                RenderUtils.drawBlockBoxBatchedQuads(relPos, this.state.currentColor(), 0, bufferOverlayQuads);
+                RenderUtils.drawBlockBoxBatchedQuads(relPos, this.settings.currentColor(), 0, bufferOverlayQuads);
             }
             catch (Exception ignored)
             {
@@ -272,30 +250,30 @@ public class SchematicOverlayRenderer extends AbstractSchematicRenderer<Schemati
         profiler.pop();
     }
 
-    private void renderOverlayOutlines(SchematicOverlayRendererState.Type type, BlockPos pos, BlockPos.MutableBlockPos relPos,
+    private void renderOverlayOutlines(SchematicOverlayRendererSettings.Type type, BlockPos pos, BlockPos.MutableBlockPos relPos,
                                        BlockState stateSchematic, boolean missing,
                                        List<BlockStateModelPart> modelParts,
                                        @Nonnull SchematicRendererEntry entry,
-                                       @Nonnull ChunkRenderDispatcherBufferPack pack,
+                                       @Nonnull SchematicRendererBufferPack pack, SchematicChunkRenderData data,
                                        ProfilerFiller profiler)
     {
         profiler.push("overlay_outlines");
         boolean useDefault = false;
-        OverlayRenderType overlayType = OverlayRenderType.FAKE_OUTLINE;
-        BufferBuilderSchematic bufferOverlayOutlines = this.builder(pack, overlayType);
+        SchematicChunkLayers layer = SchematicChunkLayers.OVERLAY_OUTLINES;
+        BufferBuilderSchematic bufferOverlayOutlines = this.builder(pack, layer);
 
-        if (!entry.chunkRenderData().isOverlayTypeStarted(overlayType))
+        if (!data.isLayerStarted(layer))
         {
-            entry.chunkRenderData().setOverlayTypeStarted(overlayType);
+            data.setLayerStarted(layer);
         }
 
-        Color4f overlayColor = new Color4f(this.state.currentColor().r, this.state.currentColor().g, this.state.currentColor().b, 1f);
+        Color4f overlayColor = new Color4f(this.settings.currentColor().r, this.settings.currentColor().g, this.settings.currentColor().b, 1f);
 //        final boolean renderThrough = Configs.Visuals.SCHEMATIC_OVERLAY_RENDER_THROUGH.getBooleanValue() || Hotkeys.RENDER_OVERLAY_THROUGH_BLOCKS.getKeybind().isKeybindHeld();
-        final float lineWidth = this.state.outlinesWidth();
+        final float lineWidth = this.settings.outlinesWidth();
 
 
         profiler.popPush("cull_inner_sides");
-        if (this.state.reducedInnerSides())
+        if (this.settings.reducedInnerSides())
         {
             OverlayType[][][] adjTypes = new OverlayType[3][3][3];
             BlockPos.MutableBlockPos posMutable = new BlockPos.MutableBlockPos();
@@ -311,7 +289,7 @@ public class SchematicOverlayRenderer extends AbstractSchematicRenderer<Schemati
                             posMutable.set(pos.getX() + x - 1, pos.getY() + y - 1, pos.getZ() + z - 1);
                             BlockState adjStateSchematic = entry.schematicWorldView().getBlockState(posMutable);
                             BlockState adjStateClient = entry.clientWorldView().getBlockState(posMutable);
-                            adjTypes[x][y][z] = this.state.getTypeFor(adjStateSchematic, adjStateClient).type();
+                            adjTypes[x][y][z] = this.settings.getTypeFor(adjStateSchematic, adjStateClient).type();
                         }
                         else
                         {
@@ -334,7 +312,7 @@ public class SchematicOverlayRenderer extends AbstractSchematicRenderer<Schemati
 
             // FIXME --> this is quite broken / laggy (Why?)
             // Only render the model-based outlines or sides for missing blocks
-            if (missing && this.state.modelOverlayOutlines())
+            if (missing && this.settings.modelOverlayOutlines())
             {
                 // FIXME: how to implement this correctly here... >_>
                 if (stateSchematic.canOcclude())
@@ -373,7 +351,7 @@ public class SchematicOverlayRenderer extends AbstractSchematicRenderer<Schemati
         {
             profiler.popPush("render_fallback");
             // Only render the model-based outlines or sides for missing blocks
-            if (missing && this.state.modelOverlayOutlines())
+            if (missing && this.settings.modelOverlayOutlines())
             {
                 profiler.popPush("render_model_batched");
 
@@ -412,7 +390,7 @@ public class SchematicOverlayRenderer extends AbstractSchematicRenderer<Schemati
 
     private void renderOverlayReducedEdges(BlockPos pos,
                                              OverlayType[][][] adjTypes,
-                                             SchematicOverlayRendererState.Type typeSelf,
+                                             SchematicOverlayRendererSettings.Type typeSelf,
                                              float lineWidth, BufferBuilderSchematic bufferOverlayOutlines,
                                              ProfilerFiller profiler)
     {
@@ -492,7 +470,7 @@ public class SchematicOverlayRenderer extends AbstractSchematicRenderer<Schemati
                         try
                         {
                             profiler.popPush("render_batched");
-                            RenderUtils.drawBlockBoxEdgeBatchedFakeLines(this.getChunkRelativePosition(pos), axis, corner, this.state.currentColor(), lineWidth, bufferOverlayOutlines);
+                            RenderUtils.drawBlockBoxEdgeBatchedFakeLines(this.getChunkRelativePosition(pos), axis, corner, this.settings.currentColor(), lineWidth, bufferOverlayOutlines);
                         }
                         catch (IllegalStateException ignored)
                         {
@@ -513,20 +491,19 @@ public class SchematicOverlayRenderer extends AbstractSchematicRenderer<Schemati
     @Override
     public void postRender(double x, double y, double z,
                            @Nonnull SchematicRendererEntry entry,
-                           @Nonnull ChunkRenderDispatcherBufferPack pack,
+                           @Nonnull SchematicRendererBufferPack pack, SchematicChunkRenderData data,
                            ProfilerFiller profiler)
     {
         profiler.push("post_render_overlays");
 
         //if (GuiBase.isCtrlDown()) System.out.printf("postRenderOverlays\n");
-        for (OverlayRenderType type : OverlayRenderType.values())
+        for (SchematicChunkLayers type : SchematicChunkLayers.OVERLAYS)
         {
-            if (entry.chunkRenderData().isOverlayTypeStarted(type))
+            if (data.isLayerStarted(type))
             {
                 try
                 {
-                    entry.chunkRenderData().setOverlayTypeUsed(type);
-                    this.postRenderEach(type, x, y, z, entry, pack, profiler);
+                    this.postRenderEach(type, x, y, z, entry, pack, data, profiler);
                 }
                 catch (Exception e)
                 {
@@ -539,152 +516,46 @@ public class SchematicOverlayRenderer extends AbstractSchematicRenderer<Schemati
     }
 
     @Override
-    public void postRenderEach(OverlayRenderType type, double x, double y, double z,
+    public void postRenderEach(SchematicChunkLayers type, double x, double y, double z,
                                SchematicRendererEntry entry,
-                               ChunkRenderDispatcherBufferPack pack,
+                               SchematicRendererBufferPack pack, SchematicChunkRenderData data,
                                ProfilerFiller profiler)
             throws RuntimeException
     {
 //        LOGGER.warn("[VBO] postRenderOverlay(): overlay type: [{}]", type.name());
 
-        if (!entry.chunkRenderData().isOverlayTypeEmpty(type))
+        if (data.isLayerStarted(type))
         {
-            MeshDataSchematic meshData;
-
-            if (entry.chunkRenderData().getMeshDataCache().hasMeshData(type))
-            {
-                MeshDataSchematic oldMesh = entry.chunkRenderData().getMeshDataCache().getMeshDataOrNull(type);
-
-                if (oldMesh != null)
-                {
-                    oldMesh.close();
-                }
-            }
-
-            if (pack.builderCache().hasBuilder(type))
+            if (pack.hasBuilder(type))
             {
                 BufferBuilderSchematic builder = pack.getBuilder(type);
-                meshData = builder.buildSchematicMesh();
+                MeshDataSchematic meshData = builder.buildSchematicMesh();
 
-                if (meshData == null)
+                if (meshData != null)
                 {
-                    entry.chunkRenderData().setOverlayTypeUnused(type);
-                    return;
-                }
-                else
-                {
+                    MeshDataSchematic.SortState sortingData = null;
+
+                    if (type.layer().translucent() && this.settings.resorting())
+                    {
+                        ByteBufferBuilder allocator = pack.getAllocator(type);
+                        VertexSorting sorter = VertexSorting.byDistance((float) x, (float) y, (float) z);
+                        sortingData = meshData.sortQuadsSchematic(allocator, sorter);   // , ChunkSectionLayer.TRANSLUCENT
+                    }
+
 //                    LOGGER.warn("[VBO] postRenderOverlay(): type: [{}] -- Save Mesh Data; VC: [{}]", type.name(), meshData.drawState().vertexCount());
-                    entry.chunkRenderData().getMeshDataCache().saveMeshData(type, meshData);
+                    data.storeMeshData(type, meshData, sortingData);
                 }
             }
             else
             {
-                entry.chunkRenderData().setOverlayTypeUnused(type);
-                return;
+                LOGGER.error("[VBO] postRenderOverlay(): type: [{}] -- Invalid/Missing Builder", type.name());
             }
-
-            if (type.translucent() && this.state.resorting())
-            {
-                try
-                {
-                    this.resortEach(type, x, y, z, entry, pack, profiler);
-                }
-                catch (Exception e)
-                {
-                    throw new RuntimeException(e.toString());
-                }
-            }
+        }
+        else
+        {
+            LOGGER.error("[VBO] postRenderOverlay(): type: [{}] -- Layer not started!", type.name());
         }
 
 //        LOGGER.warn("[VBO] postRenderOverlay(): type: [{}] --> END", type.name());
-    }
-
-    @Override
-    public void resort(double x, double y, double z,
-                       SchematicRendererEntry entry, ChunkRenderDispatcherBufferPack pack, ProfilerFiller profiler)
-    {
-        if (this.state.resorting())
-        {
-            for (OverlayRenderType type : OverlayRenderType.values())
-            {
-                if (type.translucent() &&
-                    !entry.chunkRenderData().isOverlayTypeEmpty(type) &&
-                    entry.chunkRenderData().getMeshDataCache().hasMeshData(type))
-                {
-                    try
-                    {
-                        this.resortEach(type, x, y, z, entry, pack, profiler);
-
-                        // TODO - Save mesh?
-                    }
-                    catch (Exception e)
-                    {
-                        throw new RuntimeException(e.toString());
-                    }
-                }
-            }
-        }
-    }
-
-    @Override
-    public void resortEach(OverlayRenderType type, double x, double y, double z,
-                           SchematicRendererEntry entry, ChunkRenderDispatcherBufferPack pack, ProfilerFiller profiler)
-            throws InterruptedException
-    {
-//        LOGGER.warn("[VBO] resortRenderOverlay() overlay type [{}]", type.name());
-
-        if (!entry.chunkRenderData().isOverlayTypeEmpty(type))
-        {
-            ByteBufferBuilder allocator = pack.allocatorCache().getAllocator(type);
-            MeshDataSchematic meshData;
-
-            if (allocator == null)
-            {
-                entry.chunkRenderData().setOverlayTypeUnused(type);
-                return;
-            }
-            if (!entry.chunkRenderData().getMeshDataCache().hasMeshData(type))
-            {
-                entry.chunkRenderData().setOverlayTypeUnused(type);
-                return;
-            }
-
-            meshData = entry.chunkRenderData().getMeshDataCache().getMeshDataOrNull(type);
-
-            if (meshData == null)
-            {
-                entry.chunkRenderData().setOverlayTypeUnused(type);
-                return;
-            }
-
-            boolean resortOverlays = false;
-
-            if (type.translucent() && resortOverlays)
-            {
-                MeshData.SortState sortingData;
-                VertexSorting sorter = VertexSorting.byDistance((float) x, (float) y, (float) z);
-
-                if (!entry.chunkRenderData().getMeshDataCache().hasTransparentSortingDataForOverlay(type))
-                {
-                    sortingData = meshData.sortQuadsSchematic(allocator, sorter);   // , ChunkSectionLayer.TRANSLUCENT
-
-                    if (sortingData == null)
-                    {
-                        throw new InterruptedException("Sort State failure");
-                    }
-
-                    entry.chunkRenderData().getMeshDataCache().setTransparentSortingDataForOverlay(type, sortingData);
-                }
-                else
-                {
-                    sortingData = entry.chunkRenderData().getMeshDataCache().getTransparentSortingDataForOverlay(type);
-                }
-
-                if (sortingData == null)
-                {
-                    throw new InterruptedException("Sorting Data failure");
-                }
-            }
-        }
     }
 }

@@ -1,26 +1,19 @@
 package fi.dy.masa.litematica.render.schematic;
 
-import java.lang.Math;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import javax.annotation.Nullable;
 import com.google.common.collect.ImmutableList;
 import org.apache.logging.log4j.Logger;
-import org.joml.*;
+import org.joml.Matrix4fc;
 
-import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
-import com.mojang.renderpearl.api.commands.RenderPass;
-import com.mojang.renderpearl.api.pipeline.IndexType;
 import com.mojang.renderpearl.api.textures.AddressMode;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.renderpearl.api.textures.GpuSampler;
-import com.mojang.renderpearl.api.textures.GpuTextureView;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.Camera;
 import net.minecraft.client.CameraType;
@@ -29,7 +22,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.ClientMannequin;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.LevelTargetBundle;
-import net.minecraft.client.renderer.RenderPassLayouts;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.FluidModel;
@@ -47,7 +39,6 @@ import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.state.level.LevelRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.ARGB;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.debug.DebugValueAccess;
 import net.minecraft.util.profiling.Profiler;
@@ -75,7 +66,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import fi.dy.masa.malilib.gui.Message;
-import fi.dy.masa.malilib.render.RenderUtils;
 import fi.dy.masa.malilib.util.EntityUtils;
 import fi.dy.masa.malilib.util.InfoUtils;
 import fi.dy.masa.malilib.util.MathUtils;
@@ -84,16 +74,11 @@ import fi.dy.masa.litematica.Litematica;
 import fi.dy.masa.litematica.Reference;
 import fi.dy.masa.litematica.compat.iris.IrisCompat;
 import fi.dy.masa.litematica.config.Configs;
-import fi.dy.masa.litematica.config.Hotkeys;
 import fi.dy.masa.litematica.data.DataManager;
 import fi.dy.masa.litematica.render.IWorldSchematicRenderer;
 import fi.dy.masa.litematica.render.schematic.block.*;
-import fi.dy.masa.litematica.render.schematic.buffers.ChunkRenderGpuBuffers;
 import fi.dy.masa.litematica.render.schematic.entry.SchematicRendererEntryCache;
-import fi.dy.masa.litematica.render.schematic.overlay.OverlayRenderType;
 import fi.dy.masa.litematica.render.schematic.upload.ChunkRenderGpuDispatcher;
-import fi.dy.masa.litematica.render.schematic.upload.ChunkRenderGpuUploader;
-import fi.dy.masa.litematica.render.uniform.ColorModulationUniform;
 import fi.dy.masa.litematica.render.uniform.LegacyTerrainFixUniform;
 import fi.dy.masa.litematica.util.invoker.IAvatarInvoker;
 import fi.dy.masa.litematica.util.invoker.IEntityHitboxDebugRendererInvoker;
@@ -112,7 +97,7 @@ public class WorldRendererSchematic implements IWorldSchematicRenderer
     private Set<ChunkRendererSchematicVbo> chunksToUpdate;
     private WorldSchematic world;
     private ChunkRenderDispatcherSchematic chunkRendererDispatcher;
-    private final SchematicRendererEntryCache schematicRendererEntryCache;
+//    private final SchematicRendererEntryCache schematicRendererEntryCache;
     private ChunkRenderGpuDispatcher chunkRendererGpuDispatcher;
     private final ChunkRenderBatchDrawSimple chunkRenderBatchDrawSimple;
     private GpuBufferSlice vanillaFogBuffer;
@@ -145,7 +130,7 @@ public class WorldRendererSchematic implements IWorldSchematicRenderer
     {
         this.mc = mc;
         this.renderChunkFactory = ChunkRendererSchematicVbo::new;
-        this.schematicRendererEntryCache = new SchematicRendererEntryCache();
+//        this.schematicRendererEntryCache = new SchematicRendererEntryCache();
         this.chunkRenderBatchDrawSimple = new ChunkRenderBatchDrawSimple();
 	    this.renderInfos = new ArrayList<>(1024);
         this.renderedEntities = new ConcurrentHashMap<>();
@@ -242,7 +227,7 @@ public class WorldRendererSchematic implements IWorldSchematicRenderer
     @Override
     public SchematicRendererEntryCache getChunkRenderSchematicCache()
     {
-        return this.schematicRendererEntryCache;
+        return null;
     }
 
     @Override
@@ -356,7 +341,7 @@ public class WorldRendererSchematic implements IWorldSchematicRenderer
             this.renderDispatcher = null;
             this.profiler = null;
 
-            this.schematicRendererEntryCache.destroy();
+//            this.schematicRendererEntryCache.destroy();
             this.chunkRenderBatchDrawSimple.reset();
 			this.clearWorldRenderStates();
             this.getSchematicRenderState().clearUniforms();
@@ -404,7 +389,7 @@ public class WorldRendererSchematic implements IWorldSchematicRenderer
                 this.chunkRendererGpuDispatcher = null;
             }
 
-            this.schematicRendererEntryCache.destroy();
+//            this.schematicRendererEntryCache.destroy();
             this.stopChunkUpdates(profiler);
 			this.clearWorldRenderStates();
 
@@ -428,7 +413,7 @@ public class WorldRendererSchematic implements IWorldSchematicRenderer
 
         this.chunksToUpdate.clear();
         this.renderDispatcher.stopChunkUpdates();
-        this.schematicRendererEntryCache.destroy();
+//        this.schematicRendererEntryCache.destroy();
         this.chunkRenderBatchDrawSimple.reset();
         this.profiler = null;
 		this.clearWorldRenderStates();
@@ -662,13 +647,6 @@ public class WorldRendererSchematic implements IWorldSchematicRenderer
     }
 
     @Override
-    public int prepareBlockLayers_Legacy(Matrix4fc matrix4fc, double cameraX, double cameraY, double cameraZ, ProfilerFiller profiler)
-    {
-        // NO-OP
-        return 0;
-    }
-
-    @Override
     public int prepareBlockLayers(Matrix4fc matrix4fc, double cameraX, double cameraY, double cameraZ, ProfilerFiller profiler)
     {
         // If it works; it works.
@@ -699,12 +677,6 @@ public class WorldRendererSchematic implements IWorldSchematicRenderer
     public LegacyTerrainFixUniform getLegacyTerrainFixUniform()
     {
         return this.getSchematicRenderState().legacyTerrainFix;
-    }
-
-    @Override
-    public ColorModulationUniform getColorModulationUniform()
-    {
-        return this.getSchematicRenderState().colorModulation;
     }
 
     @Override
@@ -833,71 +805,6 @@ public class WorldRendererSchematic implements IWorldSchematicRenderer
     }
 
     @Override
-    public void renderBlockOverlays_Legacy(Camera camera, ProfilerFiller profiler)
-    {
-//        LOGGER.warn("[WorldRenderer] renderBlockOverlays()");
-        this.profiler = profiler;
-        this.renderBlockOverlay(OverlayRenderType.QUAD, camera, profiler);
-        this.renderBlockOverlay(OverlayRenderType.FAKE_OUTLINE, camera, profiler);
-//        this.renderBlockOverlay(OverlayRenderType.OUTLINE, camera, profiler);
-    }
-
-    @Deprecated
-    protected void renderBlockOverlay(OverlayRenderType type, Camera camera, ProfilerFiller profiler)
-    {
-//        LOGGER.warn("[WorldRenderer] renderBlockOverlay() [{}]", type.name());
-        profiler.push("overlay_" + type.name());
-        this.profiler = profiler;
-
-        Vec3 cameraPos = camera.position();
-        double x = cameraPos.x;
-        double y = cameraPos.y;
-        double z = cameraPos.z;
-
-        boolean renderThrough = Configs.Visuals.SCHEMATIC_OVERLAY_RENDER_THROUGH.getBooleanValue() || Hotkeys.RENDER_OVERLAY_THROUGH_BLOCKS.getKeybind().isKeybindHeld();
-        RenderPipeline pipeline = renderThrough ? type.renderThrough() : type.pipeline();
-
-        float[] offset = new float[]{0.3f, 0.0f, 0.6f};
-
-        Matrix4fStack matrix4fStack = RenderSystem.getModelViewStack();
-
-        profiler.popPush("overlay_iterate");
-        this.profiler = profiler;
-
-        for (int i = this.renderInfos.size() - 1; i >= 0; --i)
-        {
-            ChunkRendererSchematicVbo renderer = this.renderInfos.get(i);
-
-            if (!renderer.getChunkRenderData().isEmpty() && renderer.hasOverlay())
-            {
-                final ChunkRenderDataSchematic compiledChunk = renderer.getChunkRenderData();
-                final ChunkMeshDataSchematic chunkMeshData = compiledChunk.getMeshDataCache();
-                final BlockPos chunkOrigin = renderer.getOrigin();
-                final ChunkPos cp = renderer.getChunkPos();
-                ChunkRenderGpuUploader gpuUploader = this.chunkRendererGpuDispatcher.addOrGetUploader(cp.x(), cp.z());
-
-                if (!compiledChunk.isOverlayTypeEmpty(type))
-                {
-                    ChunkRenderGpuBuffers buffers = gpuUploader.buffersOrNull(type);
-
-                    if (buffers == null || buffers.isClosed() || !chunkMeshData.hasMeshData(type))
-                    {
-//                        LOGGER.error("Overlay [{}], ChunkOrigin [{}], NO BUFFERS", type.name(), chunkOrigin.toShortString());
-                        continue;
-                    }
-
-                    matrix4fStack.pushMatrix();
-                    matrix4fStack.translate((float) (chunkOrigin.getX() - x), (float) (chunkOrigin.getY() - y), (float) (chunkOrigin.getZ() - z));
-                    this.drawOverlayInternal(type, pipeline, buffers, -1, offset, false, false);
-                    matrix4fStack.popMatrix();
-                }
-            }
-        }
-
-        profiler.pop();
-    }
-
-    @Override
     public boolean renderBlock(BlockModelRendererSchematic renderer, BlockAndTintGetter world, BlockState state, BlockPos pos, Vec3 offset, IBlockOutputSchematic output)
     {
         try
@@ -953,84 +860,6 @@ public class WorldRendererSchematic implements IWorldSchematicRenderer
         }
 
         return false;
-    }
-
-    @Override
-    public void drawBlockLayerGroup_Legacy(LevelTargetBundle targets, ChunkSectionLayerGroup group)
-    {
-        // NO-OP
-    }
-
-    // Probably not the most efficient way; but it works.
-    @Deprecated
-    private void drawOverlayInternal(OverlayRenderType type,
-                                     RenderPipeline pipeline,
-                                     ChunkRenderGpuBuffers buffers,
-                                     int color, float[] offset,
-                                     boolean useColor, boolean useOffset) throws RuntimeException
-    {
-        if (RenderSystem.isOnRenderThread())
-        {
-            Vector4f colorMod = new Vector4f(1f, 1f, 1f, 1f);
-            Vector3f modelOffset = new Vector3f();
-            Matrix4f texMatrix = new Matrix4f();
-
-            if (useOffset)
-            {
-                modelOffset.set(offset);
-            }
-
-            if (useColor)
-            {
-                float[] rgba = {ARGB.redFloat(color), ARGB.greenFloat(color), ARGB.blueFloat(color), ARGB.alphaFloat(color)};
-                colorMod.set(rgba);
-            }
-
-            RenderTarget mainFb = RenderUtils.mainTarget();
-            GpuTextureView texture1 = mainFb.getColorTextureView();
-            GpuTextureView texture2 = mainFb.hasDepth() ? mainFb.getDepthTextureView() : null;
-            RenderSystem.AutoStorageIndexBuffer shapeIndexBuffer = RenderSystem.getSequentialBuffer(type.topology());
-            GpuBuffer indexBuffer;
-            IndexType indexType;
-
-            if (buffers.getIndexBuffer() == null)
-            {
-                if (buffers.getIndexCount() > 0)
-                {
-                    indexBuffer = shapeIndexBuffer.getBuffer(buffers.getIndexCount());
-                    indexType = shapeIndexBuffer.type();
-                }
-                else
-                {
-                    LOGGER.error("WorldRendererSchematic#drawInternal() [{}] --> setup IndexBuffer --> NO INDEX COUNT!", buffers.getName());
-                    return;
-                }
-            }
-            else
-            {
-                indexBuffer = buffers.getIndexBuffer();
-                indexType = buffers.getIndexType();
-            }
-
-            GpuBufferSlice gpuSlice = RenderSystem.getDynamicUniforms()
-                                                  .writeTransform(
-                                                          RenderSystem.getModelViewMatrixCopy(),
-                                                          colorMod, modelOffset, texMatrix);
-
-            // Attach Frame buffers
-            try (RenderPass pass = RenderSystem.getDevice()
-                                               .createCommandEncoder()
-                                               .createRenderPass(() -> "litematica:drawInternal/schematic_overlay",
-                                                                 RenderPassLayouts.COLOR_DEPTH, texture1, texture2))
-            {
-                pass.setPipeline(RenderSystem.getCompiledPipeline(pipeline, pass.activeSubpass()));
-                RenderSystem.bindDefaultUniforms(pass);
-                pass.setUniform("DynamicTransforms", gpuSlice);
-                pass.setVertexBuffer(0, buffers.getVertexBuffer().slice());
-                pass.setIndexBuffer(indexBuffer, indexType);
-                pass.drawIndexed(buffers.getIndexCount(), 1, 0, 0, 0);
-            }
-        }
     }
 
     @Override
@@ -1114,7 +943,7 @@ public class WorldRendererSchematic implements IWorldSchematicRenderer
 //                ChunkPos chunkPos = new ChunkPos(pos.getX() >> 4, pos.getZ() >> 4);
                 ChunkSchematic chunk = this.world.getChunkSource().getChunkIfExists(chunkPos.x(), chunkPos.z());
 
-                if (chunk == null || chunk.isEmpty() ||
+                if (chunk == null ||
                     !DataManager.getSchematicPlacementManager().checkIfChunkShouldRender(chunkPos.x(), chunkPos.z()))
                 {
                     continue;

@@ -7,9 +7,8 @@ import jdk.jfr.Experimental;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.ChunkPos;
 
-import fi.dy.masa.litematica.world.SchematicWorldHandler;
-
 @Experimental
+@Deprecated
 public class SchematicRendererEntryCache implements AutoCloseable
 {
     private final ConcurrentHashMap<Long, SchematicRendererEntry> cache;
@@ -19,7 +18,7 @@ public class SchematicRendererEntryCache implements AutoCloseable
         this.cache = new ConcurrentHashMap<>(1024, 0.9f, 2);
     }
 
-    public void store(final SchematicRendererEntry entry)
+    public SchematicRendererEntry store(final SchematicRendererEntry entry)
     {
         ChunkPos cp = entry.cp();
         long packed = cp.pack();
@@ -28,12 +27,15 @@ public class SchematicRendererEntryCache implements AutoCloseable
 
         if (oldEntry != null)
         {
-            oldEntry.close();
+            oldEntry.markInvalid();
+            oldEntry.destroy();
         }
+
+        return entry;
     }
 
     @Nullable
-    public SchematicRendererEntry getOrNull(BlockPos origin)
+    public SchematicRendererEntry get(BlockPos origin)
     {
         ChunkPos cp = ChunkPos.containing(origin);
         long packed = cp.pack();
@@ -43,27 +45,13 @@ public class SchematicRendererEntryCache implements AutoCloseable
             return this.cache.get(packed);
         }
 
-        SchematicRendererEntry result = SchematicRendererEntry.create(origin, SchematicWorldHandler.getSchematicWorld());
-
-        if (result != null)
-        {
-            SchematicRendererEntry oldEntry = this.cache.put(packed, result);
-
-            if (oldEntry != null)
-            {
-                oldEntry.close();
-            }
-
-            return result;
-        }
-
-        return null;
+        return this.store(SchematicRendererEntry.create(origin));
     }
 
     @Nullable
-    public SchematicRendererEntry markForRebuildOrNull(BlockPos origin, boolean immediate)
+    public SchematicRendererEntry markForRebuild(BlockPos origin, boolean immediate)
     {
-        SchematicRendererEntry result = this.getOrNull(origin);
+        SchematicRendererEntry result = this.get(origin);
 
         if (result != null)
         {
@@ -77,7 +65,7 @@ public class SchematicRendererEntryCache implements AutoCloseable
     {
         this.cache.forEach(
                 (key, entry) ->
-                        entry.close()
+                        entry.destroy()
         );
 
         this.cache.clear();

@@ -10,13 +10,13 @@ import fi.dy.masa.malilib.util.data.Color4f;
 import fi.dy.masa.malilib.util.game.BlockUtils;
 import fi.dy.masa.litematica.config.Configs;
 import fi.dy.masa.litematica.config.Hotkeys;
-import fi.dy.masa.litematica.render.schematic.ISchematicRendererState;
+import fi.dy.masa.litematica.render.schematic.ISchematicRendererSettings;
 import fi.dy.masa.litematica.util.IgnoreBlockRegistry;
 import fi.dy.masa.litematica.util.OverlayType;
 
 @Experimental
 @Deprecated
-public class SchematicOverlayRendererState implements ISchematicRendererState<SchematicOverlayRendererState.Type, OverlayType>
+public class SchematicOverlayRendererSettings implements ISchematicRendererSettings
 {
     private final HashMap<OverlayType, Type> types;
     private final IgnoreBlockRegistry ignoreBlockRegistry;
@@ -33,7 +33,7 @@ public class SchematicOverlayRendererState implements ISchematicRendererState<Sc
     private boolean renderThrough;
     private float outlinesWidth;
 
-    protected SchematicOverlayRendererState()
+    protected SchematicOverlayRendererSettings()
     {
         this.ignoreBlockRegistry = new IgnoreBlockRegistry();
         this.types = new HashMap<>();
@@ -58,8 +58,7 @@ public class SchematicOverlayRendererState implements ISchematicRendererState<Sc
         this.buildTypes();
     }
 
-    @Override
-    public void buildTypes()
+    private void buildTypes()
     {
         this.types.clear();
         this.types.put(OverlayType.NONE, new Type(OverlayType.NONE, true, Color4f.ZERO));
@@ -70,7 +69,6 @@ public class SchematicOverlayRendererState implements ISchematicRendererState<Sc
         this.types.put(OverlayType.DIFF_BLOCK, new Type(OverlayType.DIFF_BLOCK, Configs.Visuals.SCHEMATIC_OVERLAY_TYPE_DIFF_BLOCK.getBooleanValue(), Configs.Colors.SCHEMATIC_OVERLAY_COLOR_DIFF_BLOCK.getColor()));
     }
 
-    @Override
     public Type getType(OverlayType type)
     {
         return this.types.get(type);
