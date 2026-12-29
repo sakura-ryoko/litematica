@@ -104,7 +104,8 @@ public class PlacementHandler
                 return EasyPlaceProtocol.V3;
             }
 
-            if (DataManager.getInstance().isCarpetServer())
+            // A carpet:hello packet alone says nothing about Carpet Extra or its placement rule.
+            if (DataManager.getInstance().hasCarpetAccuratePlacement())
             {
                 return EasyPlaceProtocol.V2;
             }

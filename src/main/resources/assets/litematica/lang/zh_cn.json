@@ -88,7 +88,7 @@
     "litematica.config.generic.comment.easyPlaceHoldEnabled": "开启后，可按住使用键并注视不同投影方块进行连续放置，\n无需逐个单独点击。",
     "litematica.config.generic.comment.easyPlaceMode": "启用后，尝试对投影方块使用物品/放置方块时，\n将直接在目标位置放置该方块",
     "litematica.config.generic.comment.easyPlacePostRewrite": "启用后，轻松放置模式将采用\n1.12.2版本Ornithe核心的“重写后”的代码逻辑。\n§6警告！此为实验性功能§r",
-    "litematica.config.generic.comment.easyPlaceProtocolVersion": "使用的\"精准放置协议\"类型：\n- 自动：单人模式使用v3，多人模式默认仅修复半砖，\n  除非服务器安装了Carpet模组并发送'carpet:hello'数据包，此时使用v2\n- v3：在单人模式由Litematica自身支持，或服务器安装Servux支持。\n- v2：兼容安装Carpet模组的服务器。（需开启服务端Carpet的“accurateBlockPlacement”规则）\n- 仅限半砖：兼容Paper服务器\n- 无：不修改坐标",
+    "litematica.config.generic.comment.easyPlaceProtocolVersion": "使用的\"精准放置协议\"类型：\n- 自动：单人模式或检测到 Servux 时使用 v3。若 Carpet 同步的\n  accurateBlockPlacement 规则已开启，则使用 v2。其他情况使用“仅限半砖”。\n  如果服务器支持 v2，但客户端未收到规则，请手动选择 v2。\n- v3：在单人模式由Litematica自身支持，或服务器安装Servux支持。\n- v2：兼容安装Carpet模组的服务器。（需开启服务端Carpet的“accurateBlockPlacement”规则）\n- 仅限半砖：兼容Paper服务器\n- 无：不修改坐标",
     "litematica.config.generic.comment.easyPlaceSinglePlayerHandling": "若启用，Litematica将在单人游戏中\n自行处理\"Carpet Mod 精准放置协议（Accurate Block Placement Protocol）\"。\n建议在单人游戏使用轻松放置（Easy Place）时保持开启。",
     "litematica.config.generic.comment.easyPlaceSinglePlayerValidation": "开启单人轻松放置方块验证。",
     "litematica.config.generic.comment.easyPlaceSwapInterval": "轻松放置模式（Easy Place mode）在切换物品栏槽位\n并放置方块后的等待间隔（毫秒）。\n高延迟环境下可有效防止误放方块。",
