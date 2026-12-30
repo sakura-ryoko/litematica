@@ -1270,6 +1270,25 @@ public class WorldRendererSchematic implements IWorldSchematicRenderer
 
     // `immediate` is only to be used with 'setBlockDirty()`
     @Override
+    public void scheduleClientBlockRender(BlockPos pos)
+    {
+        if (Configs.Visuals.ENABLE_RENDERING.getBooleanValue() &&
+            Configs.Visuals.ENABLE_SCHEMATIC_RENDERING.getBooleanValue())
+        {
+            int chunkX = pos.getX() >> 4;
+            int chunkZ = pos.getZ() >> 4;
+
+            if (this.chunkRendererDispatcher.isUnaffectedBy(pos))
+            {
+                return;
+            }
+
+            this.chunkRenderBatchDrawSimple.resetMatching(chunkX, chunkZ);
+            this.chunkRendererDispatcher.scheduleClientBlockRender(chunkX, chunkZ);
+        }
+    }
+
+    @Override
     public void scheduleChunkRenders(int chunkX, int chunkZ, boolean immediate)
     {
 //         LOGGER.warn("[WorldRenderer] scheduleChunkRenders()");

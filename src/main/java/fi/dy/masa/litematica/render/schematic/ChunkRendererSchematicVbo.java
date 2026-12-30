@@ -1,5 +1,17 @@
 package fi.dy.masa.litematica.render.schematic;
 
+import java.nio.ByteBuffer;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Objects;
+import java.util.concurrent.atomic.AtomicInteger;
+import it.unimi.dsi.fastutil.ints.IntArrayList;
+import fi.dy.masa.malilib.config.IConfigBase;
+import fi.dy.masa.malilib.config.IConfigBoolean;
+import fi.dy.masa.malilib.config.IConfigStringList;
+import fi.dy.masa.malilib.config.IConfigValue;
+import fi.dy.masa.litematica.render.schematic.cache.ColumnMeshCache;
+import fi.dy.masa.litematica.render.schematic.cache.SectionSnapshot;
 import java.util.*;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Supplier;
@@ -97,6 +109,15 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 
 	private boolean needsUpdate;
 	private boolean needsImmediateUpdate;
+
+	// Incremental rebuilds. fullGeneration counts requests that were not plain client
+	// block changes; a cached mesh is only reused while it stays the same.
+	private final AtomicInteger fullGeneration = new AtomicInteger();
+	private volatile boolean clientBlocksChanged;
+	private volatile ColumnMeshCache.Inputs buildInputs;
+	private ColumnMeshCache recording;
+	private int recordingRow;
+	private ColumnMeshCache reusedFrom;
 
 	protected ChunkRendererSchematicVbo(WorldSchematic world, IWorldSchematicRenderer worldRenderer)
 	{
@@ -427,6 +448,11 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 				blockRenderer.reload();
 				blockRenderer.enableCache();
 
+				// One row per (box, z, y), in draw order
+				List<IntBoundingBox> rowBoxes = new ArrayList<>();
+				IntArrayList zs = new IntArrayList();
+				IntArrayList ys = new IntArrayList();
+
 				for (IntBoundingBox box : this.boxes)
 				{
 					box = range.getClampedRenderBoundingBox(box);
@@ -437,61 +463,129 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 						continue;
 					}
 
-					// Keep betweenClosed's X-fastest, Y-then-Z order. Changing draw order
-					// can affect blended overlays and translucent blocks.
-					BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-					int minChunkX = box.minX() >> 4;
-					int minChunkZ = box.minZ() >> 4;
-					boolean readSections = (box.maxX() >> 4) == minChunkX && (box.maxZ() >> 4) == minChunkZ &&
-					                       this.schematicWorldView.canReadSections(minChunkX, minChunkZ) &&
-					                       this.clientWorldView.canReadSections(minChunkX, minChunkZ);
-
 					for (int bz = box.minZ(); bz <= box.maxZ(); ++bz)
 					{
-						int by = box.minY();
-
-						while (by <= box.maxY())
+						for (int by = box.minY(); by <= box.maxY(); ++by)
 						{
-							int endY = Math.min(box.maxY(), by | 15);
-							LevelChunkSection schematicSection = null;
-							LevelChunkSection clientSection = null;
+							rowBoxes.add(box);
+							zs.add(bz);
+							ys.add(by);
+						}
+					}
+				}
 
-							if (readSections)
+				int rows = rowBoxes.size();
+				int[] rowZ = zs.toIntArray();
+				int[] rowY = ys.toIntArray();
+				ColumnMeshCache.Inputs inputs = this.buildInputs;
+				ColumnMeshCache previous = inputs != null ? ColumnMeshCache.get(this) : null;
+				Set<Long> dirty = previous != null && previous.rows() == rows ? this.findDirtyRows(previous, inputs) : null;
+				this.recording = inputs != null ? new ColumnMeshCache(inputs, rows) : null;
+				this.recordingRow = -1;
+				this.reusedFrom = dirty != null ? previous : null;
+
+
+				// Keep betweenClosed's X-fastest, Y-then-Z order. Changing draw order
+				// can affect blended overlays and translucent blocks.
+				BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+				IntBoundingBox currentBox = null;
+				LevelChunkSection schematicSection = null;
+				LevelChunkSection clientSection = null;
+				boolean readSections = false;
+				int sectionY = Integer.MIN_VALUE;
+				int sectionZ = Integer.MIN_VALUE;
+				int reuseFrom = 0;
+
+				for (int row = 0; row < rows; ++row)
+				{
+					int by = rowY[row];
+					int bz = rowZ[row];
+
+					if (dirty != null)
+					{
+						if (!dirty.contains(rowKey(by, bz)))
+						{
+							continue;
+						}
+
+						this.reuseRows(previous, reuseFrom, row, rowY, data, chunkMeshData, pack, visGraph, rowBoxes, rowZ);
+						reuseFrom = row + 1;
+
+						if (this.recording != null)
+						{
+							this.recording.changed[row / ColumnMeshCache.GROUP] = true;
+						}
+					}
+
+					IntBoundingBox box = rowBoxes.get(row);
+					int minChunkX = box.minX() >> 4;
+					int minChunkZ = box.minZ() >> 4;
+
+					if (box != currentBox || (by >> 4) != sectionY || (bz >> 4) != sectionZ)
+					{
+						currentBox = box;
+						sectionY = by >> 4;
+						sectionZ = bz >> 4;
+						readSections = (box.maxX() >> 4) == minChunkX && (box.maxZ() >> 4) == minChunkZ &&
+						               this.schematicWorldView.canReadSections(minChunkX, minChunkZ) &&
+						               this.clientWorldView.canReadSections(minChunkX, minChunkZ);
+
+						if (readSections)
+						{
+							schematicSection = this.schematicWorldView.getNonEmptySection(minChunkX, by, minChunkZ);
+							clientSection = this.clientWorldView.getNonEmptySection(minChunkX, by, minChunkZ);
+						}
+					}
+
+					if (this.recording != null)
+					{
+						this.recordingRow = row;
+
+						for (int buffer = 0; buffer < ColumnMeshCache.BUFFERS; ++buffer)
+						{
+							BufferBuilderSchematic builder = this.existingBuilder(pack, buffer);
+							this.recording.rowStart[buffer][row] = builder != null ? builder.vertexCount() : 0;
+						}
+					}
+
+					// A client-only block is an EXTRA mismatch. Only skip if both
+					// worlds are air, as renderBlocksAndOverlay would at each position.
+					if (readSections && schematicSection == null && clientSection == null)
+					{
+						continue;
+					}
+
+					for (int bx = box.minX(); bx <= box.maxX(); ++bx)
+					{
+						if (readSections)
+						{
+							// Same early exit as renderBlocksAndOverlay, without
+							// resolving the chunk and section again for each block.
+							BlockState stateSchematic = schematicSection != null ? schematicSection.getBlockState(bx & 15, by & 15, bz & 15) : AIR;
+							BlockState stateClient = clientSection != null ? clientSection.getBlockState(bx & 15, by & 15, bz & 15) : AIR;
+
+							if (stateSchematic == stateClient || (stateSchematic.isAir() && stateClient.isAir()))
 							{
-								schematicSection = this.schematicWorldView.getNonEmptySection(minChunkX, by, minChunkZ);
-								clientSection = this.clientWorldView.getNonEmptySection(minChunkX, by, minChunkZ);
-
-								// A client-only block is an EXTRA mismatch. Only skip if both
-								// worlds are air, as renderBlocksAndOverlay would at each position.
-								if (schematicSection == null && clientSection == null)
-								{
-									by = endY + 1;
-									continue;
-								}
-							}
-
-							for (; by <= endY; ++by)
-							{
-								for (int bx = box.minX(); bx <= box.maxX(); ++bx)
-								{
-									if (readSections)
-									{
-										// Same early exit as renderBlocksAndOverlay, without
-										// resolving the chunk and section again for each block.
-										BlockState stateSchematic = schematicSection != null ? schematicSection.getBlockState(bx & 15, by & 15, bz & 15) : AIR;
-										BlockState stateClient = clientSection != null ? clientSection.getBlockState(bx & 15, by & 15, bz & 15) : AIR;
-
-										if (stateSchematic == stateClient || (stateSchematic.isAir() && stateClient.isAir()))
-										{
-											continue;
-										}
-									}
-
-									pos.set(bx, by, bz);
-									this.renderBlocksAndOverlay(blockRenderer, fluidRenderer, pos, data, chunkMeshData, pack, blockOutput, visGraph);
-								}
+								continue;
 							}
 						}
+
+						pos.set(bx, by, bz);
+						this.renderBlocksAndOverlay(blockRenderer, fluidRenderer, pos, data, chunkMeshData, pack, blockOutput, visGraph);
+					}
+				}
+
+				if (dirty != null)
+				{
+					this.reuseRows(previous, reuseFrom, rows, rowY, data, chunkMeshData, pack, visGraph, rowBoxes, rowZ);
+				}
+
+				if (this.recording != null)
+				{
+					for (int buffer = 0; buffer < ColumnMeshCache.BUFFERS; ++buffer)
+					{
+						BufferBuilderSchematic builder = this.existingBuilder(pack, buffer);
+						this.recording.rowStart[buffer][rows] = builder != null ? builder.vertexCount() : 0;
 					}
 				}
 
@@ -535,6 +629,14 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 							}
 						}
 					}
+				}
+
+
+				if (this.recording != null)
+				{
+					this.storeRecording(this.recording, this.reusedFrom, chunkMeshData);
+					this.reusedFrom = null;
+					this.recording = null;
 				}
 
 				chunkMeshData.updateVisibility(visGraph);
@@ -608,12 +710,22 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 			if (stateSchematic.isSolidRender())
 			{
 				visGraph.setOpaque(pos);
+
+				if (this.recording != null)
+				{
+					this.recording.opaque[this.recordingRow] |= (char) (1 << (pos.getX() & 15));
+				}
 			}
 
 			if (hasTE)
 			{
 //                LOGGER.warn("[VBO] Chunk: {} // addBlockEntity - state [{}]", this.chunkPosition.toString(), stateSchematic.toString());
 				this.addBlockEntity(stateSchematic, pos, chunkMeshData);
+
+				if (this.recording != null)
+				{
+					this.recording.addBlockEntity(this.recordingRow, pos);
+				}
 			}
 
 			FluidState fluidState = stateSchematic.getFluidState();
@@ -1224,6 +1336,7 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 
 	private BufferBuilderSchematic preRenderBlocks(ChunkRenderDispatcherBufferPack pack, ChunkSectionLayer layer)
 	{
+		this.markRow(layer.ordinal());
 		return pack.getSchematicBuilder(layer);
 	}
 
@@ -1231,6 +1344,7 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 	{
 		this.existingOverlays.add(type);
 		this.hasOverlay = true;
+		this.markRow(ColumnMeshCache.LAYERS + type.ordinal());
 		return pack.getBuilder(type);
 	}
 
@@ -1504,6 +1618,7 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 			//if (GuiBase.isCtrlDown()) System.out.printf("makeCompileTaskChunk()\n");
 			this.finishCompileTask();
 			this.rebuildWorldView();
+			this.captureBuildInputs();
 			this.compileTask = new ChunkRenderTaskSchematic(this, ChunkRenderTaskSchematic.Type.REBUILD_CHUNK, cameraPosSupplier, this.getDistanceSq());
 			generator = this.compileTask;
 		}
@@ -1581,6 +1696,8 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 		try
 		{
 			this.finishCompileTask();
+			ColumnMeshCache.remove(this);
+			this.buildInputs = null;
 		}
 		finally
 		{
@@ -1606,6 +1723,396 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 
 			this.chunkRenderLock.unlock();
 		}
+	}
+
+	protected void requireFullRebuild()
+	{
+		this.fullGeneration.incrementAndGet();
+	}
+
+	protected void onClientBlocksChanged()
+	{
+		this.clientBlocksChanged = true;
+	}
+
+	/**
+	 * True when the client block now at pos would give the same mesh as the one the last
+	 * scheduled build read, so there is nothing to rebuild.
+	 */
+	protected boolean isUnaffectedBy(BlockPos pos)
+	{
+		ColumnMeshCache.Inputs inputs = this.buildInputs;
+		ClientLevel client = Minecraft.getInstance().level;
+
+		if (inputs == null || client == null || this.needsUpdate ||
+			inputs.generation() != this.fullGeneration.get() ||
+			ColumnMeshCache.get(this) == null)
+		{
+			return false;
+		}
+
+		int column = inputs.client().column(pos.getX(), pos.getZ());
+
+		if (column < 0 || inputs.settings() != this.recentSettingsFingerprint())
+		{
+			return false;
+		}
+
+		BlockState before = inputs.client().get(column, pos);
+		BlockState after = client.getBlockState(pos);
+
+		if (before == after)
+		{
+			return true;
+		}
+
+		for (IntBoundingBox box : inputs.boxes())
+		{
+			// A mesh reads client blocks at most one block outside the schematic's volume
+			if (pos.getX() >= box.minX() - 1 && pos.getX() <= box.maxX() + 1 &&
+				pos.getY() >= box.minY() - 1 && pos.getY() <= box.maxY() + 1 &&
+				pos.getZ() >= box.minZ() - 1 && pos.getZ() <= box.maxZ() + 1)
+			{
+				return this.looksTheSame(inputs.schematic().get(column, pos), before, after);
+			}
+		}
+
+		return true;
+	}
+
+	// The only three properties of a client block that the mesh depends on
+	private boolean looksTheSame(BlockState schematic, BlockState before, BlockState after)
+	{
+		return before.isAir() == after.isAir() && (before == schematic) == (after == schematic) &&
+		       this.getOverlayType(schematic, before) == this.getOverlayType(schematic, after);
+	}
+
+	private static long recentSettings;
+	private static long recentSettingsAt;
+
+	// Block updates can arrive thousands of times a second. Client thread only.
+	private long recentSettingsFingerprint()
+	{
+		long now = System.nanoTime();
+
+		if (recentSettingsAt == 0 || now - recentSettingsAt > 50_000_000L)
+		{
+			recentSettings = this.settingsFingerprint();
+			recentSettingsAt = now;
+		}
+
+		return recentSettings;
+	}
+
+	private long settingsFingerprint()
+	{
+		long hash = 1;
+
+		for (List<? extends IConfigBase> options : List.of(Configs.Visuals.OPTIONS, Configs.Colors.OPTIONS, Configs.Generic.OPTIONS))
+		{
+			for (IConfigBase option : options)
+			{
+				Object value = null;
+
+				if (option instanceof IConfigBoolean b) value = b.getBooleanValue();
+				else if (option instanceof IConfigStringList list) value = list.getStrings();
+				else if (option instanceof IConfigValue v) value = v.getStringValue();
+
+				hash = hash * 31 + Objects.hashCode(value);
+			}
+		}
+
+		LayerRange range = DataManager.getRenderLayerRange();
+		hash = hash * 31 + range.toJson().hashCode();
+		hash = hash * 31 + Boolean.hashCode(Hotkeys.RENDER_OVERLAY_THROUGH_BLOCKS.getKeybind().isKeybindHeld());
+
+		return hash;
+	}
+
+	private void captureBuildInputs()
+	{
+		this.buildInputs = null;
+		ClientLevel client = Minecraft.getInstance().level;
+
+		// Only columns that have seen a client block change pay for the bookkeeping
+		if (client == null || !this.clientBlocksChanged || Boolean.getBoolean("litematica.fullRebuilds"))
+		{
+			return;
+		}
+
+		int chunkX = this.position.getX() >> 4;
+		int chunkZ = this.position.getZ() >> 4;
+		SectionSnapshot schematic = SectionSnapshot.capture(this.world, chunkX, chunkZ);
+		SectionSnapshot clientCopy = SectionSnapshot.capture(client, chunkX, chunkZ);
+
+		if (schematic != null && clientCopy != null)
+		{
+			this.clientWorldView.setSnapshot(clientCopy);
+			this.buildInputs = new ColumnMeshCache.Inputs(this.fullGeneration.get(), this.settingsFingerprint(),
+			                                              List.copyOf(this.boxes), schematic, clientCopy);
+		}
+	}
+
+	/**
+	 * Rows (by world y and z) that must be rebuilt, or null when the previous mesh
+	 * can't be reused at all.
+	 */
+	private @Nullable Set<Long> findDirtyRows(ColumnMeshCache previous, ColumnMeshCache.Inputs now)
+	{
+		ColumnMeshCache.Inputs old = previous.inputs;
+
+		if (old.generation() != now.generation() || old.settings() != now.settings() ||
+			!old.boxes().equals(now.boxes()) ||
+			old.client().sectionCount() != now.client().sectionCount())
+		{
+			return null;
+		}
+
+		for (int column = 0; column < 9; ++column)
+		{
+			for (int i = 0; i < now.schematic().sectionCount(); ++i)
+			{
+				if (!SectionSnapshot.sameStates(old.schematic().section(column, i), now.schematic().section(column, i)))
+				{
+					return null;
+				}
+			}
+		}
+
+		Set<Long> dirty = new HashSet<>();
+		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+		int startX = this.position.getX();
+		int startZ = this.position.getZ();
+
+		for (int column = 0; column < 9; ++column)
+		{
+			for (int i = 0; i < now.client().sectionCount(); ++i)
+			{
+				if (SectionSnapshot.sameStates(old.client().section(column, i), now.client().section(column, i)))
+				{
+					continue;
+				}
+
+				int baseX = (now.client().chunkX + column / 3 - 1) << 4;
+				int baseY = (now.client().minSectionY + i) << 4;
+				int baseZ = (now.client().chunkZ + column % 3 - 1) << 4;
+
+				for (int y = 0; y < 16; ++y)
+				{
+					for (int z = 0; z < 16; ++z)
+					{
+						for (int x = 0; x < 16; ++x)
+						{
+							pos.set(baseX + x, baseY + y, baseZ + z);
+
+							// Only this column and the one block around it is ever read
+							if (pos.getX() < startX - 1 || pos.getX() > startX + 16 ||
+								pos.getZ() < startZ - 1 || pos.getZ() > startZ + 16)
+							{
+								continue;
+							}
+
+							BlockState before = old.client().get(column, pos);
+							BlockState after = now.client().get(column, pos);
+
+							if (before == after)
+							{
+								continue;
+							}
+
+							BlockState schematic = now.schematic().get(column, pos);
+
+							if (this.looksTheSame(schematic, before, after))
+							{
+								continue;
+							}
+
+							for (int dy = -1; dy <= 1; ++dy)
+							{
+								for (int dz = -1; dz <= 1; ++dz)
+								{
+									dirty.add(rowKey(pos.getY() + dy, pos.getZ() + dz));
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+
+		return dirty;
+	}
+
+	private static long rowKey(int y, int z)
+	{
+		return ((long) y << 32) | (z & 0xFFFFFFFFL);
+	}
+
+	private @Nullable BufferBuilderSchematic existingBuilder(ChunkRenderDispatcherBufferPack pack, int buffer)
+	{
+		if (buffer < ColumnMeshCache.LAYERS)
+		{
+			ChunkSectionLayer layer = ChunkSectionLayer.values()[buffer];
+			return pack.builderCache().hasBuilder(layer) ? pack.getSchematicBuilder(layer) : null;
+		}
+
+		OverlayRenderType type = OverlayRenderType.values()[buffer - ColumnMeshCache.LAYERS];
+		return pack.builderCache().hasBuilder(type) ? pack.getBuilder(type) : null;
+	}
+
+	// Copy a run of unchanged rows [from, to) out of the previous mesh
+	private void reuseRows(ColumnMeshCache previous, int from, int to, int[] rowY, ChunkRenderDataSchematic data,
+	                       ChunkMeshDataSchematic chunkMeshData, ChunkRenderDispatcherBufferPack pack,
+	                       VisGraph visGraph, List<IntBoundingBox> rowBoxes, int[] rowZ)
+	{
+		if (from >= to)
+		{
+			return;
+		}
+
+		ColumnMeshCache next = this.recording;
+		BlockPos.MutableBlockPos opaquePos = new BlockPos.MutableBlockPos();
+		this.recordingRow = -1;    // copied rows bring their own flags
+		int started = 0;
+
+		for (int row = from; row < to; ++row)
+		{
+			started |= previous.started[row];
+		}
+
+		for (int buffer = 0; buffer < ColumnMeshCache.BUFFERS; ++buffer)
+		{
+			int[] oldStart = previous.rowStart[buffer];
+			BufferBuilderSchematic builder = this.existingBuilder(pack, buffer);
+			int base = builder != null ? builder.vertexCount() : 0;
+
+			for (int row = from; row < to; ++row)
+			{
+				next.rowStart[buffer][row] = base + oldStart[row] - oldStart[from];
+			}
+
+			if ((started & (1 << buffer)) == 0)
+			{
+				continue;
+			}
+
+			if (buffer < ColumnMeshCache.LAYERS)
+			{
+				ChunkSectionLayer layer = ChunkSectionLayer.values()[buffer];
+				builder = this.preRenderBlocks(pack, layer);
+
+				if (!data.isBlockLayerStarted(layer))
+				{
+					data.setBlockLayerStarted(layer);
+				}
+			}
+			else
+			{
+				OverlayRenderType type = OverlayRenderType.values()[buffer - ColumnMeshCache.LAYERS];
+				builder = this.preRenderOverlay(pack, type);
+
+				if (!data.isOverlayTypeStarted(type))
+				{
+					data.setOverlayTypeStarted(type);
+				}
+			}
+
+			int count = oldStart[to] - oldStart[from];
+
+			if (count > 0)
+			{
+				for (int row = from, end; row < to; row = end)
+				{
+					int group = row / ColumnMeshCache.GROUP;
+					end = Math.min(to, (group + 1) * ColumnMeshCache.GROUP);
+					int length = oldStart[end] - oldStart[row];
+
+					if (length > 0)
+					{
+						builder.appendVertices(previous.vertices[buffer][group], oldStart[row] - oldStart[group * ColumnMeshCache.GROUP], length);
+					}
+				}
+			}
+		}
+
+		for (int row = from; row < to; ++row)
+		{
+			next.started[row] = previous.started[row];
+			next.opaque[row] = previous.opaque[row];
+			next.blockEntities[row] = previous.blockEntities[row];
+			IntBoundingBox box = rowBoxes.get(row);
+
+			for (int mask = previous.opaque[row]; mask != 0; mask &= mask - 1)
+			{
+				int x = Integer.numberOfTrailingZeros(mask);
+				visGraph.setOpaque(opaquePos.set(this.position.getX() + x, rowY[row], rowZ[row]));
+			}
+
+			if (previous.blockEntities[row] != null)
+			{
+				for (BlockPos pos : previous.blockEntities[row])
+				{
+					this.addBlockEntity(this.schematicWorldView.getBlockState(pos), pos, chunkMeshData);
+				}
+			}
+		}
+	}
+
+	private void markRow(int buffer)
+	{
+		if (this.recording != null && this.recordingRow >= 0)
+		{
+			this.recording.started[this.recordingRow] |= 1 << buffer;
+		}
+	}
+
+	private void storeRecording(ColumnMeshCache cache, @Nullable ColumnMeshCache previous,
+	                            ChunkMeshDataSchematic chunkMeshData)
+	{
+		int rows = cache.rows();
+
+		for (int buffer = 0; buffer < ColumnMeshCache.BUFFERS; ++buffer)
+		{
+			MeshDataSchematic mesh = buffer < ColumnMeshCache.LAYERS ?
+					chunkMeshData.getMeshDataOrNull(ChunkSectionLayer.values()[buffer]) :
+					chunkMeshData.getMeshDataOrNull(OverlayRenderType.values()[buffer - ColumnMeshCache.LAYERS]);
+			int[] start = cache.rowStart[buffer];
+			int total = start[rows];
+
+			if (total == 0)
+			{
+				continue;
+			}
+
+			if (mesh == null || mesh.drawState().vertexCount() != total)
+			{
+				LOGGER.warn("storeRecording() vertex count mismatch in buffer {}, not reusing this column", buffer);
+				ColumnMeshCache.remove(this);
+				return;
+			}
+
+			ByteBuffer source = mesh.vertexBuffer();
+			int size = mesh.getDrawStateFormat().getVertexSize();
+
+			for (int group = 0; group < cache.changed.length; ++group)
+			{
+				int first = start[group * ColumnMeshCache.GROUP];
+				int last = start[Math.min(rows, (group + 1) * ColumnMeshCache.GROUP)];
+
+				if (previous != null && !cache.changed[group])
+				{
+					cache.vertices[buffer][group] = previous.vertices[buffer][group];
+				}
+				else if (last > first)
+				{
+					byte[] copy = new byte[(last - first) * size];
+					source.get(source.position() + first * size, copy);
+					cache.vertices[buffer][group] = copy;
+				}
+			}
+		}
+
+		ColumnMeshCache.put(this, cache);
 	}
 
 	protected void setNeedsUpdate(boolean immediate)

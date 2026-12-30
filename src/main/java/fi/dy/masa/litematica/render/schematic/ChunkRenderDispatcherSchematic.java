@@ -1,5 +1,6 @@
 package fi.dy.masa.litematica.render.schematic;
 
+import net.minecraft.core.BlockPos;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import javax.annotation.Nullable;
@@ -138,7 +139,33 @@ public class ChunkRenderDispatcherSchematic
     protected void scheduleChunkRender(int chunkX, int chunkZ, boolean immediate)
     {
 //        this.getOrCreateChunkRenderer(chunkX, chunkZ).ifPresent(cr -> cr.setNeedsUpdate(immediate));
+        ChunkRendererSchematicVbo renderer = this.chunkRenderers.get(ChunkPos.pack(chunkX, chunkZ));
+
+        if (renderer != null)
+        {
+            renderer.requireFullRebuild();
+        }
+
         this.addPendingChunkRender(ChunkPos.pack(chunkX, chunkZ), immediate);
+    }
+
+    protected boolean isUnaffectedBy(BlockPos pos)
+    {
+        ChunkRendererSchematicVbo renderer = this.chunkRenderers.get(ChunkPos.pack(pos.getX() >> 4, pos.getZ() >> 4));
+
+        return renderer != null && renderer.isUnaffectedBy(pos);
+    }
+
+    protected void scheduleClientBlockRender(int chunkX, int chunkZ)
+    {
+        ChunkRendererSchematicVbo renderer = this.chunkRenderers.get(ChunkPos.pack(chunkX, chunkZ));
+
+        if (renderer != null)
+        {
+            renderer.onClientBlocksChanged();
+        }
+
+        this.addPendingChunkRender(ChunkPos.pack(chunkX, chunkZ), false);
     }
 
     private void addPendingChunkRender(final Long chunk, boolean immediate)
