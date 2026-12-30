@@ -82,6 +82,14 @@ public class ChunkCacheSchematic implements BlockAndTintGetter, LightChunkGetter
         return this.empty;
     }
 
+    private @Nullable SectionSnapshot snapshot;
+
+    // Serve block states from a private copy, so a build reads exactly what it recorded
+    public void setSnapshot(SectionSnapshot snapshot)
+    {
+        this.snapshot = snapshot;
+    }
+
     // True when a chunk's blocks can be read straight from its sections. Unknown chunk
     // subclasses may override the lookup, so they take the normal path.
     public boolean canReadSections(int chunkX, int chunkZ)
@@ -94,6 +102,16 @@ public class ChunkCacheSchematic implements BlockAndTintGetter, LightChunkGetter
     // Null means every position in the section reads as air. Check canReadSections() first.
     public @Nullable LevelChunkSection getNonEmptySection(int chunkX, int blockY, int chunkZ)
     {
+        if (this.snapshot != null)
+        {
+            int column = this.snapshot.column(chunkX << 4, chunkZ << 4);
+
+            if (column >= 0)
+            {
+                return this.snapshot.section(column, (blockY >> 4) - this.snapshot.minSectionY);
+            }
+        }
+
         LevelChunk chunk = this.getCachedChunk(chunkX, chunkZ);
 
         if (chunk == null)
@@ -123,6 +141,16 @@ public class ChunkCacheSchematic implements BlockAndTintGetter, LightChunkGetter
     @Override
     public @Nonnull BlockState getBlockState(BlockPos pos)
     {
+        if (this.snapshot != null)
+        {
+            int column = this.snapshot.column(pos.getX(), pos.getZ());
+
+            if (column >= 0)
+            {
+                return this.snapshot.get(column, pos);
+            }
+        }
+
         int cx = (pos.getX() >> 4) - this.chunkStartX;
         int cz = (pos.getZ() >> 4) - this.chunkStartZ;
 
