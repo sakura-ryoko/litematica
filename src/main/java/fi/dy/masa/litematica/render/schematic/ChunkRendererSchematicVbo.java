@@ -24,6 +24,8 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
@@ -63,6 +65,7 @@ import fi.dy.masa.litematica.world.WorldSchematic;
 
 public class ChunkRendererSchematicVbo implements AutoCloseable
 {
+	private static final BlockState AIR = Blocks.AIR.defaultBlockState();
 	private static final Logger LOGGER = Litematica.LOGGER;
 	protected static int schematicRenderChunksUpdated;
 
@@ -398,7 +401,6 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 				float x = (float) cameraPos.x - this.position.getX();
 				float y = (float) cameraPos.y - this.position.getY();
 				float z = (float) cameraPos.z - this.position.getZ();
-				int bottomY = this.position.getY();
 
 				this.getProfiler().popPush("rebuild_chunk_boxes");
 				IBlockOutputSchematic blockOutput = (bx, by, bz, quad, inst) ->
@@ -435,16 +437,61 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 						continue;
 					}
 
-					BlockPos posFrom = new BlockPos(box.minX(), box.minY(), box.minZ());
-					BlockPos posTo = new BlockPos(box.maxX(), box.maxY(), box.maxZ());
+					// Keep betweenClosed's X-fastest, Y-then-Z order. Changing draw order
+					// can affect blended overlays and translucent blocks.
+					BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+					int minChunkX = box.minX() >> 4;
+					int minChunkZ = box.minZ() >> 4;
+					boolean readSections = (box.maxX() >> 4) == minChunkX && (box.maxZ() >> 4) == minChunkZ &&
+					                       this.schematicWorldView.canReadSections(minChunkX, minChunkZ) &&
+					                       this.clientWorldView.canReadSections(minChunkX, minChunkZ);
 
-					for (BlockPos posMutable : BlockPos.MutableBlockPos.betweenClosed(posFrom, posTo))
+					for (int bz = box.minZ(); bz <= box.maxZ(); ++bz)
 					{
-						// Fluid models and the overlay use the VertexConsumer#vertex(x, y, z) method.
-						// Fluid rendering and the overlay do not use the MatrixStack.
-						// Block models use the VertexConsumer#quad() method, and they use the MatrixStack.
-						Vec3 offset = new Vec3(posMutable.getX() & 0xF, posMutable.getY() - bottomY, posMutable.getZ() & 0xF);
-						this.renderBlocksAndOverlay(blockRenderer, fluidRenderer, posMutable, data, chunkMeshData, pack, blockOutput, offset, visGraph);
+						int by = box.minY();
+
+						while (by <= box.maxY())
+						{
+							int endY = Math.min(box.maxY(), by | 15);
+							LevelChunkSection schematicSection = null;
+							LevelChunkSection clientSection = null;
+
+							if (readSections)
+							{
+								schematicSection = this.schematicWorldView.getNonEmptySection(minChunkX, by, minChunkZ);
+								clientSection = this.clientWorldView.getNonEmptySection(minChunkX, by, minChunkZ);
+
+								// A client-only block is an EXTRA mismatch. Only skip if both
+								// worlds are air, as renderBlocksAndOverlay would at each position.
+								if (schematicSection == null && clientSection == null)
+								{
+									by = endY + 1;
+									continue;
+								}
+							}
+
+							for (; by <= endY; ++by)
+							{
+								for (int bx = box.minX(); bx <= box.maxX(); ++bx)
+								{
+									if (readSections)
+									{
+										// Same early exit as renderBlocksAndOverlay, without
+										// resolving the chunk and section again for each block.
+										BlockState stateSchematic = schematicSection != null ? schematicSection.getBlockState(bx & 15, by & 15, bz & 15) : AIR;
+										BlockState stateClient = clientSection != null ? clientSection.getBlockState(bx & 15, by & 15, bz & 15) : AIR;
+
+										if (stateSchematic == stateClient || (stateSchematic.isAir() && stateClient.isAir()))
+										{
+											continue;
+										}
+									}
+
+									pos.set(bx, by, bz);
+									this.renderBlocksAndOverlay(blockRenderer, fluidRenderer, pos, data, chunkMeshData, pack, blockOutput, visGraph);
+								}
+							}
+						}
 					}
 				}
 
@@ -537,7 +584,7 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 	                                      @Nonnull ChunkMeshDataSchematic chunkMeshData,
 	                                      ChunkRenderDispatcherBufferPack pack,
 	                                      IBlockOutputSchematic blockOutput,
-	                                      Vec3 offset, VisGraph visGraph)
+	                                      VisGraph visGraph)
 	{
 		BlockState stateSchematic = this.schematicWorldView.getBlockState(pos);
 		BlockState stateClient = this.clientWorldView.getBlockState(pos);
@@ -545,7 +592,7 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 		boolean schematicHasAir = stateSchematic.isAir();
 		boolean missing = false;
 
-		if (clientHasAir && schematicHasAir)
+		if (stateSchematic == stateClient || (clientHasAir && schematicHasAir))
 		{
 			return;
 		}
@@ -596,6 +643,7 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 			if (stateSchematic.getRenderShape() == RenderShape.MODEL)
 			{
 				this.getProfiler().popPush("render_build_blocks");
+				Vec3 offset = new Vec3(pos.getX() & 15, pos.getY() - this.position.getY(), pos.getZ() & 15);
 				this.worldRenderer.renderBlock(blockRenderer, this.schematicWorldView, stateSchematic, pos, offset, blockOutput);
 
 				if (clientHasAir)
@@ -644,22 +692,19 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 		// This helps cull the Overlay Rendering more thuroughly
 		if (Configs.Visuals.ENABLE_SCHEMATIC_OVERLAY_CULLING.getBooleanValue() && stateClient.is(BlockTags.AIR))
 		{
-			// If Client World is AIR, then only check the Schematic
-			int count = 0;
+			// Any visible face is sufficient; the caller does not need a face count.
+			LayerRange range = DataManager.getRenderLayerRange();
 
 			for (Direction side : fi.dy.masa.malilib.util.position.PositionUtils.ALL_DIRECTIONS)
 			{
-				if (DataManager.getRenderLayerRange().isPositionAtRenderEdgeOnSide(posIn, side) ||
+				if (range.isPositionAtRenderEdgeOnSide(posIn, side) ||
 					Block.shouldRenderFace(stateSchematic, this.schematicWorldView.getBlockState(posIn.relative(side)), side))
 				{
-					count++;
+					return false;
 				}
 			}
 
-			if (count == 0)
-			{
-				return true;
-			}
+			return true;
 		}
 
 		return false;
@@ -810,40 +855,6 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 			this.getProfiler().popPush("cull_inner_sides");
 			if (Configs.Visuals.OVERLAY_REDUCED_INNER_SIDES.getBooleanValue())
 			{
-				OverlayType[][][] adjTypes = new OverlayType[3][3][3];
-				BlockPos.MutableBlockPos posMutable = new BlockPos.MutableBlockPos();
-
-				for (int y = 0; y <= 2; ++y)
-				{
-					for (int z = 0; z <= 2; ++z)
-					{
-						for (int x = 0; x <= 2; ++x)
-						{
-							if (x != 1 || y != 1 || z != 1)
-							{
-								posMutable.set(pos.getX() + x - 1, pos.getY() + y - 1, pos.getZ() + z - 1);
-								BlockState adjStateSchematic = this.schematicWorldView.getBlockState(posMutable);
-								BlockState adjStateClient = this.clientWorldView.getBlockState(posMutable);
-								adjTypes[x][y][z] = this.getOverlayType(adjStateSchematic, adjStateClient);
-							}
-							else
-							{
-								adjTypes[x][y][z] = type;
-							}
-						}
-					}
-				}
-
-				//this.getProfiler().swap("cull");
-                /*
-                for (int i = 0; i < 6; ++i)
-                {
-                    Direction side = fi.dy.masa.malilib.util.position.PositionUtils.ALL_DIRECTIONS[i];
-                    posMutable.set(pos.getX() + side.getOffsetX(), pos.getY() + side.getOffsetY(), pos.getZ() + side.getOffsetZ());
-                    BlockState adjStateSchematic = this.schematicWorldView.getBlockState(posMutable);
-                    BlockState adjStateClient = this.clientWorldView.getBlockState(posMutable);
-                    OverlayType typeAdj = this.getOverlayType(adjStateSchematic, adjStateClient);
-                 */
 
 				// FIXME --> this is quite broken / laggy (Why?)
 				// Only render the model-based outlines or sides for missing blocks
@@ -879,7 +890,7 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 				else
 				{
 					this.getProfiler().popPush("render_reduced_edges");
-					this.renderOverlayReducedEdges(pos, adjTypes, type, lineWidth, bufferOverlayOutlines);
+					this.renderOverlayReducedEdges(pos, this.getEdgeNeighborTypes(pos, type), lineWidth, bufferOverlayOutlines);
 					//RenderUtils.drawBlockBoundingBoxOutlinesBatchedLines(pos, relPos, overlayColor, 0, bufferOverlayOutlines);
 				}
 			}
@@ -933,7 +944,37 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 		return this.chunkRelativePos.set(pos.getX() & 0xF, pos.getY() - this.position.getY(), pos.getZ() & 0xF);
 	}
 
-	protected void renderOverlayReducedEdges(BlockPos pos, OverlayType[][][] adjTypes, OverlayType typeSelf, float lineWidth, BufferBuilderSchematic bufferOverlayOutlines)
+	private OverlayType[] getEdgeNeighborTypes(BlockPos pos, OverlayType self)
+	{
+		OverlayType[] types = new OverlayType[27];
+		BlockPos.MutableBlockPos neighbor = new BlockPos.MutableBlockPos();
+		types[13] = self;
+
+		for (int dy = -1; dy <= 1; ++dy)
+		{
+			for (int dz = -1; dz <= 1; ++dz)
+			{
+				for (int dx = -1; dx <= 1; ++dx)
+				{
+					// Every neighbor of a block edge shares its coordinate on that axis.
+					if ((dx == 0 || dy == 0 || dz == 0) && (dx != 0 || dy != 0 || dz != 0))
+					{
+						neighbor.set(pos.getX() + dx, pos.getY() + dy, pos.getZ() + dz);
+						types[edgeNeighborIndex(dx, dy, dz)] = this.getOverlayType(this.schematicWorldView.getBlockState(neighbor), this.clientWorldView.getBlockState(neighbor));
+					}
+				}
+			}
+		}
+
+		return types;
+	}
+
+	private static int edgeNeighborIndex(int dx, int dy, int dz)
+	{
+		return 13 + dx + 3 * dz + 9 * dy;
+	}
+
+	protected void renderOverlayReducedEdges(BlockPos pos, OverlayType[] adjTypes, float lineWidth, BufferBuilderSchematic bufferOverlayOutlines)
 	{
 		OverlayType[] neighborTypes = new OverlayType[4];
 		Vec3i[] neighborPositions = new Vec3i[4];
@@ -956,7 +997,7 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 				for (int i = 0; i < 4; ++i)
 				{
 					Vec3i offset = offsets[i];
-					OverlayType type = adjTypes[offset.getX() + 1][offset.getY() + 1][offset.getZ() + 1];
+					OverlayType type = adjTypes[edgeNeighborIndex(offset.getX(), offset.getY(), offset.getZ())];
 
 					// type NONE
 					if (type == OverlayType.NONE)
