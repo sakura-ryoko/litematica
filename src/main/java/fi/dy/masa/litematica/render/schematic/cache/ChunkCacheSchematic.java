@@ -16,10 +16,13 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.chunk.LightChunk;
 import net.minecraft.world.level.chunk.LightChunkGetter;
 import net.minecraft.world.level.lighting.LevelLightEngine;
 import net.minecraft.world.level.material.FluidState;
+
+import fi.dy.masa.litematica.world.ChunkSchematic;
 
 public class ChunkCacheSchematic implements BlockAndTintGetter, LightChunkGetter
 {
@@ -77,6 +80,44 @@ public class ChunkCacheSchematic implements BlockAndTintGetter, LightChunkGetter
     public boolean isEmpty()
     {
         return this.empty;
+    }
+
+    // True when a chunk's blocks can be read straight from its sections. Unknown chunk
+    // subclasses may override the lookup, so they take the normal path.
+    public boolean canReadSections(int chunkX, int chunkZ)
+    {
+        LevelChunk chunk = this.getCachedChunk(chunkX, chunkZ);
+
+        return chunk == null || chunk.getClass() == ChunkSchematic.class || chunk.getClass() == LevelChunk.class;
+    }
+
+    // Null means every position in the section reads as air. Check canReadSections() first.
+    public @Nullable LevelChunkSection getNonEmptySection(int chunkX, int blockY, int chunkZ)
+    {
+        LevelChunk chunk = this.getCachedChunk(chunkX, chunkZ);
+
+        if (chunk == null)
+        {
+            return null;
+        }
+
+        LevelChunkSection[] sections = chunk.getSections();
+        int index = chunk.getSectionIndex(blockY);
+
+        return index < 0 || index >= sections.length || sections[index].hasOnlyAir() ? null : sections[index];
+    }
+
+    private @Nullable LevelChunk getCachedChunk(int chunkX, int chunkZ)
+    {
+        int cx = chunkX - this.chunkStartX;
+        int cz = chunkZ - this.chunkStartZ;
+
+        if (cx < 0 || cx >= this.chunkArray.length || cz < 0 || cz >= this.chunkArray[cx].length)
+        {
+            return null;
+        }
+
+        return this.chunkArray[cx][cz];
     }
 
     @Override
