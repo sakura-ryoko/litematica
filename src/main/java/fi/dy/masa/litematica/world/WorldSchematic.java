@@ -602,6 +602,14 @@ public class WorldSchematic extends Level
         this.scheduleChunkRenders(chunkX, chunkZ, false);
     }
 
+	public void scheduleClientBlockRender(BlockPos pos)
+    {
+        if (this.worldRenderer != null)
+        {
+            this.worldRenderer.scheduleClientBlockRender(pos);
+        }
+    }
+
 	public void scheduleChunkRenders(int chunkX, int chunkZ, boolean immediate)
     {
         if (this.worldRenderer != null)
