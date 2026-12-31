@@ -12,19 +12,19 @@ import fi.dy.masa.litematica.world.WorldSchematic;
  */
 @Experimental
 @Deprecated
-public abstract class RenderSchematicVanillaTask extends AbstractRenderSchematicTask
+public abstract class SchematicVanillaRenderTask extends AbstractSchematicRenderTask
 {
-    protected RenderSchematicVanillaTask(Supplier<WorldSchematic> world, int chunkX, int chunkZ)
+    protected SchematicVanillaRenderTask(Supplier<WorldSchematic> world, int chunkX, int chunkZ)
     {
         super(world, chunkX, chunkZ, true);
     }
 
-    protected RenderSchematicVanillaTask(Supplier<WorldSchematic> world, ChunkPos chunkPos)
+    protected SchematicVanillaRenderTask(Supplier<WorldSchematic> world, ChunkPos chunkPos)
     {
         super(world, chunkPos, true);
     }
 
-    protected RenderSchematicVanillaTask(Supplier<WorldSchematic> world, Long longPos)
+    protected SchematicVanillaRenderTask(Supplier<WorldSchematic> world, Long longPos)
     {
         super(world, longPos, true);
     }

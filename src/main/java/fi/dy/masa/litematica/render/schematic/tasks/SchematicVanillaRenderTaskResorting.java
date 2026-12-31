@@ -16,7 +16,7 @@ import fi.dy.masa.litematica.world.WorldSchematic;
 
 @Experimental
 @Deprecated
-public class RenderSchematicVanillaUploadTask extends RenderSchematicVanillaTask
+public class SchematicVanillaRenderTaskResorting extends SchematicVanillaRenderTask
 {
     private final Runnable task;
     private final SchematicRendererEntry entry;
@@ -24,7 +24,7 @@ public class RenderSchematicVanillaUploadTask extends RenderSchematicVanillaTask
     private final SchematicChunkGpuUploader uploader;
     private final Vec3d cameraPos;
 
-    protected RenderSchematicVanillaUploadTask(Supplier<WorldSchematic> worldSupplier,
+    public SchematicVanillaRenderTaskResorting(Supplier<WorldSchematic> worldSupplier,
                                                SchematicRendererEntry entry,
                                                SchematicChunkGpuUploader uploader,
                                                Vec3d cameraPos)
@@ -48,9 +48,9 @@ public class RenderSchematicVanillaUploadTask extends RenderSchematicVanillaTask
     {
         return () ->
         {
+            if (this.entry.isInvalid()) { return; }
             if (this.isRenderThread() &&
-                this.entry.compiled() && !this.entry.isInvalid() && this.entry.hasData() &&
-                (this.entry.needsUpload() || this.entry.needsImmediateUpload() || this.entry.resorting()))
+                this.entry.compiled() && this.entry.uploaded() && this.entry.hasData() && this.entry.resorting())
             {
                 SchematicChunkRenderData data = this.entry.chunkRenderData();
 
@@ -76,16 +76,6 @@ public class RenderSchematicVanillaUploadTask extends RenderSchematicVanillaTask
                                     this.uploader.uploadEachResortingResultOnly(data, layer, result);
                                     this.entry.markResorted();
                                 }
-                            }
-                        }
-                        else if (this.entry.needsUpload() || this.entry.needsImmediateUpload())
-                        {
-                            boolean resorted = this.uploader.uploadEach(data, layer, shouldResort);
-                            this.entry.markUploaded();
-
-                            if (resorted)
-                            {
-                                this.entry.markResorted();
                             }
                         }
                     }

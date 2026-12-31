@@ -15,7 +15,7 @@ import fi.dy.masa.litematica.world.WorldSchematic;
 
 @Experimental
 @Deprecated
-public abstract class AbstractRenderSchematicTask extends AbstractThreadTaskBase
+public abstract class AbstractSchematicRenderTask extends AbstractThreadTaskBase
 {
     private final Supplier<WorldSchematic> worldSupplier;
     private final int chunkX;
@@ -25,7 +25,7 @@ public abstract class AbstractRenderSchematicTask extends AbstractThreadTaskBase
     private final boolean requiresRenderThread;
     private final SchematicChunkRendererSettings layerSettings;
     private final SchematicOverlayRendererSettings overlaySettings;
-    protected AbstractRenderSchematicTask(Supplier<WorldSchematic> worldSupplier, int chunkX, int chunkZ, boolean requiresRenderThread)
+    protected AbstractSchematicRenderTask(Supplier<WorldSchematic> worldSupplier, int chunkX, int chunkZ, boolean requiresRenderThread)
     {
         super();
         this.worldSupplier = worldSupplier;
@@ -38,7 +38,7 @@ public abstract class AbstractRenderSchematicTask extends AbstractThreadTaskBase
         this.overlaySettings = new SchematicOverlayRendererSettings();
     }
 
-    protected AbstractRenderSchematicTask(Supplier<WorldSchematic> worldSupplier, ChunkPos chunkPos, boolean requiresRenderThread)
+    protected AbstractSchematicRenderTask(Supplier<WorldSchematic> worldSupplier, ChunkPos chunkPos, boolean requiresRenderThread)
     {
         super();
         this.worldSupplier = worldSupplier;
@@ -51,7 +51,7 @@ public abstract class AbstractRenderSchematicTask extends AbstractThreadTaskBase
         this.overlaySettings = new SchematicOverlayRendererSettings();
     }
 
-    protected AbstractRenderSchematicTask(Supplier<WorldSchematic> worldSupplier, Long longPos, boolean requiresRenderThread)
+    protected AbstractSchematicRenderTask(Supplier<WorldSchematic> worldSupplier, Long longPos, boolean requiresRenderThread)
     {
         super();
         this.worldSupplier = worldSupplier;

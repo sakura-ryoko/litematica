@@ -79,6 +79,7 @@ import fi.dy.masa.litematica.render.IWorldSchematicRenderer;
 import fi.dy.masa.litematica.render.schematic.block.*;
 import fi.dy.masa.litematica.render.schematic.entry.SchematicRendererEntryCache;
 import fi.dy.masa.litematica.render.schematic.upload.ChunkRenderGpuDispatcher;
+import fi.dy.masa.litematica.render.schematic.upload.SchematicChunkGpuDispatcher;
 import fi.dy.masa.litematica.render.uniform.LegacyTerrainFixUniform;
 import fi.dy.masa.litematica.util.invoker.IAvatarInvoker;
 import fi.dy.masa.litematica.util.invoker.IEntityHitboxDebugRendererInvoker;
@@ -97,7 +98,6 @@ public class WorldRendererSchematic implements IWorldSchematicRenderer
     private Set<ChunkRendererSchematicVbo> chunksToUpdate;
     private WorldSchematic world;
     private ChunkRenderDispatcherSchematic chunkRendererDispatcher;
-//    private final SchematicRendererEntryCache schematicRendererEntryCache;
     private ChunkRenderGpuDispatcher chunkRendererGpuDispatcher;
     private final ChunkRenderBatchDrawSimple chunkRenderBatchDrawSimple;
     private GpuBufferSlice vanillaFogBuffer;
@@ -130,7 +130,6 @@ public class WorldRendererSchematic implements IWorldSchematicRenderer
     {
         this.mc = mc;
         this.renderChunkFactory = ChunkRendererSchematicVbo::new;
-//        this.schematicRendererEntryCache = new SchematicRendererEntryCache();
         this.chunkRenderBatchDrawSimple = new ChunkRenderBatchDrawSimple();
 	    this.renderInfos = new ArrayList<>(1024);
         this.renderedEntities = new ConcurrentHashMap<>();
@@ -225,9 +224,15 @@ public class WorldRendererSchematic implements IWorldSchematicRenderer
     }
 
     @Override
-    public SchematicRendererEntryCache getChunkRenderSchematicCache()
+    public SchematicRendererEntryCache getRendererEntryCache()
     {
-        return null;
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public SchematicChunkGpuDispatcher getGpuDispatcher()
+    {
+        throw new UnsupportedOperationException();
     }
 
     @Override

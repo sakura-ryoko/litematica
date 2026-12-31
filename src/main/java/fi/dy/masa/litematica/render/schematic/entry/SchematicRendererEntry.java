@@ -11,6 +11,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.phys.AABB;
 
 import fi.dy.masa.malilib.util.position.Vec3d;
 import fi.dy.masa.litematica.render.schematic.cache.ChunkCacheSchematic;
@@ -23,6 +24,8 @@ public class SchematicRendererEntry implements AutoCloseable
 {
     private int state;
     private final BlockPos origin;
+    private final ChunkPos cp;
+    private AABB boundingBox;
     private SchematicChunkRenderData chunkRenderData;
 
     private ChunkCacheSchematic schematicWorldView;
@@ -30,19 +33,21 @@ public class SchematicRendererEntry implements AutoCloseable
 
     private boolean invalid;
 
-    private SchematicRendererEntry(BlockPos origin)
+    private SchematicRendererEntry(ChunkPos cp)
     {
         this.state = 0;
         this.addState(SchematicRenderState.EMPTY);
-        this.origin = origin;
+        this.origin = cp.getWorldPosition().immutable();
+        this.cp = cp;
+        this.boundingBox = null;
         this.chunkRenderData = SchematicChunkRenderData.EMPTY;
         this.schematicWorldView = null;
         this.clientWorldView = null;
     }
 
-    public static SchematicRendererEntry create(final BlockPos origin)
+    public static SchematicRendererEntry create(final ChunkPos cp)
     {
-        return new SchematicRendererEntry(origin);
+        return new SchematicRendererEntry(cp);
     }
 
     public void addState(final SchematicRenderState state)
@@ -83,6 +88,11 @@ public class SchematicRendererEntry implements AutoCloseable
         this.clientWorldView = new ChunkCacheSchematic(level, level, this.origin(), 2);
     }
 
+    public boolean needsWorldView()
+    {
+        return this.schematicWorldView == null;
+    }
+
     public BlockPos origin()
     {
         return this.origin;
@@ -90,7 +100,20 @@ public class SchematicRendererEntry implements AutoCloseable
 
     public ChunkPos cp()
     {
-        return ChunkPos.containing(this.origin());
+        return this.cp;
+    }
+
+    public AABB bb()
+    {
+        if (this.boundingBox == null)
+        {
+            int x = this.origin.getX();
+            int y = this.origin.getY();
+            int z = this.origin.getZ();
+            this.boundingBox = new AABB(x, y, z, x + 16, y + this.schematicWorldView.getHeight(), z + 16);
+        }
+
+        return this.boundingBox;
     }
 
     public ChunkCacheSchematic schematicWorldView()

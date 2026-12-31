@@ -12,6 +12,7 @@ import net.minecraft.world.phys.Vec3;
 
 import fi.dy.masa.malilib.util.position.IntBoundingBox;
 import fi.dy.masa.malilib.util.position.LayerRange;
+import fi.dy.masa.malilib.util.position.Vec3d;
 import fi.dy.masa.litematica.data.DataManager;
 import fi.dy.masa.litematica.render.IWorldSchematicRenderer;
 import fi.dy.masa.litematica.render.schematic.cache.SchematicRendererBufferPack;
@@ -28,21 +29,21 @@ import fi.dy.masa.litematica.world.WorldSchematic;
 
 @Experimental
 @Deprecated
-public class RenderSchematicDaemonRebuildTask extends RenderSchematicDaemonTask
+public class SchematicDaemonRenderTaskRebuild extends SchematicDaemonRenderTask
 {
     private final Runnable task;
     private final IWorldSchematicRenderer worldRenderer;
-    private final Vec3 cameraPos;
+    private final Vec3d cameraPos;
     private final List<IntBoundingBox> boxes;
     private final SchematicRendererEntry entry;
     private final SchematicRendererBufferPack pack;
     private final ProfilerFiller profiler;
 
-    protected RenderSchematicDaemonRebuildTask(Supplier<WorldSchematic> worldSupplier,
-                                               IWorldSchematicRenderer worldRenderer,
-                                               SchematicRendererEntry entry,
-                                               Vec3 cameraPos, List<IntBoundingBox> boxes,
-                                               ProfilerFiller profiler)
+    public SchematicDaemonRenderTaskRebuild(Supplier<WorldSchematic> worldSupplier,
+                                            IWorldSchematicRenderer worldRenderer,
+                                            SchematicRendererEntry entry,
+                                            Vec3d cameraPos, List<IntBoundingBox> boxes,
+                                            ProfilerFiller profiler)
     {
         super(worldSupplier, entry.cp());
         this.task = this.buildTask();
@@ -65,7 +66,7 @@ public class RenderSchematicDaemonRebuildTask extends RenderSchematicDaemonTask
     {
         return () ->
         {
-            if (this.boxes.isEmpty()) { return; }
+            if (this.boxes.isEmpty() || this.entry.isInvalid()) { return; }
             if (this.entry.needsRebuild() || this.entry.needsImmediateRebuild())
             {
                 this.entry.rebuildWorldView(SchematicWorldHandler.getSchematicWorld());

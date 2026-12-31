@@ -1,6 +1,7 @@
 package fi.dy.masa.litematica.render;
 
 import java.util.List;
+import org.jetbrains.annotations.ApiStatus;
 import org.joml.Matrix4fc;
 import org.jspecify.annotations.Nullable;
 
@@ -33,13 +34,14 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
 
-import fi.dy.masa.litematica.render.schematic.*;
+import fi.dy.masa.litematica.render.schematic.SchematicRenderState;
 import fi.dy.masa.litematica.render.schematic.block.BlockModelRendererSchematic;
 import fi.dy.masa.litematica.render.schematic.block.FluidModelRendererSchematic;
 import fi.dy.masa.litematica.render.schematic.block.IBlockOutputSchematic;
 import fi.dy.masa.litematica.render.schematic.block.IFluidOutputSchematic;
 import fi.dy.masa.litematica.render.schematic.entry.SchematicRendererEntryCache;
 import fi.dy.masa.litematica.render.schematic.upload.ChunkRenderGpuDispatcher;
+import fi.dy.masa.litematica.render.schematic.upload.SchematicChunkGpuDispatcher;
 import fi.dy.masa.litematica.render.uniform.LegacyTerrainFixUniform;
 import fi.dy.masa.litematica.util.invoker.IEntityHitboxDebugRendererInvoker;
 import fi.dy.masa.litematica.world.ChunkSchematicState;
@@ -71,7 +73,11 @@ public interface IWorldSchematicRenderer
 
 	ChunkRenderGpuDispatcher getChunkRendererGpuDispatcher();
 
-	SchematicRendererEntryCache getChunkRenderSchematicCache();
+	@ApiStatus.Experimental
+	SchematicRendererEntryCache getRendererEntryCache();
+
+	@ApiStatus.Experimental
+	SchematicChunkGpuDispatcher getGpuDispatcher();
 
 	BlockEntityRenderDispatcher getBlockEntityRenderer();
 

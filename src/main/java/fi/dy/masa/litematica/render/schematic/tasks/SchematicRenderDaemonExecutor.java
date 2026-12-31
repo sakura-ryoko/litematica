@@ -9,7 +9,7 @@ import fi.dy.masa.litematica.Litematica;
 
 @Experimental
 @Deprecated
-public class RenderSchematicDaemonExecutor implements IThreadDaemonExecutor<AbstractRenderSchematicTask>
+public class SchematicRenderDaemonExecutor implements IThreadDaemonExecutor<AbstractSchematicRenderTask>
 {
     private final AtomicBoolean running = new AtomicBoolean(true);
     private final AtomicBoolean paused = new AtomicBoolean(false);
@@ -19,12 +19,12 @@ public class RenderSchematicDaemonExecutor implements IThreadDaemonExecutor<Abst
     private long lastTaskTime;
     private long ticks;
 
-    public RenderSchematicDaemonExecutor()
+    public SchematicRenderDaemonExecutor()
     {
         this(1800000L);  // 30 min
     }
 
-    public RenderSchematicDaemonExecutor(long sleepTime)
+    public SchematicRenderDaemonExecutor(long sleepTime)
     {
         this.sleepTime = MathUtils.clamp(sleepTime, 60000L, Long.MAX_VALUE); // 1 min
         this.sleepDelay = 0.75F;        // <1-second sleep delay (Must not be < 1/2 the tick rate)
@@ -47,7 +47,7 @@ public class RenderSchematicDaemonExecutor implements IThreadDaemonExecutor<Abst
     @Override
     public void start()
     {
-        if (RenderSchematicDaemonHandler.INSTANCE.isForceStop())
+        if (SchematicRenderDaemonHandler.INSTANCE.isForceStop())
         {
             this.stop();
             return;
@@ -88,7 +88,7 @@ public class RenderSchematicDaemonExecutor implements IThreadDaemonExecutor<Abst
     @Override
     public void resume()
     {
-        if (RenderSchematicDaemonHandler.INSTANCE.isForceStop())
+        if (SchematicRenderDaemonHandler.INSTANCE.isForceStop())
         {
             this.stop();
             return;
@@ -126,13 +126,13 @@ public class RenderSchematicDaemonExecutor implements IThreadDaemonExecutor<Abst
     @Override
     public String getName()
     {
-        return RenderSchematicDaemonHandler.INSTANCE.getName();
+        return SchematicRenderDaemonHandler.INSTANCE.getName();
     }
 
     @Override
     public boolean hasTasks()
     {
-        return RenderSchematicDaemonHandler.INSTANCE.hasActiveTasks();
+        return SchematicRenderDaemonHandler.INSTANCE.hasActiveTasks();
     }
 
     @Override
@@ -140,7 +140,7 @@ public class RenderSchematicDaemonExecutor implements IThreadDaemonExecutor<Abst
     {
         if (!this.isCorrectThread()) { return; }
 
-        if (RenderSchematicDaemonHandler.INSTANCE.isForceStop())
+        if (SchematicRenderDaemonHandler.INSTANCE.isForceStop())
         {
             this.stop();
             return;
@@ -166,7 +166,7 @@ public class RenderSchematicDaemonExecutor implements IThreadDaemonExecutor<Abst
                 // calls this.resume() when sleep is interrupt() or times out.
             }
 
-            if (RenderSchematicDaemonHandler.INSTANCE.isForceStop())
+            if (SchematicRenderDaemonHandler.INSTANCE.isForceStop())
             {
                 this.stop();
                 return;
@@ -183,7 +183,7 @@ public class RenderSchematicDaemonExecutor implements IThreadDaemonExecutor<Abst
 
         try
         {
-            AbstractRenderSchematicTask task = this.takeNextTask();
+            AbstractSchematicRenderTask task = this.takeNextTask();
 
             if (task != null)
             {
@@ -216,13 +216,13 @@ public class RenderSchematicDaemonExecutor implements IThreadDaemonExecutor<Abst
         return (System.currentTimeMillis() - this.lastTaskTime) > (this.sleepDelay * 1000L);
     }
 
-    private AbstractRenderSchematicTask takeNextTask() throws InterruptedException
+    private AbstractSchematicRenderTask takeNextTask() throws InterruptedException
     {
-        return RenderSchematicDaemonHandler.INSTANCE.getNextTask();
+        return SchematicRenderDaemonHandler.INSTANCE.getNextTask();
     }
 
     @Override
-    public void processTask(AbstractRenderSchematicTask task) throws InterruptedException
+    public void processTask(AbstractSchematicRenderTask task) throws InterruptedException
     {
         task.run();
     }

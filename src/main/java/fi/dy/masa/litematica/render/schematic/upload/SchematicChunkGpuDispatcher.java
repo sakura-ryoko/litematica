@@ -5,7 +5,7 @@ import jdk.jfr.Experimental;
 
 @Experimental
 @Deprecated
-public class SchematicChunkGpuDispatcher
+public class SchematicChunkGpuDispatcher implements AutoCloseable
 {
     private final ConcurrentHashMap<Long, SchematicChunkGpuUploader> uploaders;
 
@@ -38,7 +38,9 @@ public class SchematicChunkGpuDispatcher
                 remove.destroy();
             }
         }
-        catch (Exception ignored) {}
+        catch (Exception ignored)
+        {
+        }
     }
 
     public void destroy()
@@ -52,5 +54,11 @@ public class SchematicChunkGpuDispatcher
         }
 
         this.uploaders.clear();
+    }
+
+    @Override
+    public void close() throws Exception
+    {
+        this.destroy();
     }
 }

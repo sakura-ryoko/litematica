@@ -21,18 +21,20 @@ import fi.dy.masa.litematica.config.Configs;
 
 @Experimental
 @Deprecated
-public class RenderSchematicDaemonHandler implements IThreadDaemonHandler<AbstractRenderSchematicTask>
+public class SchematicRenderDaemonHandler implements IThreadDaemonHandler<AbstractSchematicRenderTask>
 {
-    public static final RenderSchematicDaemonHandler INSTANCE = new RenderSchematicDaemonHandler();
+    public static final SchematicRenderDaemonHandler INSTANCE = new SchematicRenderDaemonHandler();
     public static final int MIN_PLATFORM_THREADS = 1;                       // The hard min limit of usable Threads
     public static final int MAX_PLATFORM_THREADS = calculateMaxThreads();   // The hard max limit of usable Threads
     private static final float TASK_INTERVAL = 1.50F;                       // The amount of time in between task check updates
+    private static final int MAX_DEFERRED_CAP = 850;                        // The approx amount of tasks that can be queued before they are deferred for each task interval
     private boolean useVirtual = false;
     private final String namePrefix = Reference.MOD_NAME+" Render Schematic";
     private int threadCount;
-    private final ConcurrentHashMap<String, ThreadExecutorPair<AbstractRenderSchematicTask>> threadMap;
-    private final LinkedBlockingQueue<AbstractRenderSchematicTask> daemonQueue = new LinkedBlockingQueue<>();
-    private final LinkedBlockingQueue<AbstractRenderSchematicTask> vanillaQueue = new LinkedBlockingQueue<>();
+    private final ConcurrentHashMap<String, ThreadExecutorPair<AbstractSchematicRenderTask>> threadMap;
+    private final LinkedBlockingQueue<AbstractSchematicRenderTask> daemonQueue = new LinkedBlockingQueue<>();
+    private final LinkedBlockingQueue<AbstractSchematicRenderTask> deferredQueue = new LinkedBlockingQueue<>();
+    private final LinkedBlockingQueue<AbstractSchematicRenderTask> vanillaQueue = new LinkedBlockingQueue<>();
     private final ReentrantLock lock = new ReentrantLock();
     private long lastTick;
     private boolean processing = false;
@@ -53,7 +55,7 @@ public class RenderSchematicDaemonHandler implements IThreadDaemonHandler<Abstra
         return MathUtils.clamp(result, MIN_PLATFORM_THREADS, MAX_PLATFORM_THREADS);
     }
 
-    private RenderSchematicDaemonHandler()
+    private SchematicRenderDaemonHandler()
     {
         this.threadCount = MathUtils.max(MAX_PLATFORM_THREADS, MIN_PLATFORM_THREADS);
         this.threadMap = new ConcurrentHashMap<>(this.threadCount, 0.9f, 1);
@@ -75,7 +77,7 @@ public class RenderSchematicDaemonHandler implements IThreadDaemonHandler<Abstra
                 for (int i = 0; i < count; i++)
                 {
                     final String name = count > 1 ? this.namePrefix + " " + (i + 1) : this.namePrefix;
-                    this.threadMap.put(name, this.threadFactory(name, this.useVirtual, new RenderSchematicDaemonExecutor()));
+                    this.threadMap.put(name, this.threadFactory(name, this.useVirtual, new SchematicRenderDaemonExecutor()));
                 }
             }
             finally
@@ -89,6 +91,11 @@ public class RenderSchematicDaemonHandler implements IThreadDaemonHandler<Abstra
     public String getName()
     {
         return this.namePrefix;
+    }
+
+    private int getDeferredCap()
+    {
+        return MAX_DEFERRED_CAP;
     }
 
     private int getClampedThreadCount(final int count)
@@ -175,7 +182,7 @@ public class RenderSchematicDaemonHandler implements IThreadDaemonHandler<Abstra
 
         for (String key : keys)
         {
-            ThreadExecutorPair<AbstractRenderSchematicTask> pair = this.threadMap.get(key);
+            ThreadExecutorPair<AbstractSchematicRenderTask> pair = this.threadMap.get(key);
 
             try
             {
@@ -192,7 +199,7 @@ public class RenderSchematicDaemonHandler implements IThreadDaemonHandler<Abstra
                 try
                 {
                     // Terminated
-                    pair = this.threadFactory(key, this.useVirtual, new RenderSchematicDaemonExecutor());
+                    pair = this.threadFactory(key, this.useVirtual, new SchematicRenderDaemonExecutor());
                     pair.thread().start();
 
                     synchronized (this.threadMap)
@@ -221,7 +228,7 @@ public class RenderSchematicDaemonHandler implements IThreadDaemonHandler<Abstra
 
         for (String key : keys)
         {
-            ThreadExecutorPair<AbstractRenderSchematicTask> pair = this.threadMap.get(key);
+            ThreadExecutorPair<AbstractSchematicRenderTask> pair = this.threadMap.get(key);
 
             try
             {
@@ -251,14 +258,20 @@ public class RenderSchematicDaemonHandler implements IThreadDaemonHandler<Abstra
     }
 
     @Override
-    public synchronized void addTask(AbstractRenderSchematicTask newTask)
+    public synchronized void addTask(AbstractSchematicRenderTask newTask)
     {
+        if (this.checkIfTasksAreFull())
+        {
+            this.addDeferredTask(newTask);
+            return;
+        }
+
         final boolean empty = this.getTaskCount() == 0;
 
         switch (newTask)
         {
-            case RenderSchematicDaemonTask st -> this.daemonQueue.offer(st);
-            case RenderSchematicVanillaTask ut -> this.vanillaQueue.offer(ut);
+            case SchematicDaemonRenderTask st -> this.daemonQueue.offer(st);
+            case SchematicVanillaRenderTask ut -> this.vanillaQueue.offer(ut);
             default -> throw new IllegalArgumentException("Unknown task type: " + newTask);
         }
 
@@ -275,13 +288,18 @@ public class RenderSchematicDaemonHandler implements IThreadDaemonHandler<Abstra
         this.processing = true;
     }
 
+    public synchronized void addDeferredTask(AbstractSchematicRenderTask task)
+    {
+        this.deferredQueue.offer(task);
+    }
+
     @Override
-    public synchronized AbstractRenderSchematicTask getNextTask()
+    public synchronized AbstractSchematicRenderTask getNextTask()
     {
         return this.getNextDaemonTask();
     }
 
-    public synchronized AbstractRenderSchematicTask getNextDaemonTask()
+    public synchronized AbstractSchematicRenderTask getNextDaemonTask()
     {
         if (!this.daemonQueue.isEmpty())
         {
@@ -291,7 +309,7 @@ public class RenderSchematicDaemonHandler implements IThreadDaemonHandler<Abstra
         return null;
     }
 
-    public synchronized AbstractRenderSchematicTask getNextVanillaTask()
+    public synchronized AbstractSchematicRenderTask getNextVanillaTask()
     {
         if (!this.vanillaQueue.isEmpty())
         {
@@ -303,7 +321,7 @@ public class RenderSchematicDaemonHandler implements IThreadDaemonHandler<Abstra
 
     protected synchronized int getTaskCount()
     {
-        return this.daemonQueue.size() + this.vanillaQueue.size();
+        return this.daemonQueue.size() + this.vanillaQueue.size() + this.deferredQueue.size();
     }
 
     // Get any non-deferred tasks to be considered "active"
@@ -315,7 +333,7 @@ public class RenderSchematicDaemonHandler implements IThreadDaemonHandler<Abstra
     @Override
     public synchronized boolean hasTasks()
     {
-        return !this.daemonQueue.isEmpty() && !this.vanillaQueue.isEmpty();
+        return !this.daemonQueue.isEmpty() && !this.vanillaQueue.isEmpty() || !this.deferredQueue.isEmpty();
     }
 
     @Override
@@ -324,9 +342,41 @@ public class RenderSchematicDaemonHandler implements IThreadDaemonHandler<Abstra
         return MathUtils.floor(TASK_INTERVAL * 1000L);
     }
 
+    private boolean checkIfTasksAreFull()
+    {
+        final int threadCount = this.threadMap.size();
+        final int total = this.daemonQueue.size();
+        final int calc = MathUtils.clamp((threadCount / 2), 1, threadCount) * this.getDeferredCap();
+        return total >= calc && total > 0;
+    }
+
     protected boolean allDone()
     {
-        return this.daemonQueue.isEmpty() && this.vanillaQueue.isEmpty();
+        if (this.daemonQueue.isEmpty() && this.vanillaQueue.isEmpty())
+        {
+            if (!this.deferredQueue.isEmpty())
+            {
+                this.fillDeferredTasks();
+                return false;
+            }
+
+            return true;
+        }
+
+        return false;
+    }
+
+    private void fillDeferredTasks()
+    {
+        int cap = this.getDeferredCap();
+        int total = 0;
+        AbstractSchematicRenderTask task;
+
+        while (total < cap && (task = this.deferredQueue.poll()) != null)
+        {
+            this.addTask(task);
+            total++;
+        }
     }
 
     public void drainRenderThreadQueue()
@@ -335,7 +385,7 @@ public class RenderSchematicDaemonHandler implements IThreadDaemonHandler<Abstra
         {
             while (this.hasAnyVanillaTasks())
             {
-                AbstractRenderSchematicTask task = this.getNextVanillaTask();
+                AbstractSchematicRenderTask task = this.getNextVanillaTask();
 
                 if (task != null)
                 {
@@ -345,7 +395,7 @@ public class RenderSchematicDaemonHandler implements IThreadDaemonHandler<Abstra
                     }
                     catch (Exception e)
                     {
-                        Litematica.LOGGER.error("drainMainThreadQueue: Exception while running task [{}, {}]; {}", task.cx(), task.cz(), e.getLocalizedMessage());
+                        Litematica.LOGGER.error("drainRenderThreadQueue: Exception while running task [{}, {}]; {}", task.cx(), task.cz(), e.getLocalizedMessage());
                     }
                 }
             }
@@ -392,7 +442,7 @@ public class RenderSchematicDaemonHandler implements IThreadDaemonHandler<Abstra
 
             for (String key : keySet)
             {
-                ThreadExecutorPair<AbstractRenderSchematicTask> pair = this.threadMap.get(key);
+                ThreadExecutorPair<AbstractSchematicRenderTask> pair = this.threadMap.get(key);
 
                 try
                 {
@@ -405,7 +455,7 @@ public class RenderSchematicDaemonHandler implements IThreadDaemonHandler<Abstra
                     try
                     {
                         // Terminated (Replace)
-                        pair = this.threadFactory(key, this.useVirtual, new RenderSchematicDaemonExecutor());
+                        pair = this.threadFactory(key, this.useVirtual, new SchematicRenderDaemonExecutor());
                         pair.thread().start();
 
                         synchronized (this.threadMap)
@@ -433,6 +483,11 @@ public class RenderSchematicDaemonHandler implements IThreadDaemonHandler<Abstra
         this.vanillaQueue.removeIf(task -> task.cx() == x && task.cz() == z);
     }
 
+    protected void removeDeferredTasksFor(int x, int z)
+    {
+        this.deferredQueue.removeIf(task -> task.cx() == x && task.cz() == z);
+    }
+
     public boolean hasAnyDaemonTasksFor(ChunkPos pos)
     {
         return this.hasAnyDaemonTasksFor(pos.x(), pos.z());
@@ -453,9 +508,19 @@ public class RenderSchematicDaemonHandler implements IThreadDaemonHandler<Abstra
         return this.vanillaQueue.stream().anyMatch(task -> (task.cx() == cx && task.cz() == cz));
     }
 
+    public synchronized boolean hasAnyDeferredTasksFor(int cx, int cz)
+    {
+        return this.deferredQueue.stream().anyMatch(task -> (task.cx() == cx && task.cz() == cz));
+    }
+
+    public synchronized boolean hasAnyTasksFor(int cx, int cz)
+    {
+        return this.hasAnyDaemonTasksFor(cx, cz) || this.hasAnyVanillaTasksFor(cx, cz) || this.hasAnyDeferredTasksFor(cx, cz);
+    }
+
     public boolean hasAnyTasks()
     {
-        return this.hasAnyDaemonTasks() || this.hasAnyVanillaTasks();
+        return this.hasAnyDaemonTasks() || this.hasAnyVanillaTasks() || this.hasAnyDeferredTasks();
     }
 
     public boolean hasAnyDaemonTasks()
@@ -468,10 +533,16 @@ public class RenderSchematicDaemonHandler implements IThreadDaemonHandler<Abstra
         return !this.vanillaQueue.isEmpty();
     }
 
-    protected void removeAllTasksFor(int cx, int cz)
+    public boolean hasAnyDeferredTasks()
+    {
+        return !this.deferredQueue.isEmpty();
+    }
+
+    public void removeAllTasksFor(int cx, int cz)
     {
         this.removeDaemonTasksFor(cx, cz);
         this.removeVanillaTasksFor(cx, cz);
+        this.removeDeferredTasksFor(cx, cz);
     }
 
     protected void removeAllDaemonTasks()
@@ -490,19 +561,29 @@ public class RenderSchematicDaemonHandler implements IThreadDaemonHandler<Abstra
         }
     }
 
+    protected void removeAllDeferredTasks()
+    {
+        synchronized (this.deferredQueue)
+        {
+            this.deferredQueue.clear();
+        }
+    }
+
     public void clearAllTasks()
     {
         this.removeAllDaemonTasks();
         this.removeAllVanillaTasks();
+        this.removeAllDeferredTasks();
         this.processing = false;
     }
 
     public String getDebugString()
     {
-        return String.format("T: %02d dQ: %03d vQ: %03d",
+        return String.format("T: %02d dQ: %03d vQ: %03d DF: %03d",
                              this.threadMap.size(),
                              this.daemonQueue.size(),
-                             this.vanillaQueue.size()
+                             this.vanillaQueue.size(),
+                             this.deferredQueue.size()
         );
     }
 
