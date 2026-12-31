@@ -47,6 +47,7 @@
         "model.IMixinMinecraft",
         "model.IMixinModelManager",
         "model.MixinBlockStateDefinitions",
+        "network.MixinCarpetClientNetworkHandler",
         "network.MixinClientCommonPacketListenerImpl",
         "network.MixinClientPacketListener",
         "render.IMixinGameRenderer",
