@@ -48,6 +48,20 @@ public class InventoryUtils
 {
     private static final List<Integer> PICK_BLOCKABLE_SLOTS = new ArrayList<>();
     private static int nextPickSlotIndex;
+    private static long lastBlockPickTime;
+    private static boolean hasBlockPickTime;
+
+    private static void markBlockPicked()
+    {
+        lastBlockPickTime = System.nanoTime();
+        hasBlockPickTime = true;
+    }
+
+    public static boolean isBlockPickDelayActive()
+    {
+        return hasBlockPickTime && System.nanoTime() - lastBlockPickTime <
+                Configs.Generic.EASY_PLACE_PICK_DELAY.getIntegerValue() * 1_000_000L;
+    }
     private static Pair<BlockPos, InventoryOverlayContext> lastBlockEntityContext = null;
 
     public static void setPickBlockableSlots(String configStr)
@@ -239,6 +253,89 @@ public class InventoryUtils
 		}
 	}
 
+    private static boolean matchesBlockPick(ItemStack candidate, ItemStack reference)
+    {
+        if (candidate.isEmpty() || reference.isEmpty())
+        {
+            return false;
+        }
+        return Configs.Generic.PICK_BLOCK_IGNORE_NBT.getBooleanValue()
+                ? ItemStack.isSameItem(candidate, reference)
+                : ItemStack.isSameItemSameComponents(candidate, reference);
+    }
+
+    private static int findBlockPickSlot(Inventory inventory, ItemStack stack)
+    {
+        if (!Configs.Generic.PICK_BLOCK_IGNORE_NBT.getBooleanValue())
+        {
+            return inventory.findSlotMatchingItem(stack);
+        }
+
+        for (int slot = 0; slot < 36; ++slot)
+        {
+            if (matchesBlockPick(inventory.getItem(slot), stack))
+            {
+                return slot;
+            }
+        }
+        return -1;
+    }
+
+    public static InteractionHand getBlockPickHand(Player player, ItemStack stack)
+    {
+        if (matchesBlockPick(player.getMainHandItem(), stack))
+        {
+            return InteractionHand.MAIN_HAND;
+        }
+        if (player.getMainHandItem().isEmpty() && matchesBlockPick(player.getOffhandItem(), stack))
+        {
+            return InteractionHand.OFF_HAND;
+        }
+        return null;
+    }
+
+    private static void selectBlockPickSlot(int slot, Minecraft mc)
+    {
+        Player player = mc.player;
+        if (player == null || mc.gameMode == null || slot < 0 || slot >= 36)
+        {
+            return;
+        }
+
+        Inventory inventory = player.getInventory();
+        if (Inventory.isHotbarSlot(slot))
+        {
+            if (inventory.getSelectedSlot() != slot)
+            {
+                inventory.setSelectedSlot(slot);
+                markBlockPicked();
+            }
+            return;
+        }
+        if (player.containerMenu != player.inventoryMenu)
+        {
+            return;
+        }
+
+        int hotbarSlot = getEmptyPickBlockableHotbarSlot(inventory);
+        if (hotbarSlot == -1)
+        {
+            hotbarSlot = getPickBlockTargetSlot(player);
+        }
+        if (hotbarSlot == -1)
+        {
+            InfoUtils.showGuiOrInGameMessage(MessageType.WARNING, "litematica.message.warn.pickblock.no_suitable_slot_found");
+            return;
+        }
+
+        // Swap the actual slot to preserve server-added components.
+        mc.gameMode.handleContainerInput(player.inventoryMenu.containerId, slot, hotbarSlot,
+                ContainerInput.SWAP, player);
+        inventory.setSelectedSlot(hotbarSlot);
+        markBlockPicked();
+        EasyPlaceUtils.setEasyPlaceLastPickBlockTime();
+    }
+
     public static void schematicWorldPickBlock(ItemStack stack, BlockPos pos,
                                                Level schematicWorld, Minecraft mc)
     {
@@ -265,21 +362,26 @@ public class InventoryUtils
                     //stack.set(DataComponentTypes.LORE, new LoreComponent(ImmutableList.of(Text.of("(+NBT)"))));
                 }
 
+                int previousSlot = inv.getSelectedSlot();
+                ItemStack previousHand = mc.player.getMainHandItem().copy();
                 setPickedItemToHand(stack, mc);
+                if (previousSlot != inv.getSelectedSlot() ||
+                        !ItemStack.isSameItemSameComponents(previousHand, mc.player.getMainHandItem()))
+                {
+                    markBlockPicked();
+                }
                 mc.gameMode.handleCreativeModeItemAdd(mc.player.getItemInHand(InteractionHand.MAIN_HAND), 36 + inv.getSelectedSlot());
 
                 //return true;
             }
             else
             {
-                int slot = inv.findSlotMatchingItem(stack);
-                boolean shouldPick = inv.getSelectedSlot() != slot;
-
-                if (shouldPick && slot != -1)
+                int slot = findBlockPickSlot(inv, stack);
+                if (slot != -1)
                 {
-                    setPickedItemToHand(stack, mc);
+                    selectBlockPickSlot(slot, mc);
                 }
-                else if (slot == -1 && Configs.Generic.PICK_BLOCK_SHULKERS.getBooleanValue())
+                else if (Configs.Generic.PICK_BLOCK_SHULKERS.getBooleanValue())
                 {
                     slot = findSlotWithBoxWithItem(mc.player.inventoryMenu, stack, false);
 
@@ -402,6 +504,18 @@ public class InventoryUtils
         return false;
     }
 
+    private static boolean containsBlockPickItem(ItemStack box, ItemStack reference)
+    {
+        for (ItemStack item : fi.dy.masa.malilib.util.InventoryUtils.getStoredItems(box))
+        {
+            if (matchesBlockPick(item, reference))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public static int findSlotWithBoxWithItem(AbstractContainerMenu container, ItemStack stackReference, boolean reverse)
     {
         final int startSlot = reverse ? container.slots.size() - 1 : 0;
@@ -414,7 +528,7 @@ public class InventoryUtils
             Slot slot = container.slots.get(slotNum);
 
             if ((isPlayerInv == false || fi.dy.masa.malilib.util.InventoryUtils.isRegularInventorySlot(slot.index, false)) &&
-                doesShulkerBoxContainItem(slot.getItem(), stackReference))
+                containsBlockPickItem(slot.getItem(), stackReference))
             {
                 return slot.index;
             }
