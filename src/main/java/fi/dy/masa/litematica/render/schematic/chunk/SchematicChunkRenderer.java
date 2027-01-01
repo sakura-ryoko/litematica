@@ -4,6 +4,9 @@ import jdk.jfr.Experimental;
 
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.VertexSorting;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.FluidModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
@@ -19,10 +22,7 @@ import net.minecraft.world.phys.Vec3;
 
 import fi.dy.masa.litematica.render.IWorldSchematicRenderer;
 import fi.dy.masa.litematica.render.schematic.AbstractSchematicRenderer;
-import fi.dy.masa.litematica.render.schematic.block.BlockModelRendererSchematic;
-import fi.dy.masa.litematica.render.schematic.block.FluidModelRendererSchematic;
-import fi.dy.masa.litematica.render.schematic.block.IBlockOutputSchematic;
-import fi.dy.masa.litematica.render.schematic.block.IFluidOutputSchematic;
+import fi.dy.masa.litematica.render.schematic.block.*;
 import fi.dy.masa.litematica.render.schematic.buffers.BufferBuilderSchematic;
 import fi.dy.masa.litematica.render.schematic.buffers.MeshDataSchematic;
 import fi.dy.masa.litematica.render.schematic.cache.SchematicRendererBufferPack;
@@ -112,17 +112,64 @@ public class SchematicChunkRenderer extends AbstractSchematicRenderer<SchematicC
             {
                 profiler.popPush("render_build_fluids");
                 final int offsetY = ((pos.getY() >> 4) << 4) - this.origin.getY();
-                worldRenderer.renderFluid(fluidRenderer, entry.schematicWorldView(), stateSchematic, fluidState, pos, fluidOutput, offsetY);
+                this.renderFluid(worldRenderer, fluidRenderer, entry.schematicWorldView(), stateSchematic, fluidState, pos, fluidOutput, offsetY, profiler);
             }
 
             if (stateSchematic.getRenderShape() == RenderShape.MODEL && this.settings.blocks())
             {
                 profiler.popPush("render_build_blocks");
-                worldRenderer.renderBlock(blockRenderer, entry.schematicWorldView(), stateSchematic, pos, offset, blockOutput);
+                this.renderBlock(worldRenderer, blockRenderer, entry.schematicWorldView(), stateSchematic, pos, offset, blockOutput, profiler);
             }
         }
 
         profiler.pop();
+    }
+
+    private void renderBlock(IWorldSchematicRenderer worldRenderer,
+                             BlockModelRendererSchematic renderer, BlockAndTintGetter world, BlockState state,
+                             BlockPos pos, Vec3 offset, IBlockOutputSchematic output,
+                             ProfilerFiller profiler)
+    {
+        try
+        {
+            profiler.push("render_block");
+            BlockStateModel model = worldRenderer.getModelForState(state);
+
+            if (model != null)
+            {
+                renderer.tessellateBlock(world, state, pos, offset, model, state.getSeed(pos), output);
+            }
+
+            profiler.pop();
+        }
+        catch (Throwable e)
+        {
+            LOGGER.error("renderBlock(): Exception rendering block at pos {} [{}]; {}", pos.toShortString(), state.toString(), e.getLocalizedMessage());
+        }
+    }
+
+    private void renderFluid(IWorldSchematicRenderer worldRenderer,
+                             FluidModelRendererSchematic renderer, BlockAndTintGetter world, BlockState blockState, FluidState fluidState,
+                             BlockPos pos, IFluidOutputSchematic output, float offsetY,
+                             ProfilerFiller profiler)
+    {
+        try
+        {
+            profiler.push("render_fluid");
+            FluidModel model = BlockModelCacheSchematic.INSTANCE.fetchFluidModel(fluidState);   // Pre-Fetch
+
+            if (model != null)
+            {
+                renderer.setYOffset(offsetY);
+                renderer.tesselateSchematic(world, pos, output, blockState, fluidState);
+            }
+
+            profiler.pop();
+        }
+        catch (Throwable e)
+        {
+            LOGGER.error("renderFluid(): Exception rendering fluid at pos {} [{}]; {}", pos.toShortString(), fluidState.toString(), e.getLocalizedMessage());
+        }
     }
 
     private void addBlockEntity(IWorldSchematicRenderer worldRenderer, BlockState state, BlockPos pos, SchematicRendererEntry entry, SchematicChunkRenderData data)

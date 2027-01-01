@@ -39,6 +39,8 @@ import fi.dy.masa.litematica.render.schematic.block.BlockModelRendererSchematic;
 import fi.dy.masa.litematica.render.schematic.block.FluidModelRendererSchematic;
 import fi.dy.masa.litematica.render.schematic.block.IBlockOutputSchematic;
 import fi.dy.masa.litematica.render.schematic.block.IFluidOutputSchematic;
+import fi.dy.masa.litematica.render.schematic.draw.SchematicRenderBatchDraw;
+import fi.dy.masa.litematica.render.schematic.entity.SchematicEntityDispatcher;
 import fi.dy.masa.litematica.render.schematic.entry.SchematicRendererEntryCache;
 import fi.dy.masa.litematica.render.schematic.upload.ChunkRenderGpuDispatcher;
 import fi.dy.masa.litematica.render.schematic.upload.SchematicChunkGpuDispatcher;
@@ -74,10 +76,28 @@ public interface IWorldSchematicRenderer
 	ChunkRenderGpuDispatcher getChunkRendererGpuDispatcher();
 
 	@ApiStatus.Experimental
-	SchematicRendererEntryCache getRendererEntryCache();
+	default SchematicRendererEntryCache getRendererEntryCache()
+	{
+		throw new UnsupportedOperationException("Method is only used by The Experimental World Renderer Schematic");
+	}
 
 	@ApiStatus.Experimental
-	SchematicChunkGpuDispatcher getGpuDispatcher();
+	default SchematicChunkGpuDispatcher getGpuDispatcher()
+	{
+		throw new UnsupportedOperationException("Method is only used by The Experimental World Renderer Schematic");
+	}
+
+	@ApiStatus.Experimental
+	default SchematicEntityDispatcher getEntityDispatcher()
+	{
+		throw new UnsupportedOperationException("Method is only used by The Experimental World Renderer Schematic");
+	}
+
+	@ApiStatus.Experimental
+	default SchematicRenderBatchDraw getBatchDraw()
+	{
+		throw new UnsupportedOperationException("Method is only used by The Experimental World Renderer Schematic");
+	}
 
 	BlockEntityRenderDispatcher getBlockEntityRenderer();
 

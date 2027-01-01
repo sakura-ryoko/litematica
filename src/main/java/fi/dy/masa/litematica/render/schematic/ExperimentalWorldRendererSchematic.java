@@ -1,8 +1,9 @@
 package fi.dy.masa.litematica.render.schematic;
 
-import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import java.util.OptionalDouble;
 import com.google.common.collect.ImmutableList;
 import jdk.jfr.Experimental;
 import org.apache.logging.log4j.Logger;
@@ -15,15 +16,12 @@ import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.renderpearl.api.textures.AddressMode;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.renderpearl.api.textures.GpuSampler;
-import net.minecraft.SharedConstants;
 import net.minecraft.client.Camera;
-import net.minecraft.client.CameraType;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelTargetBundle;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
-import net.minecraft.client.renderer.block.FluidModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
@@ -50,15 +48,14 @@ import net.minecraft.world.phys.Vec3;
 import fi.dy.masa.malilib.gui.Message;
 import fi.dy.masa.malilib.util.EntityUtils;
 import fi.dy.masa.malilib.util.InfoUtils;
-import fi.dy.masa.malilib.util.position.IntBoundingBox;
 import fi.dy.masa.malilib.util.position.Vec3d;
 import fi.dy.masa.litematica.Litematica;
 import fi.dy.masa.litematica.compat.iris.IrisCompat;
 import fi.dy.masa.litematica.config.Configs;
-import fi.dy.masa.litematica.data.DataManager;
 import fi.dy.masa.litematica.render.IWorldSchematicRenderer;
 import fi.dy.masa.litematica.render.schematic.block.*;
 import fi.dy.masa.litematica.render.schematic.draw.SchematicRenderBatchDraw;
+import fi.dy.masa.litematica.render.schematic.entity.SchematicEntityDispatcher;
 import fi.dy.masa.litematica.render.schematic.entry.SchematicRendererEntry;
 import fi.dy.masa.litematica.render.schematic.entry.SchematicRendererEntryCache;
 import fi.dy.masa.litematica.render.schematic.tasks.*;
@@ -66,7 +63,6 @@ import fi.dy.masa.litematica.render.schematic.upload.ChunkRenderGpuDispatcher;
 import fi.dy.masa.litematica.render.schematic.upload.SchematicChunkGpuDispatcher;
 import fi.dy.masa.litematica.render.schematic.upload.SchematicChunkGpuUploader;
 import fi.dy.masa.litematica.render.uniform.LegacyTerrainFixUniform;
-import fi.dy.masa.litematica.schematic.placement.SchematicPlacementManager;
 import fi.dy.masa.litematica.util.invoker.IEntityHitboxDebugRendererInvoker;
 import fi.dy.masa.litematica.world.ChunkSchematicState;
 import fi.dy.masa.litematica.world.WorldSchematic;
@@ -81,15 +77,14 @@ public class ExperimentalWorldRendererSchematic implements IWorldSchematicRender
     private ProfilerFiller profiler;
     private final SchematicRendererEntryCache entryCache;
     private final SchematicChunkGpuDispatcher gpuDispatcher;
+    private final SchematicEntityDispatcher entityDispatcher;
     private final SchematicRenderBatchDraw batchDraw;
     private SchematicRenderState schematicRenderState;
     private CameraRenderState lastCameraState;
-    private GpuBufferSlice vanillaFogBuffer;
+//    private GpuBufferSlice vanillaFogBuffer;
     private GpuSampler gpuSampler;
     private Vec3d lastCameraChunkUpdatePos;
     private Vec3d lastTranslucentSortPos;
-    private ConcurrentHashMap<Vec3, UUID> lastRenderedEntities;
-    private CopyOnWriteArrayList<BlockPos> lastRenderedBlockEntities;
     private int renderDistanceChunks;
     private boolean needsUpdate;
 
@@ -100,14 +95,13 @@ public class ExperimentalWorldRendererSchematic implements IWorldSchematicRender
         this.profiler = null;
         this.entryCache = new SchematicRendererEntryCache();
         this.gpuDispatcher = new SchematicChunkGpuDispatcher();
+        this.entityDispatcher = new SchematicEntityDispatcher();
         this.batchDraw = new SchematicRenderBatchDraw();
         this.lastCameraState = null;
-        this.vanillaFogBuffer = null;
+//        this.vanillaFogBuffer = null;
         this.gpuSampler = null;
         this.lastCameraChunkUpdatePos = Vec3d.ZERO;
         this.lastTranslucentSortPos = Vec3d.ZERO;
-        this.lastRenderedEntities = new ConcurrentHashMap<>();
-        this.lastRenderedBlockEntities = new CopyOnWriteArrayList<>();
         this.renderDistanceChunks = -1;
         this.needsUpdate = false;
     }
@@ -127,13 +121,22 @@ public class ExperimentalWorldRendererSchematic implements IWorldSchematicRender
     @Override
     public String getDebugInfoRenders()
     {
-        return "";
+        final int cTotal = this.entryCache.size();
+        final int cGpuTotal = this.gpuDispatcher.size();
+        final int cRendered = this.entryCache.getCompiledAndUploadedChunks().size();
+
+        return String.format("C: %02d/%02d gU: %02d, %sD: %02d, %s [Experimental]",
+                             cRendered, cTotal, cGpuTotal,
+                             this.mc.smartCull ? "(s) " : "",
+                             this.renderDistanceChunks,
+                             SchematicRenderDaemonHandler.INSTANCE.getDebugString()
+        );
     }
 
     @Override
     public String getDebugInfoEntities()
     {
-        return "";
+        return this.entityDispatcher.debugInfo();
     }
 
     @Override
@@ -164,6 +167,18 @@ public class ExperimentalWorldRendererSchematic implements IWorldSchematicRender
     public SchematicChunkGpuDispatcher getGpuDispatcher()
     {
         return this.gpuDispatcher;
+    }
+
+    @Override
+    public SchematicEntityDispatcher getEntityDispatcher()
+    {
+        return this.entityDispatcher;
+    }
+
+    @Override
+    public SchematicRenderBatchDraw getBatchDraw()
+    {
+        return this.batchDraw;
     }
 
     @Override
@@ -198,7 +213,7 @@ public class ExperimentalWorldRendererSchematic implements IWorldSchematicRender
     @Override
     public void setWorldAndLoadRenderers(@Nullable WorldSchematic worldSchematic)
     {
-        //        LOGGER.error("[WorldRenderer] setWorldAndLoadRenderers()");
+//        LOGGER.error("[WorldRenderer] setWorldAndLoadRenderers()");
         this.lastCameraChunkUpdatePos = Vec3d.ZERO;
         //this.renderManager.setWorld(worldClientIn);
         this.world = worldSchematic;
@@ -223,7 +238,7 @@ public class ExperimentalWorldRendererSchematic implements IWorldSchematicRender
         this.entryCache.stopAllUpdates();
         this.batchDraw.reset();
         this.clearWorldRenderStates();
-        this.vanillaFogBuffer = null;
+//        this.vanillaFogBuffer = null;
         this.profiler = null;
     }
 
@@ -232,6 +247,7 @@ public class ExperimentalWorldRendererSchematic implements IWorldSchematicRender
     {
         if (this.hasWorld())
         {
+//            LOGGER.warn("[WorldRenderer] loadRenderers()");
             if (this.profiler == null && profiler != null)
             {
                 this.profiler = profiler;
@@ -283,10 +299,13 @@ public class ExperimentalWorldRendererSchematic implements IWorldSchematicRender
     public void setupTerrain(Camera camera, Frustum frustum, int frameCount, boolean playerSpectator, ProfilerFiller profiler)
     {
 //        LOGGER.warn("[WorldRenderer] setupTerrain()");
-        if (this.mc.player == null) { return; }
+        if (this.mc.player == null)
+        {
+            return;
+        }
         this.profiler = profiler;
 
-        this.getProfiler().push("setup_terrain");
+        profiler.push("setup_terrain");
         final boolean loadAll = Configs.Generic.LOAD_ENTIRE_SCHEMATICS.getBooleanValue();
         final int maxRange = loadAll ? 256 : this.mc.options.renderDistance().get() + 2;
 
@@ -295,7 +314,7 @@ public class ExperimentalWorldRendererSchematic implements IWorldSchematicRender
             this.loadRenderers(profiler);
         }
 
-        this.getProfiler().popPush("setup_camera");
+        profiler.popPush("setup_camera");
         CameraRenderState vanillaState = this.mc.gameRenderer.gameRenderState().levelRenderState.cameraRenderState;
         if (this.lastCameraState == null)
         {
@@ -320,7 +339,7 @@ public class ExperimentalWorldRendererSchematic implements IWorldSchematicRender
 
         final Vec3d cameraPos = Vec3d.of(camera.position());
 
-        this.getProfiler().popPush("culling");
+        profiler.popPush("culling");
         BlockPos viewPos = BlockPos.containing(cameraPos.x, cameraPos.y + (double) entity.getEyeHeight(), cameraPos.z);
         final int renderDistance = loadAll ? maxRange : this.mc.options.renderDistance().get() + 2;
         ChunkPos viewChunk = ChunkPos.containing(viewPos);
@@ -339,16 +358,16 @@ public class ExperimentalWorldRendererSchematic implements IWorldSchematicRender
         this.lastCameraState.xRot = camera.xRot();
         this.lastCameraState.yRot = camera.yRot();
 
-        this.getProfiler().popPush("update");
+        profiler.popPush("update");
         if (this.needsUpdate)
         {
             SchematicRenderDaemonHandler.INSTANCE.addTask(
-                    new SchematicDaemonRenderTaskSetupTerrain(() -> this.world, this, frustum, cameraPos, viewPos, viewChunk, renderDistance, this.getProfiler())
+                    new SchematicDaemonRenderTaskSetupTerrain(() -> this.world, this, frustum, cameraPos, viewPos, viewChunk, renderDistance, profiler)
             );
             this.needsUpdate = false;
         }
 
-        this.getProfiler().pop();
+        profiler.pop();
     }
 
     @Override
@@ -361,18 +380,21 @@ public class ExperimentalWorldRendererSchematic implements IWorldSchematicRender
             entity = this.mc.player;
         }
 
-        if (entity == null) { return; }
+        if (entity == null)
+        {
+            return;
+        }
         final Vec3d cameraPos = Vec3d.of(this.mc.gameRenderer.mainCamera().position());
         final BlockPos viewPos = BlockPos.containing(cameraPos.x, cameraPos.y + (double) entity.getEyeHeight(), cameraPos.z);
         final ChunkPos viewChunk = ChunkPos.containing(viewPos);
 
-        this.getProfiler().push("run_chunk_uploads");
+        profiler.push("run_chunk_uploads");
         if (this.entryCache.hasAnyUploads())
         {
             this.runChunkUploads(finishTimeNano, cameraPos);
         }
 
-        this.getProfiler().popPush("check_updates");
+        profiler.popPush("check_updates");
         if (this.entryCache.hasAnyUpdates())
         {
             SchematicRenderDaemonHandler.INSTANCE.addTask(
@@ -380,7 +402,7 @@ public class ExperimentalWorldRendererSchematic implements IWorldSchematicRender
             );
         }
 
-        this.getProfiler().pop();
+        profiler.pop();
     }
 
     private void runChunkUploads(long finishTimeNano, Vec3d cameraPos)
@@ -415,7 +437,7 @@ public class ExperimentalWorldRendererSchematic implements IWorldSchematicRender
     @Override
     public void capturePreMainValues(CameraRenderState camera, GpuBufferSlice fogBuffer, ProfilerFiller profiler)
     {
-        this.vanillaFogBuffer = fogBuffer;
+//        this.vanillaFogBuffer = fogBuffer;
         this.profiler = profiler;
     }
 
@@ -507,59 +529,13 @@ public class ExperimentalWorldRendererSchematic implements IWorldSchematicRender
     @Override
     public boolean renderBlock(BlockModelRendererSchematic renderer, BlockAndTintGetter world, BlockState state, BlockPos pos, Vec3 offset, IBlockOutputSchematic output)
     {
-        try
-        {
-            this.getProfiler().push("render_block");
-            boolean result;
-            BlockStateModel model = this.getModelForState(state);
-
-            if (model != null)
-            {
-                result = renderer.tessellateBlock(world, state, pos, offset, model, state.getSeed(pos), output);
-//                System.out.printf("renderBlock(): result [%s] (stateIn: %s)\n", result, state.toString());
-            }
-            else
-            {
-                result = false;
-//                System.out.printf("renderBlock(): result [false] (stateIn: %s)\n", state.toString());
-            }
-
-            this.getProfiler().pop();
-            return result;
-        }
-        catch (Throwable e)
-        {
-            LOGGER.error("renderBlock(): Exception rendering block at pos {} [{}]; {}", pos.toShortString(), state.toString(), e.getLocalizedMessage());
-        }
-
-        return false;
+        throw new UnsupportedOperationException("Method is only used by The Original World Renderer Schematic");
     }
 
     @Override
     public boolean renderFluid(FluidModelRendererSchematic renderer, BlockAndTintGetter world, BlockState blockState, FluidState fluidState, BlockPos pos, IFluidOutputSchematic output, float offsetY)
     {
-        try
-        {
-            this.getProfiler().push("render_fluid");
-            FluidModel model = BlockModelCacheSchematic.INSTANCE.fetchFluidModel(fluidState);   // Pre-Fetch
-
-            if (model != null)
-            {
-                renderer.setYOffset(offsetY);
-                renderer.tesselateSchematic(world, pos, output, blockState, fluidState);
-//                System.out.printf("renderFluid(): stateIn: %s [FluidState: %s]\n", blockState.toString(), fluidState.toString());
-
-                return true;
-            }
-
-            this.getProfiler().pop();
-        }
-        catch (Throwable e)
-        {
-            LOGGER.error("renderFluid(): Exception rendering fluid at pos {} [{}]; {}", pos.toShortString(), fluidState.toString(), e.getLocalizedMessage());
-        }
-
-        return false;
+        throw new UnsupportedOperationException("Method is only used by The Original World Renderer Schematic");
     }
 
     @Override
@@ -585,8 +561,8 @@ public class ExperimentalWorldRendererSchematic implements IWorldSchematicRender
     @Override
     public void scheduleTranslucentSorting(Vec3 cameraPos, ProfilerFiller profiler)
     {
-        Vec3d camPos = Vec3d.of(cameraPos);
         this.profiler = profiler;
+        Vec3d camPos = Vec3d.of(cameraPos);
         Vec3d diff = camPos.subtract(this.lastTranslucentSortPos);
 
         if ((diff.x * diff.x) + (diff.y * diff.y) + (diff.z * diff.z) > 1.0D)
@@ -615,85 +591,50 @@ public class ExperimentalWorldRendererSchematic implements IWorldSchematicRender
     @Override
     public void prepareEntities(Camera camera, Frustum frustum, LevelRenderState renderStates, DeltaTracker tickCounter, ProfilerFiller profiler)
     {
-
+        this.profiler = profiler;
+        this.entityDispatcher.extractEntities(this, this.world, camera, frustum, tickCounter, profiler);
     }
 
     @Override
     public void renderEntities(Camera camera, Frustum frustum, PoseStack matrices, LevelRenderState renderStates, SubmitNodeCollector queue, ProfilerFiller profiler)
     {
-
+        this.profiler = profiler;
+        this.entityDispatcher.renderEntities(this, camera, matrices, queue, profiler);
     }
 
     @Override
     public void prepareBlockEntities(Camera camera, Frustum frustum, LevelRenderState renderStates, PoseStack matrices, float tickProgress, ProfilerFiller profiler)
     {
-
+        this.profiler = profiler;
+        this.entityDispatcher.extractBlockEntities(this, this.world, camera, matrices, tickProgress, profiler);
     }
 
     @Override
     public void renderBlockEntities(Camera camera, Frustum frustum, PoseStack matrices, LevelRenderState renderStates, SubmitNodeCollector queue, ProfilerFiller profiler)
     {
-
+        this.profiler = profiler;
+        this.entityDispatcher.renderBlockEntities(this, camera, matrices, queue, profiler);
     }
 
     @Override
     public void renderBlockOverlays(Camera camera, ProfilerFiller profiler)
     {
+        this.profiler = profiler;
         this.batchDraw.drainOverlayQueue(this, this.mc.gameRenderer.mainRenderTarget());
     }
 
     @Override
     public void scheduleChunkRenders(int cx, int cz, boolean immediate)
     {
+        // Used by "setBlockDirty()" typically; such as when a block is placed / broken
         if (Configs.Visuals.ENABLE_RENDERING.getBooleanValue() &&
             Configs.Visuals.ENABLE_SCHEMATIC_RENDERING.getBooleanValue())
         {
-//            this.chunkRenderBatchDrawSimple.resetMatching(chunkX, chunkZ);
-            if (SchematicRenderDaemonHandler.INSTANCE.hasAnyTasksFor(cx, cz))
-            {
-                SchematicRenderDaemonHandler.INSTANCE.removeAllTasksFor(cx, cz);
-            }
-
-            long packed = ChunkPos.pack(cx, cz);
-            SchematicRendererEntry entry = this.entryCache.destroyAndGetNew(packed);
             Vec3d cameraPos = Vec3d.of(this.mc.gameRenderer.mainCamera().position());
 
-            if (entry != null)
-            {
-                List<IntBoundingBox> boxes = new ArrayList<>();
-
-                for (SchematicPlacementManager.PlacementPart part : DataManager.getSchematicPlacementManager().getPlacementPartsInChunk(cx, cz))
-                {
-                    boxes.add(part.bb);
-                }
-
-                if (!boxes.isEmpty())
-                {
-                    if (entry.needsWorldView())
-                    {
-                        entry.rebuildWorldView(this.world);
-                    }
-
-                    if (!entry.needsRebuild() && !entry.needsImmediateRebuild())
-                    {
-                        entry.setNeedsRebuild(immediate);
-                    }
-
-                    if (entry.needsImmediateRebuild())
-                    {
-                        SchematicRenderDaemonHandler.INSTANCE.addTask(
-                                new SchematicDaemonRenderTaskRebuild(() -> this.world, this, entry, cameraPos, boxes, this.profiler)
-                        );
-                    }
-                    else
-                    {
-                        // Put in Deferred Queue
-                        SchematicRenderDaemonHandler.INSTANCE.addDeferredTask(
-                                new SchematicDaemonRenderTaskRebuild(() -> this.world, this, entry, cameraPos, boxes, this.profiler)
-                        );
-                    }
-                }
-            }
+            SchematicRenderDaemonHandler.INSTANCE.addTask(
+                    new SchematicDaemonRenderTaskScheduleChunkRenders(() -> this.world, this, cameraPos, cx, cz, immediate, this.profiler)
+            );
         }
     }
 
@@ -768,23 +709,7 @@ public class ExperimentalWorldRendererSchematic implements IWorldSchematicRender
     {
         if (this.hasWorld())
         {
-//            LOGGER.warn("[WorldRenderer] renderEntityDebugHitboxes()");
-            for (Entity e : this.world.getEntities().getAll())
-            {
-                if (!e.isInvisible() &&
-                    frustum.isVisible(e.getBoundingBox()) &&
-                    (e != this.mc.getCameraEntity() || this.mc.options.getCameraType() != CameraType.FIRST_PERSON))
-                {
-                    float entityTicks = this.mc.getDeltaTracker().getGameTimeDeltaPartialTick(true);
-                    invoker.litematica$addEntityHitbox(e, entityTicks, false);
-
-                    if (SharedConstants.DEBUG_SHOW_LOCAL_SERVER_ENTITY_HIT_BOXES)
-                    {
-                        // Shrug; because the schem world is basically the "server-side" also.
-                        invoker.litematica$addEntityHitbox(e, entityTicks, true);
-                    }
-                }
-            }
+            this.entityDispatcher.renderEntityHitboxes(this.world, invoker, frustum, ticks);
         }
     }
 }

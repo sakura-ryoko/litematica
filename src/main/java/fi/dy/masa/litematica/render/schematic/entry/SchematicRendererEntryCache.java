@@ -44,11 +44,12 @@ public class SchematicRendererEntryCache implements AutoCloseable
 
     public SchematicRendererEntry destroyAndGetNew(long packed)
     {
-        SchematicRendererEntry removed = this.cache.remove(packed);
-
-        if (removed != null)
+        try (SchematicRendererEntry removed = this.cache.remove(packed))
         {
-            removed.destroy();
+            if (removed != null)
+            {
+                removed.destroy();
+            }
         }
 
         return this.store(SchematicRendererEntry.create(ChunkPos.unpack(packed)));
@@ -178,6 +179,11 @@ public class SchematicRendererEntryCache implements AutoCloseable
     public void stopAllUpdates()
     {
         this.cache.forEach((l, entry) -> entry.markInvalid());
+    }
+
+    public int size()
+    {
+        return this.cache.size();
     }
 
     public void destroy()

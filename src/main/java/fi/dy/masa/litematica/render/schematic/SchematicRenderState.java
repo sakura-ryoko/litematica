@@ -10,9 +10,9 @@ import fi.dy.masa.litematica.render.uniform.LegacyTerrainFixUniform;
 
 public class SchematicRenderState
 {
-	protected CameraRenderState cameraState;
-	protected final CopyOnWriteArrayList<BlockEntityRenderState> blockEntityStates;
-	protected final CopyOnWriteArrayList<EntityRenderState> entityStates;
+	public CameraRenderState cameraState;
+	public final CopyOnWriteArrayList<BlockEntityRenderState> blockEntityStates;
+	public final CopyOnWriteArrayList<EntityRenderState> entityStates;
 	protected LegacyTerrainFixUniform legacyTerrainFix;
 
 	protected SchematicRenderState()
