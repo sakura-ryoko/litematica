@@ -30,7 +30,12 @@ public abstract class MixinClientLevel extends Level
     private void litematica_onHandleBlockUpdate(BlockPos pos, BlockState blockState, int updateFlag, CallbackInfo ci)
     {
         SchematicVerifier.markVerifierBlockChanges(pos);
+    }
 
+    // After the change, so the renderer can compare the new state with what it drew
+    @Inject(method = "setServerVerifiedBlockState", at = @At("RETURN"))
+    private void litematica_afterBlockUpdate(BlockPos pos, BlockState blockState, int updateFlag, CallbackInfo ci)
+    {
         if (Configs.Visuals.ENABLE_RENDERING.getBooleanValue() &&
             Configs.Visuals.ENABLE_SCHEMATIC_RENDERING.getBooleanValue())
         {

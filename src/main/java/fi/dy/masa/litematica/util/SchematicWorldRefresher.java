@@ -135,7 +135,7 @@ public class SchematicWorldRefresher implements IRangeChangeListener
             if (world.getChunkSource().hasChunk(chunkX, chunkZ) &&
                 manager.canHandleChunk(this.mc.level, chunkX, chunkZ))
             {
-                world.scheduleChunkRenders(chunkX, chunkZ);
+                world.scheduleClientBlockRender(pos);
             }
         }
     }

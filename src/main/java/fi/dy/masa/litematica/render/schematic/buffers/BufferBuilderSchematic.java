@@ -5,6 +5,7 @@ import org.joml.Vector3f;
 import org.joml.Vector3fc;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
+import org.lwjgl.system.MemoryUtil;
 
 import com.mojang.blaze3d.vertex.*;
 import com.mojang.renderpearl.api.pipeline.IndexType;
@@ -29,6 +30,33 @@ public class BufferBuilderSchematic extends BufferBuilder
 	public boolean isBuilding()
 	{
 		return this.building;
+	}
+
+	/** Appends vertices copied from a mesh previously built with the same format. */
+	public void appendVertices(final byte[] source, final int firstVertex, int count)
+	{
+		this.ensureBuilding();
+		this.endLastVertex();
+
+		// For LINES, endLastVertex() writes the second copy of each vertex. Leave the last
+		// copy for it, or the next vertex would duplicate it once more.
+		if (this.primitiveTopology == PrimitiveTopology.LINES)
+		{
+			--count;
+		}
+
+		int length = Math.multiplyExact(count, this.vertexSize);
+		long target = this.buffer.reserve(length);
+		MemoryUtil.memByteBuffer(target, length).put(source, firstVertex * this.vertexSize, length);
+		this.vertices += count;
+		this.vertexPointer = -1L;
+		this.elementsToFill = 0;
+	}
+
+	/** Vertices the finished mesh will hold up to this point. */
+	public int vertexCount()
+	{
+		return this.primitiveTopology == PrimitiveTopology.LINES ? this.vertices + (this.vertices & 1) : this.vertices;
 	}
 
 	public void putBlockBakedQuad(final float x, final float y, final float z, final BakedQuad quad, final SchematicQuadInstance instance)

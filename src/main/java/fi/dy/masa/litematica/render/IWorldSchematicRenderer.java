@@ -149,6 +149,12 @@ public interface IWorldSchematicRenderer
 
 	void scheduleChunkRenders(int chunkX, int chunkZ, boolean immediate);
 
+	/** Same as scheduleChunkRenders, when the only change is to client world blocks. */
+	default void scheduleClientBlockRender(BlockPos pos)
+	{
+		this.scheduleChunkRenders(pos.getX() >> 4, pos.getZ() >> 4, false);
+	}
+
 	ChunkSchematicState getChunkSchematicState(int chunkX, int chunkZ);
 
 	void setChunkSchematicState(int chunkX, int chunkZ, ChunkSchematicState state);

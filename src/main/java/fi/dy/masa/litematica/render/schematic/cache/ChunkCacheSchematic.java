@@ -16,10 +16,13 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.chunk.LightChunk;
 import net.minecraft.world.level.chunk.LightChunkGetter;
 import net.minecraft.world.level.lighting.LevelLightEngine;
 import net.minecraft.world.level.material.FluidState;
+
+import fi.dy.masa.litematica.world.ChunkSchematic;
 
 public class ChunkCacheSchematic implements BlockAndTintGetter, LightChunkGetter
 {
@@ -79,9 +82,75 @@ public class ChunkCacheSchematic implements BlockAndTintGetter, LightChunkGetter
         return this.empty;
     }
 
+    private @Nullable SectionSnapshot snapshot;
+
+    // Serve block states from a private copy, so a build reads exactly what it recorded
+    public void setSnapshot(SectionSnapshot snapshot)
+    {
+        this.snapshot = snapshot;
+    }
+
+    // True when a chunk's blocks can be read straight from its sections. Unknown chunk
+    // subclasses may override the lookup, so they take the normal path.
+    public boolean canReadSections(int chunkX, int chunkZ)
+    {
+        LevelChunk chunk = this.getCachedChunk(chunkX, chunkZ);
+
+        return chunk == null || chunk.getClass() == ChunkSchematic.class || chunk.getClass() == LevelChunk.class;
+    }
+
+    // Null means every position in the section reads as air. Check canReadSections() first.
+    public @Nullable LevelChunkSection getNonEmptySection(int chunkX, int blockY, int chunkZ)
+    {
+        if (this.snapshot != null)
+        {
+            int column = this.snapshot.column(chunkX << 4, chunkZ << 4);
+
+            if (column >= 0)
+            {
+                return this.snapshot.section(column, (blockY >> 4) - this.snapshot.minSectionY);
+            }
+        }
+
+        LevelChunk chunk = this.getCachedChunk(chunkX, chunkZ);
+
+        if (chunk == null)
+        {
+            return null;
+        }
+
+        LevelChunkSection[] sections = chunk.getSections();
+        int index = chunk.getSectionIndex(blockY);
+
+        return index < 0 || index >= sections.length || sections[index].hasOnlyAir() ? null : sections[index];
+    }
+
+    private @Nullable LevelChunk getCachedChunk(int chunkX, int chunkZ)
+    {
+        int cx = chunkX - this.chunkStartX;
+        int cz = chunkZ - this.chunkStartZ;
+
+        if (cx < 0 || cx >= this.chunkArray.length || cz < 0 || cz >= this.chunkArray[cx].length)
+        {
+            return null;
+        }
+
+        return this.chunkArray[cx][cz];
+    }
+
     @Override
     public @Nonnull BlockState getBlockState(BlockPos pos)
     {
+        if (this.snapshot != null)
+        {
+            int column = this.snapshot.column(pos.getX(), pos.getZ());
+
+            if (column >= 0)
+            {
+                return this.snapshot.get(column, pos);
+            }
+        }
+
         int cx = (pos.getX() >> 4) - this.chunkStartX;
         int cz = (pos.getZ() >> 4) - this.chunkStartZ;
 
