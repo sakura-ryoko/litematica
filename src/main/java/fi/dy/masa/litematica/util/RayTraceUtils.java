@@ -713,7 +713,12 @@ public class RayTraceUtils
             {
                 BlockHitResult trace = null;
 
-                if (blockCollidable)
+                if (Configs.Generic.TRACE_TARGET_ANY_SHAPE.getBooleanValue()) {
+                    Vec3 pos = new Vec3(data.currentX, data.currentY, data.currentZ);
+                    trace = new BlockHitResult(pos, data.facing, data.blockPos, true);
+                }
+
+                if (trace == null && blockCollidable)
                 {
                     trace = blockShape.clip(data.start, data.end, data.blockPos);
                 }
@@ -756,7 +761,12 @@ public class RayTraceUtils
             {
                 BlockHitResult traceTmp = null;
 
-                if (blockCollidable)
+                if (Configs.Generic.TRACE_TARGET_ANY_SHAPE.getBooleanValue()) {
+                    Vec3 pos = new Vec3(data.currentX, data.currentY, data.currentZ);
+                    traceTmp = new BlockHitResult(pos, data.facing, data.blockPos, true);
+                }
+
+                if (traceTmp == null && blockCollidable)
                 {
                     traceTmp = blockShape.clip(data.start, data.end, data.blockPos);
                 }
